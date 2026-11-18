@@ -6,11 +6,26 @@ For long videos (>10 min) transcription runs in ~5-minute chunks with a JSON
 checkpoint after each one (transcript_chunks/chunk_NNN.json). If the process is
 interrupted (power, reboot, crash), relaunching the pipeline resumes at the last
 completed chunk instead of starting over.
+
+HANG-PROOF: each chunk is transcribed by an ISOLATED worker process with a hard
+timeout. A pathological audio segment (VAD/alignment loop - observed live on a
+Dr Insanity source, chunk stuck >12 min at 8% CPU) can no longer stall the
+whole pipeline: the chunk is retried once with degraded decoding settings
+(beam_size=1, longer silence merges) and, if it still fails, the candidate
+video is abandoned by the caller (next candidate takes over).
 """
 import json
+import subprocess
+import sys
+import time
 from pathlib import Path
 
 import vf_common as C
+
+CHUNK_SEC = 300.0
+# Hard per-chunk budget (a 5-min audio chunk must NEVER take longer than this).
+CHUNK_TIMEOUT_S = 420
+CHUNK_RETRIES = 2  # attempt 1 = normal, attempt 2 = degraded decoding
 
 
 def _collect(seg_iter, offset, words, segments):
@@ -34,50 +49,58 @@ def _collect(seg_iter, offset, words, segments):
                          "end": round(float(seg.end) + offset, 3), "text": text})
 
 
-def transcribe(media_path, model_size="small", language=None, device="cpu",
-               compute_type="int8"):
-    """Return {"language", "duration", "words", "segments"} covering the whole video.
-
-    Long inputs are transcribed in resumable 5-minute chunks stored next to the
-    media file (transcript_chunks/). Short inputs use a single pass.
-    """
+def _load_model(model_size, device, compute_type):
     from faster_whisper import WhisperModel
-
     import multiprocessing
     threads = max(2, (multiprocessing.cpu_count() or 4) // 2)
-    C.log("Loading whisper model '%s' (%s/%s)..." % (model_size, device, compute_type))
-    model = WhisperModel(model_size, device=device, compute_type=compute_type, cpu_threads=threads)
+    return WhisperModel(model_size, device=device, compute_type=compute_type,
+                        cpu_threads=threads)
 
-    media_path = Path(media_path)
-    finfo = C.ffprobe(media_path)
-    total = finfo["duration"]
-    chunk_sec = 300.0
-    if total > 2 * chunk_sec:
-        return _transcribe_chunked(model, media_path, total, chunk_sec, language, threads)
 
-    C.log("Transcribing FULL audio: %s" % media_path)
-    segments_iter, info = model.transcribe(
-        str(media_path),
+def _transcribe_with_model(model, media, language=None, degraded=False):
+    seg_iter, info = model.transcribe(
+        str(media),
         word_timestamps=True,
         vad_filter=True,
-        vad_parameters={"min_silence_duration_ms": 500},
-        beam_size=5,
+        vad_parameters={"min_silence_duration_ms": 1500 if degraded else 500},
+        beam_size=1 if degraded else 5,
         language=language,
-        condition_on_previous_text=True,
+        initial_prompt=None,
+        condition_on_previous_text=False,
     )
-    words = []
-    segments = []
-    _collect(segments_iter, 0.0, words, segments)
+    words, segments = [], []
+    _collect(seg_iter, 0.0, words, segments)
     return {
         "language": getattr(info, "language", None) or language or "unknown",
-        "duration": total,
         "words": words,
         "segments": segments,
     }
 
 
-def _transcribe_chunked(model, media_path, total, chunk_sec, language, threads):
-    """Resumable chunked transcription with per-chunk JSON checkpoints."""
+def transcribe(media_path, model_size="small", language=None, device="cpu",
+               compute_type="int8"):
+    """Return {"language", "duration", "words", "segments"} covering the whole video.
+
+    Long inputs are transcribed in resumable, hang-proof 5-minute chunks stored
+    next to the media file (transcript_chunks/). Short inputs use a single pass.
+    """
+    media_path = Path(media_path)
+    finfo = C.ffprobe(media_path)
+    total = finfo["duration"]
+    if total <= 2 * CHUNK_SEC:
+        C.log("Transcribing FULL audio: %s" % media_path)
+        model = _load_model(model_size, device, compute_type)
+        res = _transcribe_with_model(model, media_path, language)
+        return {"language": res["language"], "duration": total,
+                "words": res["words"], "segments": res["segments"]}
+
+    return _transcribe_chunked(model_size, media_path, total, language, device,
+                               compute_type)
+
+
+def _transcribe_chunked(model_size, media_path, total, language, device,
+                        compute_type):
+    """Resumable + hang-proof chunked transcription (worker subprocesses)."""
     ckpt = media_path.parent / "transcript_chunks"
     ckpt.mkdir(parents=True, exist_ok=True)
 
@@ -90,59 +113,116 @@ def _transcribe_chunked(model, media_path, total, chunk_sec, language, threads):
 
     seg_files = sorted(ckpt.glob("chunk_*.wav"))
     if not seg_files:
-        C.log("Splitting into %.0f-minute chunks..." % (chunk_sec / 60.0))
+        C.log("Splitting into %.0f-minute chunks..." % (CHUNK_SEC / 60.0))
         C.must_run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(audio),
-                    "-f", "segment", "-segment_time", str(int(chunk_sec)),
+                    "-f", "segment", "-segment_time", str(int(CHUNK_SEC)),
                     "-c:a", "copy", str(ckpt / "chunk_%03d.wav")],
                    capture=True, timeout=1800)
         seg_files = sorted(ckpt.glob("chunk_*.wav"))
 
     n = len(seg_files)
     C.log("Transcribing FULL audio in %d chunk(s): %s" % (n, media_path))
-    words = []
-    segments = []
     detected = language
     offset = 0.0
-    prev_tail = ""
     for i, spath in enumerate(seg_files):
         cpfile = ckpt / ("chunk_%03d.json" % i)
-        if cpfile.exists():
-            data = json.loads(cpfile.read_text(encoding="utf-8"))
-            words.extend(data["words"])
-            segments.extend(data["segments"])
-            detected = detected or data.get("language")
-            C.log("  chunk %d/%d - checkpoint reused (%.0fs+)" % (i + 1, n, offset))
-        else:
-            seg_iter, cinfo = model.transcribe(
-                str(spath),
-                word_timestamps=True,
-                vad_filter=True,
-                vad_parameters={"min_silence_duration_ms": 500},
-                beam_size=5,
-                language=detected if detected else None,
-                initial_prompt=prev_tail if prev_tail else None,
-                condition_on_previous_text=False,
-            )
-            nw, ns = len(words), len(segments)
-            _collect(seg_iter, offset, words, segments)
-            if detected is None:
-                detected = getattr(cinfo, "language", None)
-            cpfile.write_text(json.dumps({
-                "chunk": i, "media": media_path.name, "offset": round(offset, 3),
-                "language": detected,
-                "words": words[nw:], "segments": segments[ns:],
-            }, ensure_ascii=False), encoding="utf-8")
-            C.log("  chunk %d/%d transcribed (%d words so far)" % (i + 1, n, len(words)))
-        cdur = C.ffprobe(spath)["duration"]
-        seg_text = segments[-1]["text"] if segments else ""
-        prev_tail = " ".join(seg_text.split()[-20:])[-200:]
-        offset += cdur
+        if not cpfile.exists():
+            _transcribe_one_chunk(spath, cpfile, model_size, detected, device,
+                                  compute_type, offset)
+        data = json.loads(cpfile.read_text(encoding="utf-8"))
+        detected = detected or data.get("language")
+        C.log("  chunk %d/%d ready (%d words, offset %.0fs)"
+              % (i + 1, n, len(data["words"]), offset))
+        offset += C.ffprobe(spath)["duration"]
+
+    words, segments = [], []
+    for i, _ in enumerate(seg_files):
+        data = json.loads((ckpt / ("chunk_%03d.json" % i)).read_text(encoding="utf-8"))
+        words.extend(data["words"])
+        segments.extend(data["segments"])
     return {
         "language": detected or language or "unknown",
         "duration": total,
         "words": words,
         "segments": segments,
     }
+
+
+def _transcribe_one_chunk(spath, cpfile, model_size, detected, device,
+                          compute_type, offset):
+    """Isolated worker + hard timeout + one degraded retry. Never hangs."""
+    last_err = None
+    for attempt in range(1, CHUNK_RETRIES + 1):
+        degraded = attempt >= 2
+        cmd = [sys.executable, str(Path(__file__).resolve()),
+               "--chunk", str(spath), "--out", str(cpfile) + ".tmp",
+               "--model", model_size, "--device", device,
+               "--compute", compute_type, "--offset", "%.3f" % offset]
+        if degraded:
+            cmd.append("--degraded")
+        if detected:
+            cmd += ["--lang", str(detected)]
+        t0 = time.time()
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace",
+                                  timeout=CHUNK_TIMEOUT_S)
+        except subprocess.TimeoutExpired:
+            last_err = "chunk worker timed out after %ds (attempt %d)" % (
+                CHUNK_TIMEOUT_S, attempt)
+            C.log("[transcribe] %s" % last_err)
+            continue
+        if proc.returncode != 0:
+            last_err = "chunk worker failed (attempt %d): %s" % (
+                attempt, ((proc.stdout or "") + (proc.stderr or ""))[-400:])
+            C.log("[transcribe] %s" % last_err)
+            continue
+        tmp = Path(str(cpfile) + ".tmp")
+        if not tmp.exists():
+            last_err = "chunk worker produced no output (attempt %d)" % attempt
+            C.log("[transcribe] %s" % last_err)
+            continue
+        tmp.replace(cpfile)
+        C.log("[transcribe] chunk done in %.0fs (attempt %d%s)"
+              % (time.time() - t0, attempt, ", degraded" if degraded else ""))
+        return
+    raise RuntimeError("transcription chunk %s unusable after %d attempts (%s)"
+                       % (spath.name, CHUNK_RETRIES, last_err))
+
+
+def _worker_main():
+    """Chunk worker: python vf_transcribe.py --chunk file.wav --out out.json ..."""
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--chunk", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--model", default="small")
+    ap.add_argument("--device", default="cpu")
+    ap.add_argument("--compute", default="int8")
+    ap.add_argument("--lang", default=None)
+    ap.add_argument("--offset", type=float, default=0.0)
+    ap.add_argument("--degraded", action="store_true")
+    a = ap.parse_args()
+    model = _load_model(a.model, a.device, a.compute)
+    res = _transcribe_with_model(model, Path(a.chunk),
+                                 language=a.lang, degraded=a.degraded)
+    # shift chunk-local times to ABSOLUTE video times (checkpoint contract,
+    # compatible with the legacy in-process checkpoints)
+    off = float(a.offset or 0.0)
+    for w in res["words"]:
+        w["start"] = round(w["start"] + off, 3)
+        w["end"] = round(w["end"] + off, 3)
+    for s in res["segments"]:
+        s["start"] = round(s["start"] + off, 3)
+        s["end"] = round(s["end"] + off, 3)
+    Path(a.out).write_text(json.dumps({
+        "chunk": int(Path(a.chunk).stem.split("_")[1]),
+        "media": Path(a.chunk).name,
+        "offset": round(off, 3),
+        "language": res["language"],
+        "words": res["words"],
+        "segments": res["segments"],
+    }, ensure_ascii=False), encoding="utf-8")
 
 
 def save(transcript, outdir):
@@ -155,3 +235,7 @@ def save(transcript, outdir):
         lines.append("[%02d:%02d] %s" % (mm, ss, seg["text"]))
     (outdir / "transcript.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return outdir / "transcript.json"
+
+
+if __name__ == "__main__":
+    _worker_main()

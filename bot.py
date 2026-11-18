@@ -91,8 +91,8 @@ def write_srt(words, path):
 def run_pipeline(url, args, cfg):
     outroot = Path(args.out)
     outroot.mkdir(parents=True, exist_ok=True)
-    fonts_dir = outroot / "fonts"
-    fonts_dir.mkdir(exist_ok=True)
+    # versioned Montserrat Bold lives in the repo - no per-run font download
+    fonts_dir = vf_config.ROOT / cfg["paths"].get("fonts_dir", "fonts")
 
     meta = DL.probe(url)
     C.log("Source: %s | %s | %.0fs | %s" % (meta["title"], meta["channel"],
