@@ -1,0 +1,25 @@
+# generated artifacts (data/ est commit par le CI avec git add -f)
+output/
+data/
+__pycache__/
+*.pyc
+# NOTE: fonts/ est VERSIONNE (la police de marque doit voyager avec le repo)
+
+# media / heavy artifacts (never in git)
+*.mp4
+*.mp3
+*.wav
+*.m4a
+*.mkv
+*.webm
+*.ass
+*.srt
+
+# credentials - NEVER commit these
+client_secret.json
+token.json
+*.json.enc
+
+# local test scripts and logs
+*_test.log
+*.log

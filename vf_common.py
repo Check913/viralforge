@@ -1,0 +1,114 @@
+"""ViralfForge - shared helpers (logging, subprocess, ffprobe)."""
+import json
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+
+def log(msg):
+    line = f"[{time.strftime('%H:%M:%S')}] {msg}"
+    try:
+        print(line, flush=True)
+    except UnicodeEncodeError:
+        # Windows consoles (cp1252) cannot print emoji - degrade gracefully
+        enc = sys.stdout.encoding or "ascii"
+        print(line.encode(enc, errors="replace").decode(enc), flush=True)
+
+
+def run(cmd, cwd=None, timeout=None, capture=False, env=None):
+    """Run a command. Returns (returncode, combined_output_or_empty)."""
+    cmd = [str(c) for c in cmd]
+    log("RUN: " + " ".join(cmd))
+    try:
+        # stdin=DEVNULL: some sandbox/detached consoles expose an invalid
+        # STD_INPUT_HANDLE, which makes Popen raise WinError 6.
+        p = subprocess.run(
+            cmd,
+            cwd=str(cwd) if cwd else None,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE if capture else None,
+            stderr=subprocess.STDOUT if capture else None,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+            env=env,
+        )
+        if capture:
+            return p.returncode, (p.stdout or "")
+        return p.returncode, ""
+    except subprocess.TimeoutExpired:
+        return 124, "TIMEOUT"
+
+
+def must_run(cmd, **kw):
+    code, out = run(cmd, **kw)
+    if code != 0:
+        tail = "\n".join(out.splitlines()[-40:]) if out else ""
+        raise RuntimeError("command failed (exit %s): %s\n%s" % (code, " ".join(str(c) for c in cmd), tail))
+    return out
+
+
+def ytdlp_cmd():
+    """Prefer the yt-dlp module inside the active interpreter; fall back to PATH exe."""
+    try:
+        import yt_dlp  # noqa: F401
+        return [sys.executable, "-m", "yt_dlp"]
+    except ImportError:
+        exe = shutil.which("yt-dlp")
+        if exe:
+            return [exe]
+        raise RuntimeError("yt-dlp is not installed (pip install yt-dlp)")
+
+
+def ffprobe(path):
+    """Return dict with duration, has_audio, width, height, fps."""
+    code, out = run(
+        ["ffprobe", "-v", "error", "-print_format", "json", "-show_streams", "-show_format", str(path)],
+        capture=True,
+        timeout=60,
+    )
+    info = {"duration": 0.0, "has_audio": False, "width": 0, "height": 0, "fps": 0.0}
+    if code != 0:
+        return info
+    try:
+        data = json.loads(out)
+    except json.JSONDecodeError:
+        return info
+    streams = data.get("streams", []) or []
+    fmt = data.get("format", {}) or {}
+    dur = 0.0
+    try:
+        dur = float(fmt.get("duration") or 0)
+    except (TypeError, ValueError):
+        dur = 0.0
+    if dur <= 0:
+        for s in streams:
+            try:
+                d = float(s.get("duration") or 0)
+                if d > dur:
+                    dur = d
+            except (TypeError, ValueError):
+                pass
+    has_audio = any(s.get("codec_type") == "audio" for s in streams)
+    vs = next((s for s in streams if s.get("codec_type") == "video"), {})
+    fps = 0.0
+    rate = vs.get("avg_frame_rate") or vs.get("r_frame_rate") or "0/1"
+    try:
+        num, den = str(rate).split("/")
+        denf = float(den)
+        fps = float(num) / denf if denf else 0.0
+    except (ValueError, ZeroDivisionError):
+        fps = 0.0
+    info.update(
+        {
+            "duration": dur,
+            "has_audio": has_audio,
+            "width": int(vs.get("width") or 0),
+            "height": int(vs.get("height") or 0),
+            "fps": fps,
+        }
+    )
+    return info

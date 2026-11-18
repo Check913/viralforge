@@ -1,0 +1,78 @@
+# ViralForge v2 - configuration (NO secrets here: OAuth files by path or env)
+# Every value has a sensible default in vf_config.py; only overrides are needed.
+
+[niche]
+name = "Faits Divers & Histoires Sordides (True Crime)"
+language = "en"          # English-only sources, ALWAYS
+region = "US"
+
+[scrape]
+max_candidates = 48
+enrich_top = 12
+recency_days = 30
+min_duration = 150
+max_duration = 7200
+min_views = 20000
+pacing_seconds = 0.6
+overlay_check = true     # reject sources with burned logos / burned subtitles
+
+[brand]
+enabled = true
+channel_name = ""        # "" = auto-discover via the YouTube API (recommended)
+position = "top-right"
+margin_x = 36
+margin_y = 286           # below the Shorts top UI overlay
+font_size_ratio = 0.028
+opacity = 0.78           # transparent but clearly visible
+accent_color = "#E4003A"
+text_style = "upper"
+outline_px = 3
+shadow = true
+fade_in = 0.8
+tagline = ""
+
+[publish]
+enabled = true
+privacy = "public"
+force_public = true
+category_id = "24"
+metadata_language = "en-US"
+made_for_kids = false
+client_secrets = ""      # "" = auto-detect (local AutoPipe install or repo root)
+token_file = ""          # "" = auto-detect (local AutoPipe install or repo root)
+playlist_title = ""
+auto_comment = true
+comment_template = ""    # "" = built-in true-crime engagement template
+daily_limit = 6
+scheduling = "flip"      # flip (exact-hour, proven) | publish_at (YouTube-side)
+credit_source = true
+
+[schedule]
+# Audience heatmap ("when your viewers are on YouTube", GMT+0000, 28 days):
+# hot blocks [00h-02h] = US evening 19h-22h ET, [21h-23h] = 16h-18h ET.
+post_hours_utc = [0, 1, 2, 21, 22, 23]
+pregen_minutes = 20
+publish_lead_s = 120
+window_horizon_minutes = 75
+
+[network]
+geo_check = "warn"       # strict (CI/US egress) | warn (local) | off
+geo_expected_country = "US"
+upload_proxy = ""        # optional US http proxy for ALL publishing traffic
+proxy_mode = "direct"    # direct | fix | keep
+
+[pipeline]
+voice = "en-US-AndrewMultilingualNeural"
+rate = "-4%"
+pitch = "-6Hz"
+layout = "blur"
+model = "small"
+min_sec = 30.0
+max_sec = 58.0
+font_size = 58
+marginv = 340
+highlight = "alternate"
+t0 = 0.6
+fps = 30
+music_volume = 0.16
+original_volume = 0.10

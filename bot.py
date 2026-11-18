@@ -1,0 +1,325 @@
+"""ViralForge v2 - end-to-end: scrape niche -> render -> brand -> package -> publish.
+
+Modes
+  python bot.py <youtube-url>              URL manuelle (mode historique)
+  python bot.py --auto                     scrapes THE best English true-crime
+                                           video right now, then full pipeline
+  python bot.py --auto --publish yes       ... and publishes to YouTube PUBLIC
+  python bot.py --auto --publish defer     ... packages only (scheduler uploads)
+  python vf_schedule.py --loop             24/7 daemon: never misses a window
+
+The niche is FIXED: Faits Divers & Histoires Sordides (true crime),
+English-only sources, US audience. See vf_scrape.py for the source filters
+(trusted clean channels: no burned logos, no burned subtitles).
+"""
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import vf_analyze as A
+import vf_brand
+import vf_captions as CAP
+import vf_common as C
+import vf_config
+import vf_download as DL
+import vf_edit as ED
+import vf_meta as M
+import vf_music as MU
+import vf_scrape as SC
+import vf_transcribe as TR
+import vf_tts as TTS
+
+
+def _srt_ts(t):
+    t = max(0.0, float(t))
+    h = int(t // 3600)
+    m = int((t % 3600) // 60)
+    s = t % 60
+    return "%02d:%02d:%06.3f" % (h, m, s)
+
+
+def pick_moment(transcript, vinfo, min_sec, max_sec):
+    """Best moment (LLM when available, heuristic otherwise), clamped, in range."""
+    res = A.analyze(transcript, vinfo["duration"], min_sec, max_sec, api="auto", top_n=5)
+    ranked = res.get("ranked") or []
+    if not ranked:
+        raise RuntimeError("no usable moment found in transcript (%s)" % res.get("note", "empty"))
+    m = dict(ranked[0])
+    m["start"] = max(0.0, float(m["start"]))
+    m["end"] = min(float(m["end"]), vinfo["duration"], m["start"] + max_sec)
+    if m["end"] - m["start"] < min_sec:
+        m["end"] = min(vinfo["duration"], m["start"] + min_sec)
+    m["dur"] = m["end"] - m["start"]
+    if m["dur"] < min_sec * 0.9:
+        raise RuntimeError("best moment too short (%.1fs)" % m["dur"])
+    return m
+
+
+def clip_local_words(transcript, moment, t0=0.6):
+    """Transcript words inside the moment, times mapped to CLIP-local seconds
+    (shifted by t0 so the karaoke sync matches the delayed voice track)."""
+    out = []
+    for w in transcript.get("words", []):
+        ws, we = float(w["start"]), float(w["end"])
+        if we <= moment["start"] or ws >= moment["start"] + moment["dur"]:
+            continue
+        out.append({
+            "display": str(w.get("word") or w.get("w") or "").strip(),
+            "start": round(ws - moment["start"] + t0, 3),
+            "end": round(we - moment["start"] + t0, 3),
+        })
+    return [w for w in out if w["display"]]
+
+
+def write_srt(words, path):
+    """External English captions (.srt) for YouTube."""
+    lines, i, group = [], 0, []
+    for w in words:
+        group.append(w)
+        text = " ".join(x["display"] for x in group)
+        if len(text) >= 42 or w is words[-1]:
+            lines.append("%d\n%s --> %s\n%s\n" % (
+                i + 1, _srt_ts(group[0]["start"]), _srt_ts(group[-1]["end"]), text))
+            i += 1
+            group = []
+    Path(path).write_text("\n".join(lines), encoding="utf-8")
+    return path
+
+
+def run_pipeline(url, args, cfg):
+    outroot = Path(args.out)
+    outroot.mkdir(parents=True, exist_ok=True)
+    fonts_dir = outroot / "fonts"
+    fonts_dir.mkdir(exist_ok=True)
+
+    meta = DL.probe(url)
+    C.log("Source: %s | %s | %.0fs | %s" % (meta["title"], meta["channel"],
+                                            meta["duration"], meta["webpage_url"]))
+    slug = meta["id"]
+    outdir = outroot / slug
+    outdir.mkdir(parents=True, exist_ok=True)
+
+    src = outdir / "source.mp4"
+    if not src.exists():
+        C.log("Downloading (full, best <=1080p)...")
+        src = DL.download(url, outdir)
+    vinfo = C.ffprobe(src)
+    if vinfo["duration"] < 60:
+        raise RuntimeError("source too short (%.0fs)" % vinfo["duration"])
+
+    # CLEAN-SOURCE GUARANTEE: burned logos / burned subtitles are unusable.
+    if cfg["scrape"].get("overlay_check", True) and not SC._trusted(meta):
+        C.log("Overlay check (unknown channel): sampling frames...")
+        bad, zones = SC.check_burned_overlay(src)
+        if bad:
+            SC.mark_bad(meta["id"], cfg, vf_config.ROOT,
+                        note="burned overlay %s | %s" % (zones, meta.get("title", "")))
+            raise RuntimeError("source REJECTED: burned logo/subtitles detected in %s" % zones)
+
+    tpath = outdir / "transcript.json"
+    if tpath.exists():
+        transcript = json.loads(tpath.read_text(encoding="utf-8"))
+    else:
+        transcript = TR.transcribe(str(src), model_size=args.model)
+        TR.save(transcript, outdir)
+
+    moment = pick_moment(transcript, vinfo, args.min_sec, args.max_sec)
+    C.log("MOMENT [%.1fs -> %.1fs] (%.1fs): %s"
+          % (moment["start"], moment["end"], moment["dur"], moment["text"][:110]))
+    clip = ED.cut_segment(src, moment["start"], moment["dur"], outdir / "clip.mp4",
+                          has_audio=vinfo["has_audio"])
+
+    commentary = M.commentary(moment, moment["dur"], api="auto")
+    C.log("Commentary: %s" % commentary)
+    voice = TTS.synth(commentary, voice=args.voice, rate=args.rate, pitch=args.pitch,
+                      out_path=str(outdir / "voice.mp3"), retries=5)
+
+    # true-crime music bed (built-in 'Deep Storyteller', royalty-free)
+    if args.music == "built":
+        music = str(outdir / "music.wav")
+        MU.generate(moment["dur"] + 2.0, music)
+    elif args.music and Path(args.music).exists():
+        music = args.music
+    else:
+        music = None
+
+    pack = M.packaging(moment, meta["title"], api="auto")
+    title, desc = pack["title"], pack["description"]
+    comment = pack["comment"]
+
+    # niche tags merge (true-crime SEO)
+    tags = [t.strip() for t in (pack.get("tags") or "").split(",") if t.strip()]
+    for t in cfg["niche"].get("extra_tags", []):
+        if t.lower() not in [x.lower() for x in tags]:
+            tags.append(t)
+    tags = tags[:25]
+
+    # branding BEFORE render (watermark composited over captions)
+    identity = vf_brand.get_channel_identity(cfg, root=vf_config.ROOT)
+    channel_name = identity["title"]
+    C.log("Branding: %s (source=%s)" % (channel_name, identity.get("source")))
+    brand_png = vf_brand.render_watermark(channel_name, outdir / "brand.png",
+                                          cfg["brand"], fonts_dir)
+    bx, by, bfade, bop = vf_brand.overlay_params(cfg["brand"])
+    brand = (brand_png.name, bx, by, bfade, bop)
+
+    cap_words = clip_local_words(transcript, moment, t0=args.t0)
+    ass_path = outdir / "captions.ass"
+    CAP.write_ass(cap_words, str(ass_path), fontsize=args.font_size, marginv=args.marginv,
+                  highlight=args.highlight, pop=True)
+
+    if cfg["publish"].get("credit_source", True):
+        desc = desc + ("\n\nCase source: \"%s\" (%s) - watch the full case on YouTube."
+                       % (meta["title"], meta["channel"]))
+    desc = desc + "\n— %s" % channel_name
+
+    final = ED.render_final(clip, music, voice, outdir / "final_short.mp4",
+                            moment["dur"], layout=args.layout, fps=args.fps,
+                            orig_vol=args.original_volume, mus_vol=args.music_volume,
+                            vo_delay=args.t0, brand=brand)
+    C.log("Render OK: %s" % final)
+
+    srt_path = write_srt(cap_words, outdir / "moment.srt")
+    (outdir / "title.txt").write_text(title, encoding="utf-8")
+    (outdir / "description.txt").write_text(desc, encoding="utf-8")
+    (outdir / "tags.txt").write_text(",".join(tags), encoding="utf-8")
+    (outdir / "comment.txt").write_text(comment, encoding="utf-8")
+
+    # production descriptor for the scheduler / manual review
+    vf_config.ROOT.joinpath("data").mkdir(exist_ok=True)
+    production = {
+        "video_path": str(Path(final).resolve()),
+        "title": title, "description": desc,
+        "tags": tags, "comment": comment,
+        "caption_srt": str(srt_path),
+        "source_url": meta["webpage_url"], "source_title": meta["title"],
+        "source_channel": meta["channel"],
+        "channel": channel_name, "channel_handle": identity.get("handle", ""),
+        "moment": {"start": moment["start"], "dur": moment["dur"]},
+        "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    (vf_config.ROOT / "data" / "last_production.json").write_text(
+        json.dumps(production, ensure_ascii=False, indent=2), encoding="utf-8")
+    return production
+
+
+def publish_now(production, cfg):
+    import vf_upload
+    vf_upload.fix_proxy_env(cfg)
+    vf_upload.check_exit_country(cfg)
+    comment = (production.get("comment")
+               or vf_upload.default_comment_text(cfg, production.get("channel", "")))
+    vid = vf_upload.upload_video(
+        production["video_path"], production["title"], production["description"],
+        production["tags"], cfg=cfg,
+        privacy=cfg["publish"].get("privacy", "public"),
+        pinned_comment=comment if cfg["publish"].get("auto_comment", True) else None,
+        caption_srt=production.get("caption_srt"))
+    ok = vf_upload.verify_public(vid, cfg)
+    return {"youtube_id": vid, "verified_public": ok}
+
+
+def auto_mode(args, cfg):
+    """Scrape the niche RIGHT NOW and run the whole pipeline (with retries).
+
+    A source rejected by the overlay check is blacklisted and the NEXT ranked
+    candidate is tried - the bot never gives up.
+    """
+    attempts, last_err = 0, None
+    while attempts < 3:
+        attempts += 1
+        try:
+            best, ranked = SC.pick_best(cfg, vf_config.ROOT)
+            # candidates to try in order (winner first, then the rest)
+            urls = [best]
+            urls += [r for r in ranked[1:] if r.get("url")]
+            for cand in urls:
+                url = cand.get("url") or ("https://www.youtube.com/watch?v=" + cand["id"])
+                try:
+                    production = run_pipeline(url, args, cfg)
+                except RuntimeError as exc:
+                    msg = str(exc)
+                    if "burned" in msg or "REJECTED" in msg:
+                        C.log("candidate rejected (%s) -> next candidate" % msg[:120])
+                        continue
+                    raise
+                if args.publish == "yes" and cfg["publish"].get("enabled", True):
+                    production.update(publish_now(production, cfg))
+                elif args.publish == "defer":
+                    production["note"] = "deferred - the scheduler publishes at the window"
+                C.log("AUTO RUN OK (attempt %d/3): %s" % (attempts, production["title"]))
+                return production
+            raise RuntimeError("all ranked candidates exhausted")
+        except Exception as exc:  # noqa: BLE001
+            last_err = exc
+            C.log("AUTO attempt %d/3 failed: %s" % (attempts, exc))
+            time.sleep(5)
+    raise last_err
+
+
+def main():
+    p = argparse.ArgumentParser(description="ViralForge - true-crime Short factory")
+    p.add_argument("url", nargs="?", help="YouTube URL (omit with --auto)")
+    p.add_argument("--auto", action="store_true",
+                   help="scrape THE best English true-crime video and process it")
+    p.add_argument("--out", default="output")
+    p.add_argument("--publish", default="off", choices=["off", "yes", "defer"],
+                   help="off = package only | yes = upload public NOW | defer = scheduler")
+    p.add_argument("--voice", default="en-US-AndrewMultilingualNeural")
+    p.add_argument("--rate", default="-4%")
+    p.add_argument("--pitch", default="-3Hz")
+    p.add_argument("--music", default="built")
+    p.add_argument("--layout", default="blur")
+    p.add_argument("--model", default="small")
+    p.add_argument("--min-sec", type=float, default=30.0)
+    p.add_argument("--max-sec", type=float, default=58.0)
+    p.add_argument("--font-size", type=int, default=58)
+    p.add_argument("--marginv", type=int, default=340)
+    p.add_argument("--highlight", default="alternate", choices=["alternate", "none"])
+    p.add_argument("--t0", type=float, default=0.6)
+    p.add_argument("--fps", type=int, default=30)
+    p.add_argument("--music-volume", type=float, default=0.16)
+    p.add_argument("--original-volume", type=float, default=0.10)
+    args = p.parse_args()
+
+    cfg = vf_config.load_config()
+    pl = cfg["pipeline"]
+    # config defaults win for --auto runs; explicit args win for manual runs
+    if args.auto:
+        args.voice = pl.get("voice", args.voice)
+        args.rate = pl.get("rate", args.rate)
+        args.pitch = pl.get("pitch", args.pitch)
+        args.layout = pl.get("layout", args.layout)
+        args.model = pl.get("model", args.model)
+        args.min_sec = float(pl.get("min_sec", args.min_sec))
+        args.max_sec = float(pl.get("max_sec", args.max_sec))
+        args.font_size = int(pl.get("font_size", args.font_size))
+        args.marginv = int(pl.get("marginv", args.marginv))
+        args.highlight = pl.get("highlight", args.highlight)
+        args.t0 = float(pl.get("t0", args.t0))
+        args.fps = int(pl.get("fps", args.fps))
+        args.music_volume = float(pl.get("music_volume", args.music_volume))
+        args.original_volume = float(pl.get("original_volume", args.original_volume))
+
+    if args.auto:
+        if not args.url:
+            production = auto_mode(args, cfg)
+        else:
+            production = run_pipeline(args.url, args, cfg)
+            if args.publish == "yes" and cfg["publish"].get("enabled", True):
+                production.update(publish_now(production, cfg))
+    else:
+        if not args.url:
+            p.error("provide a YouTube URL or use --auto")
+        production = run_pipeline(args.url, args, cfg)
+        if args.publish == "yes" and cfg["publish"].get("enabled", True):
+            production.update(publish_now(production, cfg))
+    C.log("DONE: %s" % json.dumps({k: production.get(k) for k in
+                                   ("title", "youtube_id", "video_path")}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
