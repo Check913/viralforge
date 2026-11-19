@@ -327,12 +327,22 @@ def _pregenerate(cfg, root, target):
     cmd = [sys.executable, str(root / "bot.py"), "--auto",
            "--out", str(out_root), "--publish", "defer"]
     C.log("[schedule] running: %s" % " ".join(cmd))
-    proc = subprocess.run(cmd, cwd=str(root), capture_output=True, text=True,
-                          encoding="utf-8", errors="replace", timeout=7200)
-    out = (proc.stdout or "") + (proc.stderr or "")
-    if proc.returncode != 0:
+    # Stream bot.py output LIVE (merged stdout+stderr) so CI logs show every
+    # [scrape]/[api]/WINNER line as it happens; keep a tail for the error.
+    proc = subprocess.Popen(cmd, cwd=str(root), stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True,
+                            encoding="utf-8", errors="replace", bufsize=1)
+    tail = []
+    for line in proc.stdout:
+        line = line.rstrip("\n")
+        print(line, flush=True)
+        tail.append(line)
+        if len(tail) > 60:
+            tail.pop(0)
+    code = proc.wait()
+    if code != 0:
         raise RuntimeError("pregen pipeline failed (exit %s):\n%s"
-                           % (proc.returncode, out[-3000:]))
+                           % (code, "\n".join(tail)))
     # bot.py --auto writes the produced artifacts descriptor
     produced = _load_json(root / "data" / "last_production.json")
     if not produced or not produced.get("video_path"):

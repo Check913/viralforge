@@ -81,6 +81,29 @@ jobs:
           mkdir -p data output
           chmod 600 client_secret.json token.json 2>/dev/null || true
 
+      # Diagnostic API : 1 search.list autorise (100 unites). Rend VERT si
+      # l'API repond, avec le corps d'erreur complet si elle echoue.
+      - name: Test API YouTube (diagnostic)
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import vf_config, vf_upload
+          cfg = vf_config.load_config()
+          try:
+              yt = vf_upload.get_service(cfg)
+              r = yt.search().list(part="id", q="true crime documentary",
+                                   type="video", maxResults=5).execute()
+              print("API_OK items=", len(r.get("items", [])))
+          except Exception as exc:
+              body = getattr(exc, "content", b"")
+              try:
+                  body = body.decode("utf-8", "replace")[:800]
+              except Exception:
+                  body = str(body)[:800]
+              print("API_KO status=", getattr(exc, "status_code", "?"), "body=", body)
+              raise
+          PY
+
       # Verrou geo US (fail-closed) : le runner GitHub est heberge aux USA ;
       # la preuve EN DIRECT (force=True, bloquante) est de toute facon refaite
       # par vf_schedule juste avant CHAQUE upload.

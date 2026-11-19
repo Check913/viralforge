@@ -434,6 +434,13 @@ def _api_discover(cfg, queries, rec_days, min_views, min_dur, max_dur, used):
         return []
     region = str((cfg.get("publish") or {}).get("region_code") or "US")
     ids, seen, searches = [], set(), 0
+    http_fails = 0
+
+    def _http_body(exc):
+        try:
+            return exc.content.decode("utf-8", "replace")[:600]
+        except Exception:  # noqa: BLE001
+            return str(exc)[:600]
     for q in queries:
         if _API_SEARCH_CALLS >= _API_SEARCH_MAX:
             C.log("[scrape][api] search-call cap reached (%d)" % _API_SEARCH_MAX)
@@ -448,7 +455,14 @@ def _api_discover(cfg, queries, rec_days, min_views, min_dur, max_dur, used):
             resp = yt.search().list(**kw).execute()
         except HttpError as exc:
             _API_SEARCH_CALLS += 1
-            C.log("[scrape][api] search.list failed %r: %s" % (q[:50], exc))
+            http_fails += 1
+            C.log("[scrape][api] search.list FAILED %r status=%s body=%s"
+                  % (q[:50], getattr(exc, "status_code", "?"), _http_body(exc)))
+            if http_fails >= 3:
+                C.log("[scrape][api] ABORT: search.list keeps failing "
+                      "(status=%s) -> check YouTube Data API v3 enablement, "
+                      "quota and token scope" % getattr(exc, "status_code", "?"))
+                return []
             continue
         except Exception as exc:  # noqa: BLE001
             C.log("[scrape][api] search.list error %r: %s" % (q[:50], exc))
@@ -473,7 +487,8 @@ def _api_discover(cfg, queries, rec_days, min_views, min_dur, max_dur, used):
                 part="snippet,statistics,contentDetails",
                 id=",".join(batch)).execute()
         except HttpError as exc:
-            C.log("[scrape][api] videos.list failed: %s" % exc)
+            C.log("[scrape][api] videos.list FAILED status=%s body=%s"
+                  % (getattr(exc, "status_code", "?"), _http_body(exc)))
             continue
         for it in resp.get("items") or []:
             sn = it.get("snippet") or {}
