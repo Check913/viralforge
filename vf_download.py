@@ -1,4 +1,11 @@
-"""Download a YouTube video IN FULL with yt-dlp (never partial, best <=1080p mp4)."""
+"""Download a YouTube video IN FULL with yt-dlp (never partial, best <=1080p mp4).
+
+Datacenter resiliency: GitHub Actions IPs frequently hit YouTube's
+"Sign in to confirm you're not a bot" wall on the default web client.
+Every network step (probe, download) walks a player-client ladder
+(default -> tv -> android) before giving up, so one blocked client never
+kills the run.
+"""
 import json
 import sys
 from pathlib import Path
@@ -8,23 +15,54 @@ import vf_common as C
 # Best video <=1080p + best audio, merged to mp4, with robust fallbacks.
 FMT = "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080][ext=mp4]/bv*[height<=1080]+ba/b"
 
+# Player-client ladder: each entry is (label, extractor-args or None).
+_CLIENTS = [
+    ("default", None),
+    ("tv", "youtube:player_client=tv"),
+    ("android", "youtube:player_client=android"),
+]
+
+
+def _cmds(base, extra=None):
+    """One command per player client, extractor-args inserted before extras."""
+    out = []
+    for label, fam in _CLIENTS:
+        cmd = list(base)
+        if fam:
+            cmd += ["--extractor-args", fam]
+        cmd += list(extra or [])
+        out.append((label, cmd))
+    return out
+
+
+def _is_client_cmd(cmd):
+    return len(cmd) >= 2 and cmd[-2] == "--extractor-args"
+
 
 def probe(url, extra=None):
-    """Fetch metadata without downloading."""
-    cmd = C.ytdlp_cmd() + ["--no-playlist", "--no-warnings", "-J", url] + (extra or [])
-    code, out = C.run(cmd, capture=True, timeout=240)
-    if code != 0:
-        raise RuntimeError("yt-dlp metadata probe failed:\n" + (out or "")[-2500:])
-    line = out.strip().splitlines()[-1]
-    meta = json.loads(line)
-    return {
-        "id": meta.get("id") or "video",
-        "title": meta.get("title") or "(untitled)",
-        "channel": meta.get("channel") or meta.get("uploader") or "",
-        "duration": float(meta.get("duration") or 0.0),
-        "webpage_url": meta.get("webpage_url") or url,
-        "upload_date": meta.get("upload_date") or "",
-    }
+    """Fetch metadata without downloading (player-client ladder)."""
+    base = C.ytdlp_cmd() + ["--no-playlist", "--no-warnings", "-J", url]
+    last = ""
+    for label, cmd in _cmds(base, extra):
+        code, out = C.run(cmd, capture=True, timeout=240)
+        if code != 0:
+            last = (out or "")[-800:]
+            C.log("[download] probe failed (%s client, exit %s)" % (label, code))
+            continue
+        try:
+            meta = json.loads(out.strip().splitlines()[-1])
+            return {
+                "id": meta.get("id") or "video",
+                "title": meta.get("title") or "(untitled)",
+                "channel": meta.get("channel") or meta.get("uploader") or "",
+                "duration": float(meta.get("duration") or 0.0),
+                "webpage_url": meta.get("webpage_url") or url,
+                "upload_date": meta.get("upload_date") or "",
+            }
+        except Exception as exc:  # noqa: BLE001
+            last = "%s\nparse error: %s" % ((out or "")[-800:], exc)
+            C.log("[download] probe unparsable (%s client)" % label)
+    raise RuntimeError("yt-dlp metadata probe failed on every player client:\n" + last)
 
 
 def download(url, outdir, extra=None):
@@ -32,7 +70,7 @@ def download(url, outdir, extra=None):
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     tmpl = str(outdir / "source.%(ext)s")
-    cmd = C.ytdlp_cmd() + [
+    base = C.ytdlp_cmd() + [
         "--no-playlist",
         "-f", FMT,
         "--merge-output-format", "mp4",
@@ -40,14 +78,23 @@ def download(url, outdir, extra=None):
         "--newline",
         "-o", tmpl,
         url,
-    ] + (extra or [])
-    code, out = C.run(cmd, capture=True, timeout=7200)
-    if code != 0:
-        raise RuntimeError("yt-dlp download failed:\n" + (out or "")[-3500:])
-    src = outdir / "source.mp4"
-    if not src.exists():
-        cands = sorted(outdir.glob("source.*"))
-        if not cands:
-            raise RuntimeError("download finished but produced no file")
-        src = cands[0]
-    return src
+    ]
+    last = ""
+    for label, cmd in _cmds(base, extra):
+        code, out = C.run(cmd, capture=True, timeout=7200)
+        src = outdir / "source.mp4"
+        if code == 0 and src.exists():
+            return src
+        if code == 0:
+            cands = sorted(outdir.glob("source.*"))
+            if cands:
+                return cands[0]
+        last = (out or "")[-3500:]
+        C.log("[download] attempt failed (%s client, exit %s)" % (label, code))
+        # Drop partial fragments so the next client starts clean.
+        for p in outdir.glob("source.*"):
+            try:
+                p.unlink()
+            except OSError:
+                pass
+    raise RuntimeError("yt-dlp download failed on every player client:\n" + last)
