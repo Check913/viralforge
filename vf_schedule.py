@@ -4,11 +4,13 @@ One execution = ONE publication window, exactly like the proven AutoPipe
 production pattern:
   1. reuse the pending contract (data/pending_publish.json) when it matches;
   2. otherwise PRE-GENERATE immediately (scrape -> pipeline -> brand -> package);
-  3. wait without drift until target - publish_lead_s;
-  4. prove the egress country (US localization);
-  5. upload PRIVATE at H-lead, then FLIP PUBLIC exactly at the target hour
-     (or use status.publishAt when scheduling=publish_at - YouTube flips it
-     itself, machine may go offline after the upload);
+  3. wait without drift until target (direct) or target - publish_lead_s;
+  4. prove the egress country (US localization, fail-closed);
+  5. scheduling=direct (DEFAULT): upload DIRECTLY PUBLIC exactly at the
+     target hour - no private phase, no flip, "directement a tout prix";
+     scheduling=flip: upload PRIVATE at H-lead then FLIP PUBLIC at H:00;
+     scheduling=publish_at: YouTube flips it itself (machine may go offline
+     after the upload);
   6. verify public, mark the window served, commit state.
 
 Guarantees:
@@ -74,7 +76,8 @@ def next_window(now, post_hours, served=None):
     return None
 
 
-def run_window_once(cfg=None, at_hour=None, root=None, pregen_only=False):
+def run_window_once(cfg=None, at_hour=None, root=None, pregen_only=False,
+                     force_now=False):
     """Execute one full window cycle. Returns a result dict."""
     import vf_config
     cfg = cfg or vf_config.load_config()
@@ -161,7 +164,8 @@ def run_window_once(cfg=None, at_hour=None, root=None, pregen_only=False):
 
     lateness = (now - target).total_seconds()
     horizon = int(sch.get("window_horizon_minutes", 75)) * 60
-    if horizon > 0 and abs(lateness) > horizon and at_hour is None:
+    if (horizon > 0 and abs(lateness) > horizon and at_hour is None
+            and not force_now):
         C.log("[schedule] window %s out of horizon (%+.1f min) -> skipped"
               % (target.strftime("%H:%M"), lateness / 60.0))
         return {"ok": False, "reason": "outside_horizon", "target": target.isoformat()}
@@ -189,7 +193,8 @@ def run_window_once(cfg=None, at_hour=None, root=None, pregen_only=False):
             C.log("[schedule] daily limit reached (%s) - window skipped" % daily_limit)
             return {"ok": False, "reason": "quota", "target": target.isoformat()}
         seconds_to_target = (target - now).total_seconds()
-        if seconds_to_target > int(sch["pregen_minutes"]) * 60 and at_hour is None:
+        if (seconds_to_target > int(sch["pregen_minutes"]) * 60
+                and at_hour is None and not force_now):
             return {"ok": False, "reason": "too_early", "target": target.isoformat(),
                     "seconds_to_target": seconds_to_target}
         C.log("[schedule] PRE-GEN for window %s UTC..." % target.strftime("%H:%M"))
@@ -207,28 +212,44 @@ def run_window_once(cfg=None, at_hour=None, root=None, pregen_only=False):
         return {"ok": True, "published": False, "reason": "pregenerated",
                 "target": target.isoformat(), "video": pending.get("video_path")}
 
-    # 5) upload at target-lead (private) / publishAt scheduling
+    # 5) upload: DIRECT PUBLIC at the exact hour (default), or private+flip,
+    #    or publishAt. The scrape/generation already happened during
+    #    pre-generation - waiting for the hour never delays the scrape.
     if not pending.get("youtube_id"):
         if state.get("uploads", 0) >= daily_limit:
             C.log("[schedule] daily limit reached before upload - window skipped")
             return {"ok": False, "reason": "quota", "target": target.isoformat()}
-        wait = (target - _utcnow()).total_seconds() - lead
-        if wait > 0:
-            C.log("[schedule] sleeping %.0fs until H-%ds (target %s)"
-                  % (wait, lead, target.strftime("%H:%M")))
-            time.sleep(wait)
-        vf_upload.check_exit_country(cfg, root=root, force=True)
         mode = str(pub.get("scheduling", "flip"))
+        if mode == "direct":
+            # DIRECT PUBLIC: no private phase, no flip. Upload PUBLIC exactly
+            # at the target hour ("directement a tout prix"). --now skips
+            # even that wait: publish immediately, at all costs.
+            wait = 0.0 if force_now else (target - _utcnow()).total_seconds()
+            if wait > 0:
+                C.log("[schedule] DIRECT mode: sleeping %.0fs until the exact hour (%s)"
+                      % (wait, target.strftime("%H:%M")))
+                time.sleep(wait)
+        else:
+            wait = (target - _utcnow()).total_seconds() - lead
+            if wait > 0:
+                C.log("[schedule] sleeping %.0fs until H-%ds (target %s)"
+                      % (wait, lead, target.strftime("%H:%M")))
+                time.sleep(wait)
+        vf_upload.check_exit_country(cfg, root=root, force=True)
         publish_at = None
         if mode == "publish_at":
             publish_at = target.isoformat().replace("+00:00", "Z")
             C.log("[schedule] uploading with publishAt=%s (YouTube flips it itself)" % publish_at)
+        elif mode == "direct":
+            C.log("[schedule] uploading DIRECTLY PUBLIC (no private phase, no flip)")
         else:
             C.log("[schedule] uploading PRIVATE at H-%ds, flip at %s"
                   % (lead, target.strftime("%H:%M")))
         video_id = vf_upload.upload_video(
             pending["video_path"], pending["title"], pending["description"],
-            pending["tags"], cfg=cfg, privacy="private", publish_at=publish_at,
+            pending["tags"], cfg=cfg,
+            privacy="public" if mode == "direct" else "private",
+            publish_at=publish_at,
             pinned_comment=pending.get("comment"), caption_srt=pending.get("caption_srt"),
             root=root)
         pending["youtube_id"] = video_id
@@ -366,6 +387,9 @@ if __name__ == "__main__":
     ap.add_argument("--window", action="store_true", help="run one window cycle")
     ap.add_argument("--at-hour", type=int, default=None, help="force window hour (UTC)")
     ap.add_argument("--pregen-only", action="store_true")
+    ap.add_argument("--now", action="store_true",
+                    help="manual run: bypass the timing gates and publish the "
+                         "next window DIRECTLY PUBLIC immediately")
     ap.add_argument("--rescue", action="store_true",
                     help="watchdog: only rescue stale private contracts")
     args = ap.parse_args()
@@ -375,7 +399,8 @@ if __name__ == "__main__":
         res = rescue_once()
         print(json.dumps(res, ensure_ascii=False, indent=2))
         sys.exit(0 if res.get("ok") else 1)
-    res = run_window_once(at_hour=args.at_hour, pregen_only=args.pregen_only)
+    res = run_window_once(at_hour=args.at_hour, pregen_only=args.pregen_only,
+                          force_now=args.now)
     print(json.dumps(res, ensure_ascii=False, indent=2))
     sys.exit(0 if res.get("ok", False) or res.get("reason") in
              ("too_early", "already_served", "pending_mismatch", "outside_horizon") else 1)

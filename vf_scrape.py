@@ -1,20 +1,24 @@
 """ViralForge v2 - niche scraper: find THE best English true-crime video RIGHT NOW.
 
 Pipeline of guarantees (never leave anything to chance):
- 1. trusted CLEAN-SOURCE channels first (no burned logos, no burned subtitles:
-    verified narrated-documentary channels) - direct channel /videos scrapes
-    plus name-targeted searches;
+ 1. VIDEO-popularity-first, channel-agnostic: the winner is the most viral
+    video in the niche RIGHT NOW, whatever the channel - the search looks
+    EVERYWHERE (only face-centered "talking-head" channels stay avoided:
+    unusable 9:16 crop);
  2. multiple rotating query strategies on YouTube via yt-dlp;
- 3. flat-search harvest -> paced full-metadata enrichment of the top subset
-    (trusted channels probed first);
+ 3. flat-search harvest -> paced full-metadata enrichment of the most-viewed
+    subset;
  4. strict English filter (language field + heuristics, French is rejected);
- 5. strict niche filter (true-crime relevance); talking-head channels avoided;
- 6. virality scoring at scrape time (views/day momentum, engagement, recency);
- 7. anti-repetition memory (data/used_videos.json);
- 8. burned-overlay check for unknown channels (post-download, in bot.py);
+ 5. strict niche filter (true-crime relevance);
+ 6. virality scoring at scrape time (absolute views dominant, views/day
+    momentum, engagement, recency);
+ 7. anti-repetition memory (data/used_videos.json) - PERMANENT: forget=0,
+    a video used once is NEVER used again;
+ 8. burned-overlay check on EVERY downloaded video (post-download, in bot.py,
+    no trusted bypass): any burned logo / burned-in subtitle = rejected;
  9. escalation ladder until at least one candidate exists:
-    trusted+fresh -> fresh strict -> relaxed views -> wide recency -> evergreen
-    -> web search (DuckDuckGo, YouTube-only targets).
+    fresh wide-bank -> fresh strict -> relaxed views -> wide recency
+    -> evergreen -> web search (DuckDuckGo, YouTube-only targets).
 The winner's YouTube URL feeds the existing ViralForge pipeline unchanged.
 """
 import json
@@ -113,23 +117,26 @@ def _history(cfg, root):
 
 
 def _save_history(hist, cfg, root):
+    """Persist the used-video memory. forget <= 0 -> NEVER forget
+    (permanent anti-reuse: a video used once is banned forever)."""
     p = Path(root) / cfg["scrape"]["history_file"]
     p.parent.mkdir(parents=True, exist_ok=True)
     forget = int(cfg["scrape"]["history_forget_days"])
-    cutoff = _utcnow().timestamp() - forget * 86400
-    hist["used"] = {k: v for k, v in hist.get("used", {}).items()
-                    if float(v.get("ts", 0)) >= cutoff} if hist.get("used") else {}
+    used = hist.get("used", {})
+    if forget > 0 and used:
+        cutoff = _utcnow().timestamp() - forget * 86400
+        used = {k: v for k, v in used.items() if float(v.get("ts", 0)) >= cutoff}
+    hist["used"] = used
     p.write_text(json.dumps(hist, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def _pick_queries(cfg, attempt):
-    """Deterministic-per-day rotation; attempt 0 prioritizes trusted channels."""
+    """Deterministic-per-day rotation of the FULL query bank (channel-agnostic:
+    the search looks everywhere in the niche, not at specific channels)."""
     bank = list(cfg["niche"]["queries"])
     day = int(_utcnow().strftime("%Y%m%d"))
     rng = random.Random(day * 31 + attempt * 977)
     rng.shuffle(bank)
-    if attempt == 0:
-        return TRUSTED_QUERIES + bank[:8]
     return bank
 
 
@@ -194,6 +201,10 @@ def _is_niche(meta):
 
 
 def _score(meta, cfg):
+    """VIDEO-popularity-first score (channel-agnostic): the most viral video
+    in the niche wins, whatever the channel. Absolute views dominate (50),
+    then momentum / engagement / recency (15 each), shape and niche fit;
+    channel cleanliness is only a +3 tie-break, talking-head channels -25."""
     views = float(meta.get("view_count") or 0)
     likes = float(meta.get("like_count") or 0)
     dur = float(meta.get("duration") or 0)
@@ -205,10 +216,11 @@ def _score(meta, cfg):
             age_days = max(0.25, (_utcnow() - d).total_seconds() / 86400)
         except ValueError:
             pass
+    s_pop = min(50.0, 50.0 * math.log10(views + 1.0) / 7.0)
     vpd = views / age_days
-    s_momentum = min(45.0, 45.0 * (math.log10(vpd + 1.0) / 5.0))
-    s_engage = min(20.0, (likes / views * 400.0) if views else 0.0)
-    s_recency = 25.0 * math.exp(-age_days / 30.0)
+    s_momentum = min(15.0, 15.0 * (math.log10(vpd + 1.0) / 5.0))
+    s_engage = min(15.0, (likes / views * 400.0) if views else 0.0)
+    s_recency = 15.0 * math.exp(-age_days / 45.0)
     s_rel = 10.0 if CRIME_MARKERS.search(meta.get("title") or "") else 0.0
     if 300 <= dur <= 2400:
         s_shape = 10.0
@@ -216,14 +228,14 @@ def _score(meta, cfg):
         s_shape = 6.0
     else:
         s_shape = 0.0
-    s_clean = 40.0 if _trusted(meta) else 0.0     # clean-source guarantee
+    s_clean = 3.0 if _trusted(meta) else 0.0      # clean-source tie-break only
     s_avoid = -25.0 if _avoided(meta) else 0.0    # talking-head channels
-    return round(min(100.0, s_momentum + s_engage + s_recency + s_rel + s_shape
-                     + s_clean + s_avoid), 1)
+    return round(min(100.0, s_pop + s_momentum + s_engage + s_recency + s_rel
+                     + s_shape + s_clean + s_avoid), 1)
 
 
 def _enrich(cands, cfg, min_views, min_dur, max_dur):
-    """Probe candidates (paced), trusted channels FIRST, until enough valid ones."""
+    """Probe the most-viewed candidates (paced) until enough valid ones."""
     kept, seen = [], set()
     for e in cands:
         if len(kept) >= int(cfg["scrape"]["enrich_top"]):
@@ -243,10 +255,9 @@ def _enrich(cands, cfg, min_views, min_dur, max_dur):
             continue
         dur = float(meta.get("duration") or 0)
         views = float(meta.get("view_count") or 0)
-        trusted = _trusted(meta)
         if not (min_dur <= dur <= max_dur):
             continue
-        if views < min_views and not trusted:
+        if views < min_views:
             continue
         if not _is_english(meta, cfg):
             continue
@@ -255,18 +266,19 @@ def _enrich(cands, cfg, min_views, min_dur, max_dur):
         meta["webpage_url"] = meta.get("webpage_url") or url
         meta["_score"] = _score(meta, cfg)
         kept.append(meta)
-    # trusted clean sources win ties and dominate the ranking
-    kept.sort(key=lambda m: (-(_trusted(m)), -m["_score"]))
+    # VIDEO popularity first: highest score wins, whatever the channel
+    kept.sort(key=lambda m: -m["_score"])
     return kept
 
 
 def check_burned_overlay(src_path, sample_n=10):
     """Detect burned logos / burned-in subtitles on a DOWNLOADED video.
 
-    Samples frames across the timeline and looks for zones that are static
-    across ALL frames (temporal std ~ 0) with strong text-like edges in the
-    corners (logos) or the bottom strip (subtitles). Trusted clean channels
-    skip this check. Returns (bad: bool, flagged_zones: list).
+    Samples frames across the whole timeline and looks for tiles that stay
+    pixel-static across ALL samples while holding strong text-like edges:
+    a burned logo / watermark (any 3x3 grid tile) or burned-in subtitles
+    (bottom strip). STRICT on EVERY video: ANY flagged tile rejects it -
+    nothing may prove the source channel. Returns (bad: bool, flagged_zones).
     """
     import tempfile
     import shutil
@@ -302,24 +314,48 @@ def check_burned_overlay(src_path, sample_n=10):
         tstd = stack.std(axis=0)                       # temporal std per pixel
         gy, gx = np.gradient(stack.mean(axis=0))
         grad = np.sqrt(gx ** 2 + gy ** 2)              # spatial edges
-        zones = {
-            "top-left": (slice(0, int(h * 0.20)), slice(0, int(w * 0.30))),
-            "top-right": (slice(0, int(h * 0.20)), slice(int(w * 0.70), w)),
-            "bottom-left": (slice(int(h * 0.82), h), slice(0, int(w * 0.30))),
-            "bottom-right": (slice(int(h * 0.82), h), slice(int(w * 0.70), w)),
-            "bottom-center": (slice(int(h * 0.80), h), slice(int(w * 0.30), int(w * 0.70))),
-        }
+        # STRICT verdict: 3x3 grid over the WHOLE frame + a full-width bottom
+        # strip. The per-pixel rule flags pixels that are edge-like in the
+        # mean frame AND frozen across ALL samples, so even a small burned
+        # logo is not diluted by the moving footage around it. The bottom
+        # strip also rejects burned-in subtitles whose TEXT changes over time
+        # by comparing each sampled frame's strip edge density to the SAME
+        # frame's whole-frame density. No trusted bypass: nothing may show
+        # which channel the footage came from.
+        tiles = {}
+        for iy in range(3):
+            for ix in range(3):
+                tiles["cell-%d%d" % (iy, ix)] = (
+                    slice(int(h * iy / 3), int(h * (iy + 1) / 3)),
+                    slice(int(w * ix / 3), int(w * (ix + 1) / 3)))
+        tiles["bottom-strip"] = (slice(int(h * 0.82), h), slice(0, w))
+        frame_edge = []
+        for fr in stack:
+            gyf, gxf = np.gradient(fr)
+            gf = np.sqrt(gxf ** 2 + gyf ** 2)
+            frame_edge.append(float((gf > 25.0).mean()))
         flagged = []
-        for name, (sy, sx) in zones.items():
-            z_std = tstd[sy, sx].mean()
-            z_grad = grad[sy, sx].mean()
-            static_overlay = z_std < 4.0 and z_grad > 14.0
-            if name == "bottom-center":
-                static_overlay = static_overlay and (grad[sy, sx] > 18).mean() > 0.02
-            if static_overlay:
+        for name, (sy, sx) in tiles.items():
+            zt, zg = tstd[sy, sx], grad[sy, sx]
+            # Per-pixel static edges: no tile-mean gate, so a small logo is
+            # NOT diluted by the moving pixels around it.
+            static_edges = float(((zg > 18.0) & (zt < 4.0)).mean())
+            if static_edges > 0.005:
                 flagged.append(name)
-        bad = len([f for f in flagged if f != "bottom-center"]) >= 2 or \
-            ("bottom-center" in flagged and len(flagged) >= 2)
+                continue
+            if name == "bottom-strip":
+                # Adaptive relative rule: the strip must be much edgier than
+                # the SAME frame as a whole (grain alone cannot trigger it).
+                hits = 0
+                for idx, fr in enumerate(stack):
+                    gyf, gxf = np.gradient(fr[sy, sx])
+                    gf = np.sqrt(gxf ** 2 + gyf ** 2)
+                    f_strip = float((gf > 25.0).mean())
+                    if f_strip > 0.02 and f_strip > 2.5 * frame_edge[idx]:
+                        hits += 1
+                if hits >= 2:
+                    flagged.append(name)
+        bad = bool(flagged)
         return bad, flagged
     except Exception as exc:  # noqa: BLE001
         C.log("[scrape] overlay check skipped (%s)" % exc)
@@ -353,6 +389,14 @@ def _mark_used(vid, cfg, root, note=""):
     _save_history(hist, cfg, root)
 
 
+def _views_of(entry):
+    """Best-effort view count from a flat-search entry (may be str/None)."""
+    try:
+        return float(entry.get("views") or 0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def discover(cfg=None, root=None, skip_ids=None):
     """Ranked list of valid English true-crime videos (best first). Escalates."""
     cfg = cfg or vf_config.load_config()
@@ -366,7 +410,7 @@ def discover(cfg=None, root=None, skip_ids=None):
 
     attempts = [
         # (label, recency_days, min_views, min_dur, max_dur)
-        ("trusted+fresh", int(sc["recency_days"]), int(sc["min_views"]),
+        ("fresh+wide-bank", int(sc["recency_days"]), int(sc["min_views"]),
          int(sc["min_duration"]), int(sc["max_duration"])),
         ("fresh+strict", int(sc["recency_days"]), int(sc["min_views"]),
          int(sc["min_duration"]), int(sc["max_duration"])),
@@ -380,14 +424,6 @@ def discover(cfg=None, root=None, skip_ids=None):
     ranked = []
     for attempt, (label, rec_days, min_views, min_dur, max_dur) in enumerate(attempts):
         sources = []
-        # 0) direct trusted-channel /videos tab scrapes (clean sources first)
-        if attempt == 0:
-            for ch_url in TRUSTED_CHANNEL_URLS:
-                entries = _flat_search(ch_url, 10)
-                C.log("  [channel] %-55s -> %d recent" % (ch_url.split("youtube.com/")[-1], len(entries)))
-                for e in entries:
-                    if e.get("id") and e["id"] not in used:
-                        sources.append(e)
         queries = _pick_queries(cfg, attempt)
         if attempt == 4:  # evergreen: classic formulations
             queries = ["true crime full documentary", "true crime cases solved years later",
@@ -406,7 +442,7 @@ def discover(cfg=None, root=None, skip_ids=None):
                 break
         if not sources:
             continue
-        # dedup + title-level French filter, trusted first in the probe order
+        # dedup + title-level French filter, MOST-VIEWED first in probe order
         seen, pool = set(), []
         for e in sources:
             if e["id"] in seen:
@@ -416,7 +452,7 @@ def discover(cfg=None, root=None, skip_ids=None):
             if FR_MARKERS.search(title):
                 continue
             pool.append(e)
-        pool.sort(key=lambda e: -(_trusted(e)))
+        pool.sort(key=lambda e: -_views_of(e))
         pool = pool[: max(int(sc["max_candidates"]), 24)]
         enriched = _enrich(pool, cfg, min_views, min_dur, max_dur)
         if enriched:
@@ -443,10 +479,10 @@ def discover(cfg=None, root=None, skip_ids=None):
                 meta["_score"] = _score(meta, cfg)
                 ranked.append(meta)
             if ranked:
-                ranked.sort(key=lambda m: (-(_trusted(m)), -m["_score"]))
+                ranked.sort(key=lambda m: -m["_score"])
                 break
 
-    ranked.sort(key=lambda m: (-(_trusted(m)), -m["_score"]))
+    ranked.sort(key=lambda m: -m["_score"])
     report = {
         "scraped_at": _utcnow().isoformat(),
         "elapsed_s": round(_utcnow().timestamp() - started, 1),
@@ -474,8 +510,8 @@ def pick_best(cfg=None, root=None):
         raise RuntimeError("scrape exhausted every strategy: no valid English "
                            "true-crime video found (report: %s)" % report.get("count"))
     best = ranked[0]
-    C.log("[scrape] WINNER (%.1f/100, trusted=%s): %s | %s | %s views"
-          % (best["_score"], _trusted(best), best.get("title"), best.get("channel"),
+    C.log("[scrape] WINNER (%.1f/100, most popular in the niche): %s | %s | %s views"
+          % (best["_score"], best.get("title"), best.get("channel"),
              format(int(float(best.get("view_count") or 0)), ",")))
     _mark_used(best["id"], cfg or vf_config.load_config(), root, note=best.get("title", ""))
     return best, ranked

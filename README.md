@@ -2,19 +2,23 @@
 
 Bot autonome qui, **plusieurs fois par jour, 24/7** :
 
-1. **scrape** LA meilleure vidéo true-crime **anglophone** du moment (chaînes
-   propres SANS logo incrusté ni sous-titres gravés) ;
+1. **scrape** la vidéo true-crime **anglophone la PLUS POPULAIRE du moment**,
+   toutes chaînes confondues — c'est la **VIDÉO** qui compte, pas la chaîne ;
+   la recherche balaie tout YouTube (+ filet de recherche web) ;
 2. télécharge la source, la **transcrit** (Whisper), détecte le **meilleur
    moment de 30–58 s** (LLM si clé API dispo, heuristique sinon) ;
 3. génère un **commentaire raconté** (TTS neuronal), fond musical sombre
    intégré (royalty-free), **sous-titres karaoké** stylés ;
-4. incruste le **watermark de TA chaîne** (découverte automatique via l'API
-   YouTube) en haut à droite, sous l'UI Shorts, avec fondu d'entrée ;
-5. publie sur YouTube **à l'heure exacte** dans les créneaux les plus chauds
-   de ta heatmap d'audience (format 9:16, métadonnées US, catégorie
-   Entertainment, commentaire épinglé auto, sous-titres .srt uploadés) ;
-6. **n'oublie jamais une fenêtre** : pré-génération H-20, upload privé H-2,
-   bascule public pile à H:00, watchdog de rattrapage toutes les 15 min.
+4. applique **toutes les modifications à la vidéo**, dont le **watermark du
+   nom de TA chaîne** (découverte automatique via l'API YouTube) en haut à
+   droite, sous l'UI Shorts, avec fondu d'entrée ;
+5. publie sur YouTube **DIRECTEMENT PUBLIC à l'heure exacte** — aucune phase
+   privée, aucune bascule — dans les créneaux les plus chauds de la heatmap
+   (format 9:16, métadonnées US, catégorie Entertainment, commentaire épinglé
+   auto, sous-titres .srt uploadés), **uniquement si la sortie est US**
+   (verrou geo fail-closed avant chaque upload) ;
+6. **n'oublie jamais une vidéo utilisée** : mémoire permanente — une vidéo
+   déjà utilisée n'est JAMAIS réutilisée.
 
 Niche **verrouillée** : Faits Divers & Histoires Sordides (true crime),
 sources 100 % EN, audience ciblée US. Rien d'autre n'est jamais scrapé.
@@ -26,7 +30,7 @@ sources 100 % EN, audience ciblée US. Rien d'autre n'est jamais scrapé.
 | Module | Rôle |
 |---|---|
 | `bot.py` | Orchestrateur : `--auto` = scrape + pipeline complet (+ publication) |
-| `vf_scrape.py` | Scraping multi-étages de la niche, scoring, anti-doublons, **filte chaînes à logo/sous-titres incrustés** |
+| `vf_scrape.py` | Scraping « partout » multi-étages, scoring **popularité de la vidéo**, anti-réutilisation **permanente**, **détection stricte d'overlays** |
 | `vf_download.py` | Téléchargement full source (best ≤1080p) via yt-dlp |
 | `vf_transcribe.py` | Whisper (faster-whisper) sur audio 16 kHz, par chunks de 5 min |
 | `vf_analyze.py` | Choix du moment viral (LLM auto / heuristique) |
@@ -36,56 +40,76 @@ sources 100 % EN, audience ciblée US. Rien d'autre n'est jamais scrapé.
 | `vf_captions.py` | Sous-titres karaoké ASS (libass) |
 | `vf_edit.py` | Rendu final ffmpeg : crop 9:16 + blur + mixage audio + **watermark** |
 | `vf_brand.py` | Watermark PNG de la chaîne (police Montserrat incluse) |
-| `vf_upload.py` | Publication API YouTube : upload résiliable, vérif pays US, playlist, commentaire épinglé, sous-titres, flip public |
-| `vf_schedule.py` | Scheduler « jamais rater une heure » + `--rescue` watchdog |
+| `vf_upload.py` | Publication API YouTube : upload **directement public**, vérif pays US, playlist, commentaire épinglé, sous-titres |
+| `vf_schedule.py` | Scheduler « jamais rater une heure » + `--now` (test immédiat) + `--rescue` |
 | `vf_config.py` | Config defaults + `viralforge.toml` + overrides env (zéro secret dans le repo) |
 
-## Exigence « sources propres » (pas de logo ni sous-titres incrustés)
+## Popularité de la VIDÉO, pas la chaîne
 
-Pour pouvoir recadrer/recycler la source sans bruit visuel parasite, le scraper
-applique **deux barrières** :
+Le classement (`_score`) est **centré vidéo, agnostique de la chaîne** :
 
-1. **Chaînes de confiance pré-validées** (priorité absolue au scoring) :
-   Dr Insanity, Rotten Mango, MrBallen, Scary Interesting, Explore With Us,
-   JCS - Criminal Psychology, Disturban, FactFaction, Truly Criminal.
-   Les chaînes « talking-head » centrées visage (Bailey Sarian, Kendall Rae,
-   Annie Elise…) sont **écartées** du picking.
-2. **Détection pixel d'overlays incrustés** (`check_burned_overlay`) sur la
-   vidéo téléchargée : coins hauts (logo chaîne), bande basse (sous-titres
-   gravés), coin bas-droit (watermark). Si détection → la source est
-   **blacklistée** (45 jours) et le candidat suivant du classement est essayé
-   automatiquement — le bot n'abandonne jamais.
+- **vues absolues dominent** (jusqu'à 50 pts : `50·log10(vues+1)/7`) ;
+- momentum vues/jour (15), engagement likes/vues (15), fraîcheur (15) ;
+- pertinence true-crime (10), forme durée 2,5 min–2 h (10) ;
+- propreté de la chaîne : simple **tie-break +3** ; chaînes « talking-head »
+  (visage centré = incadrable en 9:16) : −25.
 
-Les requêtes de recherche sont filtrées (`intro/outro/reaction/podcast/…`)
-et le scoring privilégie : vues élevées, fraîcheur ≤ 30 jours, durée 2,5 min–2 h,
-titre/documentaire narré — puis les chaînes trusted.
+Aucune chaîne n'est privilégiée : la recherche tourne sur une banque de
+requêtes tournante (rotation par jour) et une cascade d'élargissements
+(fraîche banque large → vues assouplies → recency large → evergreen →
+recherche web DuckDuckGo limitée à YouTube). Le bot **cherche partout**.
 
-## Publication à l'heure exacte (modèle prouvé AutoPipe)
+## Exigence « aucun logo, aucun sous-titre incrusté » (STRICTE, toute vidéo)
+
+`check_burned_overlay` s'applique à **CHAQUE vidéo téléchargée, sans
+aucune exception** (le contournement « chaîne de confiance » a été supprimé) :
+
+- grille **3×3 sur toute l'image + bande basse pleine largeur** ;
+- une tuile qui reste **pixel-statique** sur tous les échantillons tout en
+  contenant des **bords type texte** = logo/watermark gravé ou sous-titres
+  gravés → **rejet immédiat** de la source ;
+- la source rejetée est **blacklistée pour toujours** et le candidat suivant
+  du classement est essayé automatiquement — le bot n'abandonne jamais ;
+- **rien ne doit prouver** la chaîne d'origine sur la vidéo finale.
+
+## Anti-réutilisation PERMANENTE
+
+`data/used_videos.json` : dès qu'une vidéo est choisie (ou rejetée pour
+overlay), elle est enregistrée **pour toujours** (`history_forget_days = 0`).
+Une vidéo déjà utilisée ne peut plus jamais être resélectionnée.
+
+## Publication DIRECTEMENT PUBLIC à l'heure exacte
 
 Un cycle = **une fenêtre** :
 
-- **H-20 min** : pré-génération complète (scrape → pipeline → watermark → package)
-  → contrat `data/pending_publish.json` ;
-- **H-2 min** : preuve du pays de sortie (fail-closed), upload **privé** ;
-- **H:00 pile** : bascule **public** (mode `flip`), vérification, fenêtre marquée servie ;
-- le contrat périmé avec vidéo privée est **secouru** (flip forcé) par le
-  watchdog ou le run suivant — une vidéo n'est jamais perdue en privé ;
-- fenêtres rattrapables jusqu'à H+75 min au-delà → skip et passage à la suivante.
+- **H-20 min** : le **scrape démarre tout de suite** (pas d'attente de l'heure
+  de publication) : pré-génération complète (scrape → pipeline → watermark →
+  package) → contrat `data/pending_publish.json` ;
+- **H:00 pile** : preuve du pays de sortie (fail-closed) puis upload
+  **DIRECTEMENT PUBLIC** — aucune phase privée, aucune bascule
+  (`scheduling = "direct"`) ;
+- vérification `privacyStatus == public`, fenêtre marquée servie ;
+- **H+30** : cron de rattrapage si le run principal a échoué ;
+- `python vf_schedule.py --now` : test manuel — produit et publie
+  **immédiatement, directement public**.
 
-Créneaux (heatmap audience YouTube 28 jours, GMT+0) : **00, 01, 02, 21, 22, 23 UTC**
-= soirée US 19h-22h ET + bloc 16h-18h ET. 6 publications/jour = plafond du
-quota API YouTube par défaut.
+Créneaux (heatmap audience YouTube 28 jours, GMT+0) : **00, 01, 02, 21, 22, 23
+UTC** = soirée US 19h-22h ET + bloc 16h-18h ET. 6 publications/jour = plafond
+du quota API YouTube par défaut.
+
+### Verrou géo US (à tout prix)
+
+Avant CHAQUE upload : `check_exit_country(force=True)` — si l'IP de sortie
+n'est pas US, la publication est **refusée** (fail-closed). En CI
+(`VF_GEO_CHECK=strict`) les runners GitHub sont hébergés aux USA ; en local,
+un proxy US (`VF_UPLOAD_PROXY`) peut être branché.
 
 ### GitHub Actions (24/7 sans machine allumée)
 
 `.github/workflows/viralforge.yml` : 3 couches de cron par fenêtre
-(pregen H-20 / main H:00 / safety H+10), anti-doublon par état committé
+(pregen H-20 / main H:00 / safety H+30), anti-doublon par état committé
 (`data/` est commité à la fin de chaque run avec rebase+retries),
-déclenchement manuel possible (`at_hour` optionnel).
-
-`.github/workflows/watchdog.yml` : toutes les 15 min, `vf_schedule.py --rescue`
-ne fait QU'UNE chose : basculer en public une vidéo privée dont la fenêtre est
-passée (job mort après l'upload). Aucune course avec les jobs de fenêtre.
+`workflow_dispatch` = publication immédiate **direct public** (`--now`).
 
 Secrets à créer (repo → Settings → Secrets and variables → Actions) :
 
@@ -124,7 +148,7 @@ de config) ; les clés LLM restent dans l'environnement
 - `schedule_state.json` — compteur du jour + fenêtres servies (anti-doublon)
 - `pending_publish.json` — contrat de la fenêtre en cours (vidéo + metadata)
 - `last_publish.json` — dernière publication réussie
-- `used_videos.json` — mémoire anti-doublons des sources (45 jours)
+- `used_videos.json` — mémoire anti-réutilisation **permanente** des sources
 - `scrape_report.json` — détail du dernier scraping (top candidats + scores)
 - `channel_identity.json` — identité de chaîne résolue (watermark + signatures)
 - `last_production.json` — descriptif de la dernière vidéo produite
@@ -141,6 +165,6 @@ workflow ; en local : ffmpeg dans le PATH).
 Ce projet réutilise des extraits d'œuvres tierces avec crédit de la source en
 description. L'usage du contenu d'autrui reste soumis au droit d'auteur et aux
 règles YouTube : vérifie les claim/Content ID, reste dans les limites de
-l'usage rationnel de ton juridiction et assume la responsabilité de tes
+l'usage rationnel de ta juridiction et assume la responsabilité de tes
 publications. Utilise-le sur tes propres chaînes et avec les autorisations
 nécessaires.

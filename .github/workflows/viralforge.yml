@@ -1,42 +1,37 @@
-# ViralForge 24/7 sur GitHub Actions - publication A L'HEURE EXACTE.
+# ViralForge 24/7 sur GitHub Actions - publication DIRECTEMENT PUBLIC.
 #
-# Modele (proven AutoPipe) : UN job = UNE fenetre :
-#   pre-generation (scrape -> pipeline -> brand -> package)
-#   -> attente sans derive -> preuve geo US EN DIRECT (fail-closed)
-#   -> upload PRIVE a H-2 min -> bascule public PILE a H:00.
+# UN job = UNE fenetre :
+#   H-20 (cron pregen) : le SCRAPE demarre tout de suite (pas d'attente de
+#     l'heure de publication) : video la PLUS POPULAIRE de la niche, toutes
+#     chaines confondues, verification stricte d'overlays -> pipeline ->
+#     watermark chaine -> package du contrat ;
+#   H:00 (cron main)   : preuve geo US fail-closed puis upload DIRECTEMENT
+#     PUBLIC a l'heure exacte (aucune phase privee, aucune bascule) ;
+#   H+30 (cron safety) : rattrape une fenetre ratee (horizon 75 min).
+# Fenetres : 00, 01, 02, 21, 22, 23 UTC (heatmap d'audience YouTube
+#   2026-11-18) : 6 publications/jour = plafond du quota API par defaut.
 #
-# 3 couches de cron par fenetre (tolerant au drift de GitHub) :
-#   - pregen  : H-20 min -> pre-genere le contrat puis publie a H:00 ;
-#   - main    : H:00     -> publie la fenetre (no-op si deja servie) ;
-#   - safety  : H+10 min -> rattrape un cron principal rate.
-# Fenetres : 00, 01, 02, 21, 22, 23 UTC - derives de la heatmap d'audience
-#   YouTube 28 jours (pic 00h-02h UTC = soiree US 19h-22h ET ; bloc secondaire
-#   21h-23h UTC) : 6 publications/jour = maximum autorise par le quota
-#   YouTube API par defaut. Source : C:\Users\check\Downloads\photo_2026-11-18_15-55-51.jpg
-#
-#   - workflow_dispatch = declenchement manuel (input at_hour optionnel).
+#   - workflow_dispatch = declenchement manuel : mode --now, la video est
+#     produite ET publiee DIRECTEMENT PUBLIC immediatement (a tout prix).
+#   - Verrou geo US avant CHAQUE publication (VF_GEO_CHECK=strict).
 #   - Les credentials OAuth (client_secret.json + token.json) sont injectes
 #     depuis les secrets chiffres du depot : rien de sensible dans git.
 #   - Le dossier data/ (etat, contrat pending_publish.json, compteur,
-#     memoire des videos deja utilisees) est commite a la fin de chaque run
-#     pour persister d'un job a l'autre.
+#     memoire anti-reuse PERMANENTE des videos) est commite a la fin de
+#     chaque run pour persister d'un job a l'autre.
 name: viralforge
 
 on:
   schedule:
     # Fenetres 00/01/02/21/22/23 UTC (heatmap audience 2026-11-18).
-    # pregen  : H-20 min -> pre-genere puis publie a H:00
+    # pregen  : H-20 min -> SCRAPE immediat + pre-generation puis upload
+    #           DIRECTEMENT PUBLIC a H:00
     # main    : H:00 -> publie la fenetre (no-op si deja servie)
-    # safety  : H+10 -> rattrape un cron principal rate
+    # safety  : H+30 -> rattrape une fenetre ratee
     - cron: "40 23,0,1,20,21,22 * * *"
     - cron: "0 0,1,2,21,22,23 * * *"
-    - cron: "10 0,1,2,21,22,23 * * *"
-  workflow_dispatch:
-    inputs:
-      at_hour:
-        description: "Heure UTC de la fenetre (0-23 ; vide = prochaine fenetre planifiee)"
-        required: false
-        default: ""
+    - cron: "30 0,1,2,21,22,23 * * *"
+  workflow_dispatch: {}
 
 # Le run commite l'etat (data/) a la fin -> droit d'ecriture requis.
 permissions:
@@ -49,7 +44,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    # La couche pregen attend jusqu'a ~20 min avant H:00 + pipeline complet.
+    # pregen (H-20) + attente de l'heure + upload + verification.
     timeout-minutes: 110
 
     steps:
@@ -88,104 +83,34 @@ jobs:
 
       # Verrou geo US (fail-closed) : le runner GitHub est heberge aux USA ;
       # la preuve EN DIRECT (force=True, bloquante) est de toute facon refaite
-      # par vf_schedule juste avant l'upload.
+      # par vf_schedule juste avant CHAQUE upload.
       - name: Verifier la sortie US (verrou geo fail-closed)
         run: python -c "import vf_upload; import vf_config; vf_upload.check_exit_country(vf_config.load_config(), force=True)"
 
-      # Quelle fenetre ? github.event.schedule = l'expression cron EXACTE qui a
-      # declenche le run (fiable meme si l'heure reelle a derive) ; en dispatch
-      # manuel, l'input at_hour. Vide -> run_window_once choisit la prochaine
-      # fenetre planifiee.
-      - name: Determiner la fenetre cible
-        id: window
-        env:
-          SCHEDULE: ${{ github.event.schedule }}
-          DISPATCH_HOUR: ${{ github.event.inputs.at_hour }}
-          # Doit matcher schedule.post_hours_utc (viralforge.toml).
-          WINDOWS_UTC: "0 1 2 21 22 23"
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import os, datetime as dt
-
-          now = dt.datetime.now(dt.timezone.utc)
-          windows = sorted({int(x) % 24 for x in
-                            os.environ.get('WINDOWS_UTC', '').split()
-                            if x.strip().isdigit()})
-          sched = os.environ.get('SCHEDULE') or ''
-          disp = (os.environ.get('DISPATCH_HOUR') or '').strip()
-          hour = None
-          if disp:
-              # Garde-fou : n'accepter qu'un entier 0-23 ; toute autre valeur
-              # est ignoree -> prochaine fenetre auto.
-              if disp.isdigit() and int(disp) <= 23:
-                  hour = int(disp) % 24
-              else:
-                  print('WARN: at_hour=%r invalide (entier 0-23 attendu) -> auto' % disp)
-          elif sched.startswith('40 '):
-              # Couche pregen (crons H-20) : cible = PROCHAINE fenetre dans
-              # [now+10 min, now+30 min] -> tolerant a un demarrage tardif
-              # du runner (0-19 min de retard) sans jamais cibler la mauvaise
-              # fenetre ; au-dela, aucune cible fiable -> pas de publication
-              # ici (le fallback a H+10 rattrapera la fenetre en retard).
-              lo = now + dt.timedelta(minutes=10)
-              hi = now + dt.timedelta(minutes=30)
-              cands = []
-              for h in windows:
-                  t = now.replace(hour=h, minute=0, second=0, microsecond=0)
-                  if lo <= t <= hi:
-                      cands.append(t)
-              if cands:
-                  hour = min(cands).hour
-          else:
-              # Couches main (H:00) / safety (H+10) : la fenetre dont H:00
-              # est dans [now-25 min, now+5 min] (tolere le retard du
-              # runner) ; la plus recente gagne.
-              lo = now - dt.timedelta(minutes=25)
-              hi = now + dt.timedelta(minutes=5)
-              cands = []
-              for h in windows:
-                  t = now.replace(hour=h, minute=0, second=0, microsecond=0)
-                  if lo <= t <= hi:
-                      cands.append(t)
-              if cands:
-                  hour = max(cands).hour
-          if hour is None:
-              print('Fenetre ciblee: auto (prochaine fenetre)')
-          else:
-              print('Fenetre ciblee: %02d:00 UTC' % hour)
-          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as fh:
-              fh.write('hour=%s\n' % ('' if hour is None else hour))
-          PY
-
-      # UN job = UNE fenetre : pre-generation, attente exacte, preuve geo US
-      # en direct, upload prive a H-2 min, bascule public PILE a H:00.
+      # UN job = UNE fenetre : scrape immediat (pregen), attente sans derive,
+      # preuve geo US en direct, upload DIRECTEMENT PUBLIC a l'heure exacte.
+      # Crons -> python vf_schedule.py (choisit lui-meme la fenetre active ou
+      # la prochaine) ; dispatch manuel -> --now (produit et publie tout de
+      # suite, directement public).
       # Sortie 0 sans publication (already_served, too_early, quota,
       # pending_mismatch, outside_horizon) : job vert.
       # Echec reel -> exit 1 -> job rouge.
-      - name: Publier la fenetre a l'heure exacte
+      - name: Produire et publier (direct public)
         env:
-          AT_HOUR: ${{ steps.window.outputs.hour }}
           PYTHONIOENCODING: utf-8
           PYTHONUNBUFFERED: "1"
           VF_GEO_CHECK: strict
         run: |
-          if [ -n "$AT_HOUR" ]; then
-            # Fenetre EXPLICITE (cron OU dispatch manuel avec at_hour) :
-            # l'horizon est desactive automatiquement par --at-hour ->
-            # meme declenche tres en avance, le job pre-genere puis publie
-            # PILE a l'heure.
-            python vf_schedule.py --at-hour "$AT_HOUR"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python vf_schedule.py --now
           else
-            # Dispatch sans heure : prochaine fenetre planifiee, horizon
-            # par defaut (75 min) -> skip propre si trop loin.
             python vf_schedule.py
           fi
 
       # Persistance de l'etat (data/) : compteur d'uploads, fenetres servies
-      # (anti-doublon), contrat de publication, memoire des videos utilisees.
-      # Races entre jobs : rebase en favorisant NOTRE etat data/ (le plus
-      # frais) puis push, avec retries. data/ est gitignore -> add -f.
+      # (anti-doublon), contrat de publication, memoire PERMANENTE des videos
+      # utilisees. Races entre jobs : rebase en favorisant NOTRE etat data/
+      # (le plus frais) puis push, avec retries. data/ est gitignore -> add -f.
       - name: Commiter l'etat du bot
         if: always()
         run: |

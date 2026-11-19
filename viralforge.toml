@@ -7,14 +7,15 @@ language = "en"          # English-only sources, ALWAYS
 region = "US"
 
 [scrape]
-max_candidates = 48
-enrich_top = 12
+max_candidates = 64
+enrich_top = 18
 recency_days = 30
 min_duration = 150
 max_duration = 7200
 min_views = 20000
 pacing_seconds = 0.6
-overlay_check = true     # reject sources with burned logos / burned subtitles
+overlay_check = true     # STRICT on every video: any burned logo/subtitle = reject
+history_forget_days = 0  # 0 = NEVER forget: a used video is banned forever
 
 [brand]
 enabled = true
@@ -44,7 +45,8 @@ playlist_title = ""
 auto_comment = true
 comment_template = ""    # "" = built-in true-crime engagement template
 daily_limit = 6
-scheduling = "flip"      # flip (exact-hour, proven) | publish_at (YouTube-side)
+scheduling = "direct"    # direct: upload PUBLIC at the exact hour (no private phase,
+                         # no flip); alternatives: flip | publish_at
 credit_source = true
 
 [schedule]
@@ -56,7 +58,7 @@ publish_lead_s = 120
 window_horizon_minutes = 75
 
 [network]
-geo_check = "warn"       # strict (CI/US egress) | warn (local) | off
+geo_check = "strict"     # US egress required for EVERY publication (at all costs)
 geo_expected_country = "US"
 upload_proxy = ""        # optional US http proxy for ALL publishing traffic
 proxy_mode = "direct"    # direct | fix | keep

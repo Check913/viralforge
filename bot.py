@@ -10,7 +10,7 @@ Modes
 
 The niche is FIXED: Faits Divers & Histoires Sordides (true crime),
 English-only sources, US audience. See vf_scrape.py for the source filters
-(trusted clean channels: no burned logos, no burned subtitles).
+(VIDEO-popularity-first, every video strictly checked for burned overlays).
 """
 import argparse
 import json
@@ -109,9 +109,10 @@ def run_pipeline(url, args, cfg):
     if vinfo["duration"] < 60:
         raise RuntimeError("source too short (%.0fs)" % vinfo["duration"])
 
-    # CLEAN-SOURCE GUARANTEE: burned logos / burned subtitles are unusable.
-    if cfg["scrape"].get("overlay_check", True) and not SC._trusted(meta):
-        C.log("Overlay check (unknown channel): sampling frames...")
+    # OVERLAY GUARANTEE (EVERY video, no exception): burned logos / burned-in
+    # subtitles are unusable - nothing may reveal the source channel.
+    if cfg["scrape"].get("overlay_check", True):
+        C.log("Overlay check (every video, strict): sampling frames...")
         bad, zones = SC.check_burned_overlay(src)
         if bad:
             SC.mark_bad(meta["id"], cfg, vf_config.ROOT,

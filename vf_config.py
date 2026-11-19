@@ -32,6 +32,10 @@ DEFAULTS = {
             "infamous killers documentary",
             "true crime evidence timeline",
             "dark documentary true crime",
+            "full true crime documentary 2026",
+            "most viewed true crime documentary",
+            "shocking true crime case full documentary",
+            "police interrogation documentary full",
         ],
         "extra_tags": [
             "true crime", "true crime shorts", "crime story", "unsolved mystery",
@@ -41,18 +45,20 @@ DEFAULTS = {
         ],
     },
     "scrape": {
-        "max_candidates": 48,          # flat-search candidates considered
-        "enrich_top": 12,              # full metadata probes (paced)
+        "max_candidates": 64,          # flat-search candidates considered
+        "enrich_top": 18,              # full metadata probes (paced)
         "recency_days": 30,            # stage-1 freshness window
         "min_duration": 150,           # seconds (source must hold a 30-58s gem)
         "max_duration": 7200,
         "min_views": 20000,            # relaxed stage by stage if needed
         "pacing_seconds": 0.6,         # anti-ban pacing between probes
-        "overlay_check": True,         # reject downloaded sources with burned
-                                       # logos / burned-in subtitles (unknown
-                                       # channels only; trusted = pre-cleared)
+        "overlay_check": True,         # STRICT on EVERY video: reject any
+                                       # downloaded source with burned logos /
+                                       # burned-in subtitles (no trusted bypass,
+                                       # nothing may reveal the source channel)
         "history_file": "data/used_videos.json",
-        "history_forget_days": 45,
+        "history_forget_days": 0,      # 0 = NEVER forget: a used video is
+                                       # banned forever
         "report_file": "data/scrape_report.json",
     },
     "brand": {
@@ -83,7 +89,10 @@ DEFAULTS = {
         "auto_comment": True,
         "comment_template": "",        # empty = built-in true-crime template
         "daily_limit": 6,
-        "scheduling": "flip",          # flip (proven) | publish_at (YouTube-side)
+        "scheduling": "direct",        # direct = upload PUBLIC at the exact
+                                       # hour: no private phase, no flip
+                                       # ("directement a tout prix");
+                                       # flip | publish_at remain available
         "credit_source": True,         # credit the source video in description
     },
     "schedule": {
@@ -100,7 +109,8 @@ DEFAULTS = {
         "last_publish_file": "data/last_publish.json",
     },
     "network": {
-        "geo_check": "warn",           # strict | warn | off (US localization)
+        "geo_check": "strict",         # strict: refuse to publish outside the
+                                       # US (US localization at all costs)
         "geo_check_url": "http://ip-api.com/json/?fields=status,message,country,countryCode,query,proxy,hosting,isp",
         "geo_check_ttl_min": 30,
         "geo_expected_country": "US",
