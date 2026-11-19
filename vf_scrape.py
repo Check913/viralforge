@@ -27,7 +27,7 @@ import random
 import re
 import time
 import urllib.parse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import vf_common as C
@@ -173,6 +173,8 @@ def _probe_meta(url, timeout=120):
     cmd = C.ytdlp_cmd() + ["--no-playlist", "--no-warnings", "-J", url]
     code, out = C.run(cmd, capture=True, timeout=timeout)
     if code != 0:
+        C.log("[scrape] probe failed %s (exit %s): %s"
+              % (url, code, (out or "").strip()[-220:]))
         return None
     try:
         return json.loads(out.strip().splitlines()[-1])
@@ -397,6 +399,137 @@ def _views_of(entry):
         return 0.0
 
 
+# YouTube Data API v3 discovery fallback (for datacenter IPs like GitHub
+# Actions runners, where anonymous yt-dlp requests get bot-blocked).
+# Same OAuth credentials as the upload; hard quota guard per process.
+_API_SEARCH_CALLS = 0
+_API_SEARCH_MAX = 12   # 12 search.list calls x 100 units = 1200 quota units max
+_ISO_DUR = re.compile(r"P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:([\d.]+)S)?")
+
+
+def _iso_dur(text):
+    """ISO-8601 duration (PT1H2M3S) -> seconds."""
+    m = _ISO_DUR.search(text or "")
+    if not m:
+        return 0.0
+    d, h, mi, s = m.groups()
+    return float(d or 0) * 86400.0 + float(h or 0) * 3600.0 \
+        + float(mi or 0) * 60.0 + float(s or 0)
+
+
+def _api_discover(cfg, queries, rec_days, min_views, min_dur, max_dur, used):
+    """Discover via YouTube Data API v3 (search.list + videos.list).
+
+    The authorized API is immune to the anonymous-request bot checks that
+    block yt-dlp from GitHub Actions IPs. Reuses the upload OAuth token.
+    Returns the same meta shape as _probe_meta-based candidates.
+    """
+    global _API_SEARCH_CALLS
+    from googleapiclient.errors import HttpError
+    try:
+        import vf_upload
+        yt = vf_upload.get_service(cfg)
+    except Exception as exc:  # noqa: BLE001
+        C.log("[scrape][api] service unavailable: %s" % exc)
+        return []
+    region = str((cfg.get("publish") or {}).get("region_code") or "US")
+    ids, seen, searches = [], set(), 0
+    for q in queries:
+        if _API_SEARCH_CALLS >= _API_SEARCH_MAX:
+            C.log("[scrape][api] search-call cap reached (%d)" % _API_SEARCH_MAX)
+            break
+        kw = {"part": "id", "type": "video", "q": q, "maxResults": 25,
+              "order": "viewCount", "relevanceLanguage": "en",
+              "regionCode": region, "safeSearch": "none"}
+        if rec_days <= 365:
+            after = _utcnow() - timedelta(days=int(rec_days))
+            kw["publishedAfter"] = after.strftime("%Y-%m-%dT%H:%M:%SZ")
+        try:
+            resp = yt.search().list(**kw).execute()
+        except HttpError as exc:
+            _API_SEARCH_CALLS += 1
+            C.log("[scrape][api] search.list failed %r: %s" % (q[:50], exc))
+            continue
+        except Exception as exc:  # noqa: BLE001
+            C.log("[scrape][api] search.list error %r: %s" % (q[:50], exc))
+            continue
+        _API_SEARCH_CALLS += 1
+        searches += 1
+        for it in resp.get("items") or []:
+            vid = (it.get("id") or {}).get("videoId")
+            if vid and vid not in seen and vid not in used:
+                seen.add(vid)
+                ids.append(vid)
+        time.sleep(0.4)
+    C.log("[scrape][api] %d search call(s) -> %d unique candidate id(s)"
+          % (searches, len(ids)))
+    if not ids:
+        return []
+    metas = []
+    for i in range(0, len(ids), 50):
+        batch = ids[i:i + 50]
+        try:
+            resp = yt.videos().list(
+                part="snippet,statistics,contentDetails",
+                id=",".join(batch)).execute()
+        except HttpError as exc:
+            C.log("[scrape][api] videos.list failed: %s" % exc)
+            continue
+        for it in resp.get("items") or []:
+            sn = it.get("snippet") or {}
+            st = it.get("statistics") or {}
+            cd = it.get("contentDetails") or {}
+            try:
+                views = float(st.get("viewCount") or 0)
+            except (TypeError, ValueError):
+                views = 0.0
+            try:
+                likes = float(st.get("likeCount") or 0)
+            except (TypeError, ValueError):
+                likes = 0.0
+            metas.append({
+                "id": it.get("id"),
+                "title": sn.get("title") or "",
+                "description": sn.get("description") or "",
+                "channel": sn.get("channelTitle") or "",
+                "view_count": views,
+                "like_count": likes,
+                "duration": _iso_dur(cd.get("duration")),
+                "language": sn.get("defaultAudioLanguage")
+                or sn.get("defaultLanguage") or "",
+                "upload_date": (sn.get("publishedAt") or "")[:10].replace("-", ""),
+                "tags": sn.get("tags") or [],
+                "webpage_url": "https://www.youtube.com/watch?v=%s" % it.get("id"),
+                "_api": True,
+            })
+    kept = []
+    for meta in metas:
+        vid = meta.get("id")
+        dur = float(meta.get("duration") or 0)
+        views = float(meta.get("view_count") or 0)
+        why = None
+        if (meta.get("liveBroadcastContent") or "") == "live":
+            why = "live"
+        elif not (min_dur <= dur <= max_dur):
+            why = "duration=%s outside [%s,%s]" % (dur, min_dur, max_dur)
+        elif views < min_views:
+            why = "views=%s < %s" % (int(views), int(min_views))
+        elif _avoided(meta):
+            why = "avoided channel"
+        elif not _is_english(meta, cfg):
+            why = "not english"
+        elif not _is_niche(meta):
+            why = "not niche"
+        if why:
+            C.log("[scrape][api] reject %s: %s" % (vid, why))
+            continue
+        meta["_score"] = _score(meta, cfg)
+        kept.append(meta)
+    kept.sort(key=lambda m: -m["_score"])
+    C.log("[scrape][api] %d/%d valid after strict filters" % (len(kept), len(metas)))
+    return kept
+
+
 def discover(cfg=None, root=None, skip_ids=None):
     """Ranked list of valid English true-crime videos (best first). Escalates."""
     cfg = cfg or vf_config.load_config()
@@ -441,6 +574,15 @@ def discover(cfg=None, root=None, skip_ids=None):
             if len(sources) >= int(sc["max_candidates"]) * 2:
                 break
         if not sources:
+            # yt-dlp search returned nothing (e.g. datacenter IP bot-check)
+            # -> authorized YouTube Data API fallback for the SAME stage.
+            api = _api_discover(cfg, queries, rec_days, min_views, min_dur,
+                                max_dur, used)
+            if api:
+                ranked = api
+                C.log("[scrape] stage '%s' (yt-dlp empty -> API) produced %d "
+                      "valid candidate(s)" % (label, len(ranked)))
+                break
             continue
         # dedup + title-level French filter, MOST-VIEWED first in probe order
         seen, pool = set(), []
@@ -455,6 +597,15 @@ def discover(cfg=None, root=None, skip_ids=None):
         pool.sort(key=lambda e: -_views_of(e))
         pool = pool[: max(int(sc["max_candidates"]), 24)]
         enriched = _enrich(pool, cfg, min_views, min_dur, max_dur)
+        if not enriched:
+            # every yt-dlp probe failed or was filtered out (bot-check on
+            # datacenter IPs) -> authorized YouTube Data API fallback.
+            api = _api_discover(cfg, queries, rec_days, min_views, min_dur,
+                                max_dur, used)
+            if api:
+                enriched = api
+                C.log("[scrape] stage '%s' (API fallback) produced %d "
+                      "valid candidate(s)" % (label, len(enriched)))
         if enriched:
             ranked = enriched
             C.log("[scrape] stage '%s' produced %d valid candidate(s)" % (label, len(ranked)))

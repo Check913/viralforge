@@ -1,8 +1,153 @@
 {
-  "scraped_at": "2026-11-19T23:01:30.513644+00:00",
-  "elapsed_s": 672.7,
+  "scraped_at": "2026-11-19T23:13:14.921599+00:00",
+  "elapsed_s": 176.9,
   "niche": "Faits Divers & Histoires Sordides (True Crime)",
   "language": "en",
-  "count": 0,
-  "ranked": []
+  "count": 18,
+  "ranked": [
+    {
+      "id": "KICazMV7L3w",
+      "url": "https://www.youtube.com/watch?v=KICazMV7L3w",
+      "title": "Murder at Mount Hood | Full Episode",
+      "channel": "48 Hours",
+      "views": 2231979,
+      "likes": 17519,
+      "duration": 2511,
+      "upload_date": "20261117",
+      "score": 93.5,
+      "trusted_clean": false
+    },
+    {
+      "id": "FX6t7--6dAw",
+      "url": "https://www.youtube.com/watch?v=FX6t7--6dAw",
+      "title": "This IMPOSSIBLE Cold Case Was Solved By A Teenager | Marise Chiverella",
+      "channel": "Kallmekris",
+      "views": 2811739,
+      "likes": 89659,
+      "duration": 2152,
+      "upload_date": "20250809",
+      "score": 90.2,
+      "trusted_clean": false
+    },
+    {
+      "id": "hALTeHQ_wh0",
+      "url": "https://www.youtube.com/watch?v=hALTeHQ_wh0",
+      "title": "Rich Mass Killer Realizes She's Been Caught 8 Years Later",
+      "channel": "Dr Insanity",
+      "views": 42827782,
+      "likes": 308262,
+      "duration": 2800,
+      "upload_date": "20260828",
+      "score": 89.2,
+      "trusted_clean": true
+    },
+    {
+      "id": "G8h02wvj4Rw",
+      "url": "https://www.youtube.com/watch?v=G8h02wvj4Rw",
+      "title": "SOLVED Cold Case With A SHOCKING Twist: True Crime Documentary & Solved Missing Persons Case",
+      "channel": "EXPLORE WITH US",
+      "views": 6026037,
+      "likes": 92821,
+      "duration": 2055,
+      "upload_date": "20201216",
+      "score": 87.9,
+      "trusted_clean": true
+    },
+    {
+      "id": "V7hG6dgmLMI",
+      "url": "https://www.youtube.com/watch?v=V7hG6dgmLMI",
+      "title": "Cops Discover the Most Horrific Murder of Their Careers",
+      "channel": "EWU Crime Storytime",
+      "views": 3956635,
+      "likes": 62441,
+      "duration": 2232,
+      "upload_date": "20260614",
+      "score": 87.1,
+      "trusted_clean": false
+    },
+    {
+      "id": "_Q4DKniaiAE",
+      "url": "https://www.youtube.com/watch?v=_Q4DKniaiAE",
+      "title": "The True Crime Film That Actually Solved The Crime",
+      "channel": "Projectionist",
+      "views": 2056470,
+      "likes": 43906,
+      "duration": 1313,
+      "upload_date": "20251212",
+      "score": 85.0,
+      "trusted_clean": false
+    },
+    {
+      "id": "oPPo2zRXJCs",
+      "url": "https://www.youtube.com/watch?v=oPPo2zRXJCs",
+      "title": "The Most Horrifying Cold Case In Canadian History",
+      "channel": "Kallmekris",
+      "views": 2424541,
+      "likes": 59421,
+      "duration": 3963,
+      "upload_date": "20250903",
+      "score": 82.6,
+      "trusted_clean": false
+    },
+    {
+      "id": "WLSNPkf8RCU",
+      "url": "https://www.youtube.com/watch?v=WLSNPkf8RCU",
+      "title": "The Interrogation of Stephanie Lazarus",
+      "channel": "JCS - Criminal Psychology",
+      "views": 20954798,
+      "likes": 350356,
+      "duration": 1516,
+      "upload_date": "20190821",
+      "score": 81.4,
+      "trusted_clean": true
+    },
+    {
+      "id": "xh5XFI056k4",
+      "url": "https://www.youtube.com/watch?v=xh5XFI056k4",
+      "title": "Missing Student's Secret Texts From Pastor Leads to Shocking Discovery: The Murder of Aniya Mack",
+      "channel": "JustThoughtLounge",
+      "views": 3023285,
+      "likes": 47274,
+      "duration": 2531,
+      "upload_date": "20250210",
+      "score": 79.6,
+      "trusted_clean": false
+    },
+    {
+      "id": "5ZNILNNy2Os",
+      "url": "https://www.youtube.com/watch?v=5ZNILNNy2Os",
+      "title": "Every Identifying feature of her was removed - except one | The Horrific Murder of Rebecca Koster",
+      "channel": "True Crime Central",
+      "views": 3822127,
+      "likes": 42359,
+      "duration": 2613,
+      "upload_date": "20250625",
+      "score": 79.1,
+      "trusted_clean": false
+    },
+    {
+      "id": "Q31pWFHVmBc",
+      "url": "https://www.youtube.com/watch?v=Q31pWFHVmBc",
+      "title": "Closing the Cold Case of Robin Lawrence | Full Episode",
+      "channel": "48 Hours",
+      "views": 3334989,
+      "likes": 29594,
+      "duration": 2510,
+      "upload_date": "20251031",
+      "score": 78.0,
+      "trusted_clean": false
+    },
+    {
+      "id": "la412Hb_U7Y",
+      "url": "https://www.youtube.com/watch?v=la412Hb_U7Y",
+      "title": "Behind Ed Gein's Case: Catching America’s Most Brutal Killer",
+      "channel": "Real Crime",
+      "views": 2727246,
+      "likes": 23047,
+      "duration": 3000,
+      "upload_date": "20251003",
+      "score": 76.8,
+      "trusted_clean": false
+    }
+  ]
 }
