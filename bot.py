@@ -211,6 +211,19 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
     clip = ED.cut_segment(src, moment["start"], moment["dur"], outdir / "clip.mp4",
                           has_audio=vinfo["has_audio"])
 
+    # ZERO-TOLERANCE RE-CHECK on the CUT clip: the published clip is what must
+    # be clean, not only the full source (a burned watermark can exist only
+    # inside the kept segment, or evade the sparser full-source sampling).
+    # FAIL-CLOSED: any detection OR probe failure rejects the run and the
+    # source is blacklisted - auto mode retries with another candidate.
+    if cfg["scrape"].get("overlay_check", True):
+        bad_clip, clip_zones = SC.check_burned_overlay_clip(clip)
+        if bad_clip:
+            SC.mark_bad(meta["id"], cfg, vf_config.ROOT,
+                        note="clip overlay re-check: %s | %s"
+                             % (clip_zones, meta.get("title", "")))
+            raise RuntimeError("clip REJECTED by overlay re-check: %s" % clip_zones)
+
     commentary = M.commentary(moment, moment["dur"], api="auto")
     C.log("Commentary: %s" % commentary)
     # TTS.synth RETURNS word boundaries (a list) and writes the audio to

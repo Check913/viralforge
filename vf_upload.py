@@ -18,6 +18,21 @@ SCOPES = [
 ]
 DESC_MAX_BYTES = 4900  # YouTube API limit is 5000 bytes (not chars)
 
+# ----------------------------------------------------------- quota rotation
+# Allocation YouTube Data API par defaut = ~10 000 unites/jour PAR projet
+# Google Cloud. Une publication reelle coute :
+#   videos.insert 1600 + captions.insert 400 + commentThreads.insert 50
+#   + thumbnails.set 50 + lists ~10  =>  ~2 100 unites  ->  ledger 2 200.
+# 24 publications/jour exigent donc ~6 projets (ou une extension de quota
+# approuvee par Google). Le ledger partage (data/quota_state.json, commite
+# par le workflow) suit l'usage par projet d'un run CI a l'autre.
+COST_PUBLISH = 2200          # unites debitees au ledger par publication
+SCRAPE_MARGIN = 300          # marge fallback search.list (100 unites/appel)
+DAILY_QUOTA_DEFAULT = 10000  # allocation quotidienne par defaut par projet
+
+# projet actif de CE process (pose par select_project, lu par get_service)
+_ACTIVE_PROJECT = {}
+
 
 def _utcnow():
     return dt.datetime.now(dt.timezone.utc)
@@ -164,7 +179,11 @@ def get_service(cfg=None, root=None):
 
     fix_proxy_env(cfg)
     apply_upload_proxy(cfg)
-    cs_p, tk_p = vf_config.resolve_credentials(cfg, root)
+    if _ACTIVE_PROJECT.get("token"):
+        tk_p = Path(_ACTIVE_PROJECT["token"])
+        cs_p = Path(_ACTIVE_PROJECT["client_secrets"])
+    else:
+        cs_p, tk_p = vf_config.resolve_credentials(cfg, root)
     if not tk_p or not Path(tk_p).exists():
         raise FileNotFoundError(
             "token.json introuvable (config publish.token_file ou "
@@ -180,6 +199,145 @@ def get_service(cfg=None, root=None):
         except OSError:
             pass
     return _build_service(creds, cfg)
+
+
+# ------------------------------------------------------------ quota ledger
+
+def _quota_ledger_path(cfg, root=None):
+    import vf_config
+    root = Path(root) if root else vf_config.ROOT
+    rel = str((cfg.get("publish") or {}).get("quota_ledger_file")
+              or "data/quota_state.json")
+    return root / rel
+
+
+def _quota_budget(cfg):
+    try:
+        return int((cfg.get("publish") or {}).get("quota_budget")
+                   or DAILY_QUOTA_DEFAULT)
+    except (TypeError, ValueError):
+        return DAILY_QUOTA_DEFAULT
+
+
+def quota_ledger(cfg=None, root=None):
+    """Usage de quota PAR PROJET pour AUJOURD'HUI (UTC). Reset chaque jour."""
+    import vf_config
+    cfg = cfg or vf_config.load_config()
+    p = _quota_ledger_path(cfg, root)
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        data = {}
+    today = _utcnow().date().isoformat()
+    if not isinstance(data, dict) or data.get("day") != today:
+        data = {"day": today, "projects": {}}
+    data.setdefault("projects", {})
+    return data
+
+
+def _quota_save(cfg, root, data):
+    p = _quota_ledger_path(cfg, root)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(data, ensure_ascii=False, indent=2),
+                 encoding="utf-8")
+
+
+def _project_used(ledger, label):
+    pr = (ledger.get("projects") or {}).get(label) or {}
+    try:
+        return int(pr.get("used") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def list_credential_sets(cfg=None, root=None):
+    import vf_config
+    cfg = cfg or vf_config.load_config()
+    return vf_config.iter_credential_sets(cfg, root)
+
+
+def select_project(cfg=None, root=None, need=None):
+    """Choisit le projet (jeu de credentials) qui a du quota disponible.
+
+    Politique fail-closed : prendre le projet le MOINS consomme dont le
+    ledger laisse la place pour `need` unites (defaut : une publication +
+    marge de scrape). Pose le projet actif process-wide : tous les
+    get_service() suivants de CE job debiteront le MEME projet. Retourne le
+    label du projet, ou None quand TOUS les projets configures sont
+    epuises (l'appelant saute la fenetre gracieusement - exit 0, job vert).
+    Leve FileNotFoundError quand AUCUN jeu de credentials n'existe.
+    """
+    import vf_config
+    cfg = cfg or vf_config.load_config()
+    root = Path(root) if root else vf_config.ROOT
+    sets = list_credential_sets(cfg, root)
+    if not sets:
+        raise FileNotFoundError(
+            "aucun credential OAuth configure (creds/N, publish.* ou AutoPipe)")
+    need = int(need or (COST_PUBLISH + SCRAPE_MARGIN))
+    ledger = quota_ledger(cfg, root)
+    budget = _quota_budget(cfg)
+    best = None
+    for s in sets:
+        used = _project_used(ledger, s["label"])
+        if used + need <= budget and (best is None or used < _project_used(ledger, best["label"])):
+            best = s
+    if best is None:
+        C.log("[quota] %d projet(s) epuise(s) pour le %s (budget %d, besoin %d)"
+              % (len(sets), ledger.get("day"), budget, need))
+        return None
+    _ACTIVE_PROJECT.clear()
+    _ACTIVE_PROJECT.update({
+        "label": best["label"],
+        "client_secrets": str(best["client_secrets"]),
+        "token": str(best["token"]),
+    })
+    C.log("[quota] projet %s selectionne (%d/%d unites aujourd'hui, besoin %d)"
+          % (best["label"], _project_used(ledger, best["label"]), budget, need))
+    return best["label"]
+
+
+def active_project():
+    """Label du projet selectionne pour ce process (ou None)."""
+    return _ACTIVE_PROJECT.get("label")
+
+
+def record_units(cfg=None, root=None, label=None, units=0):
+    """Debite `units` du projet `label` (ou du projet actif) dans le ledger."""
+    import vf_config
+    cfg = cfg or vf_config.load_config()
+    label = label or _ACTIVE_PROJECT.get("label")
+    if not label or units <= 0:
+        return None
+    ledger = quota_ledger(cfg, root)
+    pr = ledger["projects"].setdefault(label, {"used": 0})
+    pr["used"] = int(pr.get("used") or 0) + int(units)
+    pr["updated_at"] = _utcnow().isoformat()
+    _quota_save(cfg, root, ledger)
+    C.log("[quota] projet %s +%d unites (total %d aujourd'hui)"
+          % (label, units, pr["used"]))
+    return pr["used"]
+
+
+def record_publish(cfg=None, root=None):
+    """Debite une publication complete du projet actif (apres upload OK)."""
+    return record_units(cfg, root, units=COST_PUBLISH)
+
+
+def daily_capacity(cfg=None, root=None):
+    """Combien de publications TOUS les projets peuvent encore financer."""
+    import vf_config
+    cfg = cfg or vf_config.load_config()
+    root = Path(root) if root else vf_config.ROOT
+    need = COST_PUBLISH
+    budget = _quota_budget(cfg)
+    ledger = quota_ledger(cfg, root)
+    cap = 0
+    for s in list_credential_sets(cfg, root):
+        used = _project_used(ledger, s["label"])
+        if used + need <= budget:
+            cap += (budget - used) // need
+    return int(cap)
 
 
 # ------------------------------------------------------------- channel info
@@ -341,6 +499,11 @@ def upload_video(video_path, title, description, tags=None, cfg=None,
         add_to_playlist(yt, video_id, playlist)
     if pinned_comment and cfg["publish"].get("auto_comment", True):
         post_pinned_comment(yt, video_id, pinned_comment)
+    # comptabilite quota : debiter une publication du projet actif
+    try:
+        record_publish(cfg, root)
+    except Exception as exc:  # noqa: BLE001
+        C.log("[quota] mise a jour du ledger echouee (%s)" % exc)
     return video_id
 
 

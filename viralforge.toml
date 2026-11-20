@@ -2,7 +2,9 @@
 # Every value has a sensible default in vf_config.py; only overrides are needed.
 
 [niche]
-name = "Faits Divers & Histoires Sordides (True Crime)"
+name = "Faits Divers & Histoires Sordides 🔪🩸 (Le vrai crime)"
+niche_lock = true        # NICHE LOCK: ONLY this niche, keyword-strict,
+                         # title-level match required, NO channel bypass
 language = "en"          # English-only sources, ALWAYS
 region = "US"
 
@@ -11,7 +13,8 @@ max_candidates = 64
 enrich_top = 18
 recency_days = 30
 min_duration = 150
-max_duration = 7200
+max_duration = 1800      # 30 min max: transcription + pipeline tiennent
+                         # dans la fenetre CI d'une publication horaire
 min_views = 20000
 pacing_seconds = 0.6
 overlay_check = true     # STRICT on every video: any burned logo/subtitle = reject
@@ -44,7 +47,7 @@ token_file = ""          # "" = auto-detect (local AutoPipe install or repo root
 playlist_title = ""
 auto_comment = true
 comment_template = ""    # "" = built-in true-crime engagement template
-daily_limit = 6
+daily_limit = 24         # 24 fenetres horaires; le VRAI plafond = quota API
 scheduling = "direct"    # direct: upload PUBLIC at the exact hour (no private phase,
                          # no flip); alternatives: flip | publish_at
 credit_source = true
@@ -52,7 +55,9 @@ credit_source = true
 [schedule]
 # Audience heatmap ("when your viewers are on YouTube", GMT+0000, 28 days):
 # hot blocks [00h-02h] = US evening 19h-22h ET, [21h-23h] = 16h-18h ET.
-post_hours_utc = [0, 1, 2, 21, 22, 23]
+# TOUTES LES HEURES (directive "realement chaque heure"): le rythme reel
+# suit le quota API multi-projets (ledger data/quota_state.json).
+post_hours_utc = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
 pregen_minutes = 20
 publish_lead_s = 120
 window_horizon_minutes = 75

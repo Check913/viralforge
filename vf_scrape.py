@@ -205,9 +205,28 @@ def _is_english(meta, cfg):
     return en_ratio >= 0.18
 
 
-def _is_niche(meta):
-    text = "%s %s" % (meta.get("title") or "", (meta.get("description") or "")[:400])
-    return bool(CRIME_MARKERS.search(text))
+def _niche_locked(cfg):
+    """NICHE LOCK state (default ON): ONE niche, keyword-strict, no bypass."""
+    try:
+        return bool((cfg.get("niche") or {}).get("niche_lock", True))
+    except AttributeError:
+        return True
+
+
+def _is_niche(meta, cfg=None):
+    """NICHE-LOCKED strict keyword filter: ONLY true-crime videos pass.
+
+    With the lock on (default), the TITLE itself must carry a crime marker -
+    a description-only match is not proof of the niche. There is NO channel
+    bypass anywhere: trusted channels only get a small score bonus, they can
+    NEVER pull a non-niche video in (user directive: one niche, at all costs)."""
+    title = meta.get("title") or ""
+    text = "%s %s" % (title, (meta.get("description") or "")[:400])
+    if not CRIME_MARKERS.search(text):
+        return False
+    if cfg is not None and _niche_locked(cfg):
+        return bool(CRIME_MARKERS.search(title))
+    return True
 
 
 def _score(meta, cfg):
@@ -271,7 +290,7 @@ def _enrich(cands, cfg, min_views, min_dur, max_dur):
             continue
         if not _is_english(meta, cfg):
             continue
-        if not _is_niche(meta):
+        if not _is_niche(meta, cfg):
             continue
         meta["webpage_url"] = meta.get("webpage_url") or url
         meta["_score"] = _score(meta, cfg)
@@ -386,6 +405,19 @@ def check_burned_overlay(src_path, sample_n=10):
         return True, ["overlay-check-error"]
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def check_burned_overlay_clip(clip_path, sample_n=8):
+    """ZERO-TOLERANCE re-check of the CUT clip (what is actually published).
+
+    The full-source check samples the WHOLE video; a burned watermark can
+    exist ONLY inside the kept segment, and the sparse full-source sampling
+    can miss one. The clip that will be published is therefore re-scanned on
+    its OWN timeline with denser sampling (a frame every few seconds).
+    Same verdict logic, same FAIL-CLOSED semantics: any probe/extract error
+    rejects the clip (bot.py raises -> auto mode moves to another source).
+    """
+    return check_burned_overlay(clip_path, sample_n=sample_n)
 
 
 def _websearch_youtube_links(query, cap=10, timeout=25):
@@ -565,7 +597,7 @@ def _api_discover(cfg, queries, rec_days, min_views, min_dur, max_dur, used,
             why = "avoided channel"
         elif not _is_english(meta, cfg):
             why = "not english"
-        elif not _is_niche(meta):
+        elif not _is_niche(meta, cfg):
             why = "not niche"
         if why:
             C.log("[scrape][api] reject %s: %s" % (vid, why))
@@ -674,7 +706,7 @@ def discover(cfg=None, root=None, skip_ids=None):
                 dur = float(meta.get("duration") or 0)
                 if not (int(sc["min_duration"]) <= dur <= int(sc["max_duration"])):
                     continue
-                if _avoided(meta) or not _is_english(meta, cfg) or not _is_niche(meta):
+                if _avoided(meta) or not _is_english(meta, cfg) or not _is_niche(meta, cfg):
                     continue
                 meta["webpage_url"] = meta.get("webpage_url") or url
                 meta["_score"] = _score(meta, cfg)

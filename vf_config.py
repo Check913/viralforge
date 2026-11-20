@@ -12,7 +12,10 @@ ROOT = Path(__file__).resolve().parent
 DEFAULTS = {
     "niche": {
         # THE ONE niche this bot serves. Nothing else is ever scraped.
-        "name": "Faits Divers & Histoires Sordides (True Crime)",
+        "name": "Faits Divers & Histoires Sordides 🔪🩸 (Le vrai crime)",
+        # NICHE LOCK: true par defaut - SEULE cette niche est jamais scrapee,
+        # filtre mot-cle strict au niveau du TITRE, aucun bypass par chaine
+        # (directive utilisateur : une seule niche, a tout prix).
         "language": "en",                      # English-only sources
         "region": "US",                        # US audience
         "queries": [
@@ -49,7 +52,10 @@ DEFAULTS = {
         "enrich_top": 18,              # full metadata probes (paced)
         "recency_days": 30,            # stage-1 freshness window
         "min_duration": 150,           # seconds (source must hold a 30-58s gem)
-        "max_duration": 7200,
+        # 1800 s = 30 min max : transcription + pipeline d'une source tiennent
+        # largement dans la fenetre CI d'une fenetre horaire (les sources de
+        # 2 h faisaient exploser les runs precedents).
+        "max_duration": 1800,
         "min_views": 20000,            # relaxed stage by stage if needed
         "pacing_seconds": 0.6,         # anti-ban pacing between probes
         "overlay_check": True,         # STRICT on EVERY video: reject any
@@ -88,7 +94,16 @@ DEFAULTS = {
         "playlist_title": "",
         "auto_comment": True,
         "comment_template": "",        # empty = built-in true-crime template
-        "daily_limit": 6,
+        "daily_limit": 24,             # garde-fou anti-runaway (24 fenetres) ;
+                                       # le VRAI plafond = quota API (ledger)
+        # Rotation de quota multi-projets : chaque projet Google Cloud porte
+        # son propre budget YouTube Data API (~10 000 unites/jour, ~2 200
+        # unites par publication -> ~4 publications/jour/projet). Le ledger
+        # data/quota_state.json, commite par le workflow, partage l'etat.
+        "quota_budget": 10000,
+        "quota_ledger_file": "data/quota_state.json",
+        "spread_when_limited": True,   # capacite < 24/j -> espacer les
+                                       # publications sur toute la journee
         "scheduling": "direct",        # direct = upload PUBLIC at the exact
                                        # hour: no private phase, no flip
                                        # ("directement a tout prix");
@@ -96,11 +111,12 @@ DEFAULTS = {
         "credit_source": True,         # credit the source video in description
     },
     "schedule": {
-        # Heures de publication (UTC) issues de la heatmap audience YouTube
-        # ("Quand vos spectateurs sont-ils sur YouTube ?", GMT+0000, 28 jours,
-        # 2026-11-18) : deux blocs chauds [00h-02h] = soiree US 19h-22h ET
-        # et [21h-23h] = 16h-18h ET ; secondaire 15h-19h.
-        "post_hours_utc": [0, 1, 2, 21, 22, 23],
+        # Publication TOUTES LES HEURES (24 fenetres/jour) - demande
+        # explicite : "realement chaque heure". Le rythme reel suit le quota
+        # API disponible (ledger multi-projets) : spread_when_limited espace
+        # les publications tant qu'il manque des projets, et toutes les
+        # fenetres servent des que le quota suit.
+        "post_hours_utc": list(range(24)),
         "pregen_minutes": 20,          # pre-generation starts H-20
         "publish_lead_s": 120,         # wake up 2 min before the target
         "window_horizon_minutes": 75,  # catch-up window limit (ponctualite)
@@ -193,24 +209,61 @@ def load_config(root=None):
     return cfg
 
 
-def resolve_credentials(cfg, root=None):
-    """Locate client_secret.json + token.json (local install or env)."""
+def iter_credential_sets(cfg=None, root=None):
+    """Tous les jeux de credentials OAuth utilisables, ordre de rotation.
+
+    Chaque entree = un projet Google Cloud INDEPENDANT = son propre quota
+    quotidien YouTube Data API (~10 000 unites). Le scheduler horaire tourne
+    sur ces projets via le ledger partage (data/quota_state.json) :
+      - creds/N/client_secret.json + creds/N/token.json (slots CI 1..8,
+        restores depuis GOOGLE_CLIENT_SECRET_JSON_N / GOOGLE_TOKEN_JSON_N) ;
+      - publish.client_secrets/token_file (config explicite ou VF_* env) ;
+      - installs locales AutoPipe (machine locale, projet unique) ;
+      - client_secret.json + token.json a la racine (layout CI historique).
+    Dedup par chemin resolu ; un jeu n'est valide qu'avec LES DEUX fichiers.
+    """
+    cfg = cfg if cfg is not None else load_config()
     root = Path(root) if root else ROOT
+    out, seen = [], set()
+
+    def _add(label, c, t):
+        try:
+            key = (str(c.resolve()), str(t.resolve()))
+        except OSError:
+            key = (str(c), str(t))
+        if key in seen:
+            return
+        seen.add(key)
+        out.append({"label": label, "client_secrets": c, "token": t})
+
+    pub = cfg.get("publish") or {}
+    cs = pub.get("client_secrets") or ""
+    tk = pub.get("token_file") or ""
+    if cs and tk:
+        c, t = Path(cs), Path(tk)
+        if c.exists() and t.exists():
+            _add("P-env", c, t)
+    for i in range(1, 9):
+        c = root / "creds" / str(i) / "client_secret.json"
+        t = root / "creds" / str(i) / "token.json"
+        if c.exists() and t.exists():
+            _add("P%d" % i, c, t)
+    for d in _AUTOPIPE_DIRS:
+        c, t = d / "client_secret.json", d / "token.json"
+        if c.exists() and t.exists():
+            _add("P-local", c, t)
+    c, t = root / "client_secret.json", root / "token.json"
+    if c.exists() and t.exists():
+        _add("P-root", c, t)
+    return out
+
+
+def resolve_credentials(cfg, root=None):
+    """Locate client_secret.json + token.json (first usable credential set)."""
+    root = Path(root) if root else ROOT
+    sets = iter_credential_sets(cfg, root)
+    if sets:
+        return sets[0]["client_secrets"], sets[0]["token"]
     cs = cfg["publish"].get("client_secrets") or ""
     tk = cfg["publish"].get("token_file") or ""
-    cs_p = Path(cs) if cs else None
-    tk_p = Path(tk) if tk else None
-    if not (cs_p and cs_p.exists() and tk_p and tk_p.exists()):
-        for d in _AUTOPIPE_DIRS:
-            c = d / "client_secret.json"
-            t = d / "token.json"
-            if c.exists() and t.exists():
-                cs_p, tk_p = c, t
-                break
-    # CI layout: credentials dropped in the repo root by the workflow
-    if not (cs_p and cs_p.exists() and tk_p and tk_p.exists()):
-        c = root / "client_secret.json"
-        t = root / "token.json"
-        if c.exists() and t.exists():
-            cs_p, tk_p = c, t
-    return cs_p, tk_p
+    return (Path(cs) if cs else None), (Path(tk) if tk else None)

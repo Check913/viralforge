@@ -192,6 +192,24 @@ def run_window_once(cfg=None, at_hour=None, root=None, pregen_only=False,
         if state.get("uploads", 0) >= daily_limit:
             C.log("[schedule] daily limit reached (%s) - window skipped" % daily_limit)
             return {"ok": False, "reason": "quota", "target": target.isoformat()}
+        # Quota API multi-projets (ledger partage data/quota_state.json) :
+        # sans capacite restante, la fenetre est sautee GRACIEUSEMENT (job
+        # vert, quota_spread) - le rythme horaire reprend des que le compteur
+        # journalier retombe (nouveau jour / projets additionnels).
+        try:
+            if not vf_upload.list_credential_sets(cfg, root):
+                raise RuntimeError("aucun credential OAuth configure")
+            cap = vf_upload.daily_capacity(cfg, root)
+            if cap <= 0:
+                C.log("[schedule] quota API epuise sur tous les projets "
+                      "-> fenetre skippee gracieusement (quota_spread)")
+                return {"ok": True, "published": False, "reason": "quota_spread",
+                        "target": target.isoformat()}
+        except (RuntimeError, FileNotFoundError):
+            raise  # pas de credentials = vraie erreur -> job rouge
+        except Exception:
+            C.log("[schedule] quota check impossible (ledger?) - on continue:\n"
+                  + traceback.format_exc())
         seconds_to_target = (target - now).total_seconds()
         if (seconds_to_target > int(sch["pregen_minutes"]) * 60
                 and at_hour is None and not force_now):
@@ -376,7 +394,8 @@ def run_loop(cfg=None, root=None, interval_s=30):
             if res.get("published"):
                 pass
             elif reason in ("too_early", "outside_horizon", "already_served",
-                            "pending_mismatch", "no_windows", "quota"):
+                            "pending_mismatch", "no_windows", "quota",
+                            "quota_spread"):
                 time.sleep(interval_s)
             else:
                 # failure modes: retry quickly (never lose the window)
@@ -413,4 +432,5 @@ if __name__ == "__main__":
                           force_now=args.now)
     print(json.dumps(res, ensure_ascii=False, indent=2))
     sys.exit(0 if res.get("ok", False) or res.get("reason") in
-             ("too_early", "already_served", "pending_mismatch", "outside_horizon") else 1)
+             ("too_early", "already_served", "pending_mismatch", "outside_horizon",
+              "quota", "quota_spread") else 1)
