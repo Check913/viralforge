@@ -22,6 +22,36 @@ from pathlib import Path
 
 import vf_common as C
 
+
+def _patch_av_metadata_errors():
+    """Immunise faster-whisper decode_audio contre les PyAV recents.
+
+    PyAV a retire le kwarg metadata_errors de av.open dans certaines
+    versions (run CI 44693662768 : TypeError) alors que faster-whisper
+    le passe encore. Si le av installe ne le connait pas, on le retire
+    silencieusement : le comportement par defaut des PyAV recents est
+    deja tolerant. Pin av>=18,<19 dans requirements.txt en 1ere ligne
+    de defense ; ce shim est le filet universel.
+    """
+    try:
+        import inspect
+        import av
+        if "metadata_errors" in inspect.signature(av.open).parameters:
+            return
+        _orig_open = av.open
+
+        def _open_tolerant(*args, **kwargs):
+            kwargs.pop("metadata_errors", None)
+            kwargs.pop("metadata_encoding", None)
+            return _orig_open(*args, **kwargs)
+
+        av.open = _open_tolerant
+    except Exception:
+        pass
+
+
+_patch_av_metadata_errors()
+
 CHUNK_SEC = 300.0
 # Hard per-chunk budget (a 5-min audio chunk must NEVER take longer than this).
 CHUNK_TIMEOUT_S = 420

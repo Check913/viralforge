@@ -1,5 +1,9 @@
 yt-dlp>=2025.9.26
 faster-whisper>=1.1.0
+# PyAV epingle : les versions recentes retirent le kwarg metadata_errors
+# utilise par faster-whisper decode_audio -> TypeError en CI (run 44693662768).
+# Combo prouve en local : fw 1.2.1 + av 18.1.0 (decode 674 s en 1,2 s).
+av>=18,<19
 edge-tts>=7.0.0
 numpy>=1.26.0
 Pillow>=10.0.0
