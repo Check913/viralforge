@@ -81,10 +81,15 @@ jobs:
       # le plus fiable du bot-check sur IP datacenter ; sans ce secret le
       # run reste 100% anonyme et compte sur PO token + echelle de clients.
       - name: Restaurer les cookies YouTube (optionnel)
-        if: ${{ secrets.YT_COOKIES_B64 != '' }}
+        env:
+          YT_COOKIES_B64: ${{ secrets.YT_COOKIES_B64 }}
         run: |
-          echo "${{ secrets.YT_COOKIES_B64 }}" | base64 -d > cookies.txt
-          echo "YT_COOKIES_FILE=$GITHUB_WORKSPACE/cookies.txt" >> "$GITHUB_ENV"
+          if [ -n "$YT_COOKIES_B64" ]; then
+            echo "$YT_COOKIES_B64" | base64 -d > cookies.txt
+            echo "YT_COOKIES_FILE=$GITHUB_WORKSPACE/cookies.txt" >> "$GITHUB_ENV"
+          else
+            echo "Pas de secret YT_COOKIES_B64 -> mode anonyme (PO token + echelle de clients)"
+          fi
 
       # Restauration des credentials depuis les secrets chiffres.
       # gh secret set CLIENT_SECRET_JSON < client_secret.json
