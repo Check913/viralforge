@@ -17,29 +17,53 @@ import vf_common as C
 # Best video <=1080p + best audio, merged to mp4, with robust fallbacks.
 FMT = "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080][ext=mp4]/bv*[height<=1080]+ba/b"
 
-# Player-client ladder: each entry is (label, extractor-args or None).
+# Player-client ladder: each entry is
+# (label, extractor-args or None, anon, fmt_override or None).
 # yt-dlp issue #17389 (updated 2026-11-19): tv_downgraded (the default
 # client for logged-in sessions) returns UNPLAYABLE "The page needs to be
-# reloaded" and web is SABR-only with cookies -> no formats. The canonical
-# workaround is player_client=default,web_embedded. android_vr needs NO PO
-# token; tv_simply/android get tokens via the bgutil provider when built.
+# reloaded" and web is SABR-only with cookies -> no https media formats.
+# Two answers layered on top of player_client=default,web_embedded:
+# 1. SABR (experimental): extractor-arg formats=duplicate re-exposes the
+#    SABR-stream formats YouTube already serves to the authenticated web
+#    session; the SABR downloader (protocol=sabr) fetches them in full.
+#    Built against yt-dlp nightly 2026.11.19 (PR #13515 design).
+# 2. android/tv_simply clients do NOT support account cookies (yt-dlp PO
+#    token wiki): cookies BREAK them -> run those clients ANON (the global
+#    --cookies pair is stripped from the command line).
+# android_vr needs NO PO token; tv_simply/android get tokens via the
+# bgutil provider when built.
+FMT_SABR = "ba[protocol=sabr]+bv[protocol=sabr]/best[protocol=sabr]"
 _CLIENTS = [
-    ("default+web_embedded", "youtube:player_client=default,web_embedded"),
-    ("default", None),
-    ("android_vr", "youtube:player_client=android_vr"),
-    ("tv_simply", "youtube:player_client=tv_simply"),
-    ("android", "youtube:player_client=android"),
-    ("tv", "youtube:player_client=tv"),
+    ("sabr-default",
+     "youtube:player_client=default,web_embedded;formats=duplicate",
+     False, FMT_SABR),
+    ("default+web_embedded", "youtube:player_client=default,web_embedded",
+     False, None),
+    ("default", None, False, None),
+    # anon variants: these clients reject/ignore account cookies.
+    ("android_vr", "youtube:player_client=android_vr", True, None),
+    ("tv_simply", "youtube:player_client=tv_simply", True, None),
+    ("android", "youtube:player_client=android", True, None),
+    ("tv", "youtube:player_client=tv", False, None),
 ]
 
 
 def _cmds(base, extra=None):
-    """One command per player client, extractor-args inserted before extras."""
+    """One command per player client, extractor-args inserted before extras.
+
+    Anon entries have the global --cookies pair stripped: those clients
+    must never receive account cookies (yt-dlp docs: cookies break them).
+    """
     out = []
-    for label, fam in _CLIENTS:
+    for label, fam, anon, fmt_over in _CLIENTS:
         cmd = list(base)
+        if anon and "--cookies" in cmd:
+            i = cmd.index("--cookies")
+            del cmd[i:i + 2]
         if fam:
             cmd += ["--extractor-args", fam]
+        if fmt_over:
+            cmd += ["-f", fmt_over]
         cmd += list(extra or [])
         out.append((label, cmd))
     return out
