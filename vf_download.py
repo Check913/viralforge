@@ -1,18 +1,32 @@
-"""Download a YouTube video IN FULL with yt-dlp (never partial, best <=1080p mp4).
+"""Download a YouTube video IN FULL (never partial, best <=1080p mp4).
 
-Datacenter resiliency: GitHub Actions IPs frequently hit YouTube's
-"Sign in to confirm you're not a bot" wall on the default web client.
-Every network step (probe, download) walks a player-client ladder
-(default -> android_vr -> tv_simply -> android -> tv), carries optional
-logged-in cookies (YT_COOKIES_FILE) and the bgutil PO-token provider
-(VF_POT_SERVER_HOME, wired globally in vf_common.ytdlp_cmd) before
-giving up, so one blocked client never kills the run.
+Two independent layers, tried in this order:
+1. vf_fetch (TRUE multi-backend scraping): Invidious/Piped instances do
+   the YouTube extraction from THEIR IPs and hand out googlevideo URLs;
+   we only run plain HTTP range downloads + ffmpeg merge. Immune to the
+   datacenter bot-check because YouTube never sees our IP for extraction.
+2. yt-dlp player-client ladder (tv_simply -> default+web_embedded -> ...)
+   with optional cookies (YT_COOKIES_FILE) and the bgutil PO-token
+   provider (VF_POT_SERVER_HOME, wired in vf_common.ytdlp_cmd), with
+   anon variants for clients that reject cookies.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
 import vf_common as C
+
+try:  # optional at import time: never break the yt-dlp path
+    import vf_fetch as _FETCH
+except Exception:  # noqa: BLE001
+    _FETCH = None
+
+
+def _video_id(url):
+    m = re.search(r"(?:[?&]v=|youtu\.be/|/shorts/|/embed/)([A-Za-z0-9_-]{11})",
+                  str(url))
+    return m.group(1) if m else None
 
 # Best video <=1080p + best audio, merged to mp4, with robust fallbacks.
 FMT = "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080][ext=mp4]/bv*[height<=1080]+ba/b"
@@ -38,8 +52,6 @@ FMT = "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080][ext=mp4]/bv*[heigh
 #    them end-to-end. Requires yt-dlp-ytse (installed in the CI workflow).
 _CLIENTS = [
     ("tv_simply", "youtube:player_client=tv_simply", False, None),
-    ("sabr-ytse",
-     "youtube:formats=sabr;player_client=default,web_embedded", False, None),
     ("default+web_embedded", "youtube:player_client=default,web_embedded",
      False, None),
     ("default", None, False, None),
@@ -78,7 +90,15 @@ def _is_client_cmd(cmd):
 
 
 def probe(url, extra=None):
-    """Fetch metadata without downloading (player-client ladder)."""
+    """Fetch metadata without downloading (backends first, yt-dlp ladder)."""
+    vid = _video_id(url)
+    if _FETCH is not None and vid:
+        try:
+            meta = _FETCH.probe_metadata(vid)
+            C.log("[download] probe via backends OK: %s" % meta["title"][:60])
+            return meta
+        except Exception as exc:  # noqa: BLE001
+            C.log("[download] probe backends KO: %s" % str(exc)[:160])
     base = C.ytdlp_cmd() + ["--no-playlist", "--no-warnings", "-J", url]
     last = ""
     for label, cmd in _cmds(base, extra):
@@ -111,6 +131,17 @@ def download(url, outdir, extra=None):
     """Download the FULL video to outdir/source.mp4 (best <=1080p)."""
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
+    # Couche 1 : vrai scraping multi-backends (immunise contre le bot-check
+    # datacenter : l'extraction se fait sur les IP des instances).
+    vid = _video_id(url)
+    if _FETCH is not None and vid:
+        try:
+            src = _FETCH.multi_backend_download(vid, outdir)
+            if src and Path(src).exists():
+                return Path(src)
+        except Exception as exc:  # noqa: BLE001
+            C.log("[download] backends KO -> passage yt-dlp: %s" % str(exc)[:200])
+    # Couche 2 : echelle de clients yt-dlp.
     tmpl = str(outdir / "source.%(ext)s")
     base = C.ytdlp_cmd() + [
         "--no-playlist",

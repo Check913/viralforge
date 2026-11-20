@@ -69,9 +69,6 @@ jobs:
           pip install --no-cache-dir -r requirements.txt
           # plugin PO-token pour yt-dlp (clients android / tv_simply)
           pip install --no-cache-dir bgutil-ytdlp-pot-provider
-          # SABR downloader (experimental) : avec cookies, les clients web
-          # n'exposent plus QUE du SABR -> ytse le telecharge en entier.
-          pip install --no-cache-dir yt-dlp-ytse
           # NIGHTLY yt-dlp : les contournements YouTube changent chaque
           # semaine (issue #17389 : tv_downgraded UNPLAYABLE, web SABR-only).
           pip install --no-cache-dir --force-reinstall "yt-dlp[default] @ https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt-dlp.tar.gz"
