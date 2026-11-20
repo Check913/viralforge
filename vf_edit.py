@@ -39,8 +39,14 @@ def _video_chain(layout, fps, brand=None):
     if layout == "crop":
         head = ("[0:v]crop='min(iw,ih*9/16)':'min(ih,iw*16/9)',scale=1080:1920")
     else:  # blur - nothing is cut off, full frame stays visible
-        head = ("[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
-                "boxblur=luma_radius=40:luma_power=2,eq=brightness=-0.05[bg];"
+        # PERF (runs 44710560465/44722179405 era): blurring at 1080x1920 with
+        # luma_radius=40:luma_power=2 runs at ~1 fps (CI runner: no GPU,
+        # 2 cores) -> 50 s clip = 50+ min per render x 3 attempts = run
+        # timeout. Blur the DOWN-SCALED copy (108x192) then upscale: the
+        # upscale itself adds softness, visually identical backdrop, ~100x
+        # cheaper CPU.
+        head = ("[0:v]scale=108:192:force_original_aspect_ratio=increase,crop=108:192,"
+                "boxblur=8:1,eq=brightness=-0.05,scale=1080:1920[bg];"
                 "[0:v]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2[v1];[v1]")
     tail = "ass=captions.ass:fontsdir=fonts,fps=%d,setsar=1,format=yuv420p[vout]" % fps
     if brand:
@@ -102,13 +108,22 @@ def render_final(clip, music, voice, out_mp4, dur, layout="blur", fps=30,
         idx += 1
     inputs += ["-i", Path(voice).name]
     voice_idx = idx
+    # CRITICAL (CI runs 44710560465 + 44722179405, exit 234): without this
+    # increment brand_spec reused the VOICE's input index, so the watermark
+    # chain referenced [2:v] on the audio-only voice.mp3 -> "matches no
+    # streams". Locally reproduced then fixed (vf_render_test).
+    idx += 1
 
     brand_spec = None
     if brand:
         png_path, bx, by, bfade, bop = brand
-        # -loop 1: the still PNG becomes an endless stream; overlay ends with
-        # the main video (shortest=0 default), fade-in works on real timestamps.
-        inputs += ["-loop", "1", "-i", Path(png_path).name]
+        # -loop 1 with NO time bound makes the PNG an endless frame source:
+        # the graph never reaches EOF and the encode runs forever (local test
+        # 2026-11-20: 22+ min for a 5 s clip, output growing at audio pace
+        # while 4 cores burned on brand frames). Bound the image input to the
+        # output duration AND hard-bound the output with -t. Frames still
+        # start at t=0, so the fade-in keeps working on real timestamps.
+        inputs += ["-loop", "1", "-t", "%.3f" % dur, "-i", Path(png_path).name]
         brand_spec = (idx, bx, by, bfade, bop)
         idx += 1
 
@@ -122,7 +137,8 @@ def render_final(clip, music, voice, out_mp4, dur, layout="blur", fps=30,
         "-map", "[vout]", "-map", "[aout]",
         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
-        "-movflags", "+faststart", "-r", str(fps), Path(out_mp4).name,
+        "-movflags", "+faststart", "-r", str(fps), "-t", "%.3f" % dur,
+        Path(out_mp4).name,
     ]
     C.must_run(cmd, cwd=str(clip.parent), capture=True, timeout=3600)
     return out_mp4
