@@ -27,23 +27,27 @@ FMT = "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080][ext=mp4]/bv*[heigh
 #    SABR-stream formats YouTube already serves to the authenticated web
 #    session; the SABR downloader (protocol=sabr) fetches them in full.
 #    Built against yt-dlp nightly 2026.11.19 (PR #13515 design).
-# 2. android/tv_simply clients do NOT support account cookies (yt-dlp PO
-#    token wiki): cookies BREAK them -> run those clients ANON (the global
-#    --cookies pair is stripped from the command line).
-# android_vr needs NO PO token; tv_simply/android get tokens via the
-# bgutil provider when built.
-FMT_SABR = "ba[protocol=sabr]+bv[protocol=sabr]/best[protocol=sabr]"
+# 2. android_vr/android/ios must NOT receive account cookies (yt-dlp
+#    PO-token wiki: cookies break them) -> those run ANON (--cookies
+#    stripped). tv_simply is the OPPOSITE: it accepts cookies AND still
+#    serves plain https formats AND takes PO tokens from bgutil - it is
+#    the FIRST ladder rung (verified locally with this account's cookies:
+#    full 1080p https list, 2026-11-20).
+# 3. SABR via the ytse plugin (youtube:formats=sabr): cookie-authed web
+#    clients pass auth in CI but expose ONLY SABR streams; ytse downloads
+#    them end-to-end. Requires yt-dlp-ytse (installed in the CI workflow).
 _CLIENTS = [
-    ("sabr-default",
-     "youtube:player_client=default,web_embedded;formats=duplicate",
-     False, FMT_SABR),
+    ("tv_simply", "youtube:player_client=tv_simply", False, None),
+    ("sabr-ytse",
+     "youtube:formats=sabr;player_client=default,web_embedded", False, None),
     ("default+web_embedded", "youtube:player_client=default,web_embedded",
      False, None),
     ("default", None, False, None),
-    # anon variants: these clients reject/ignore account cookies.
+    ("mweb", "youtube:player_client=mweb", False, None),
+    # anon variants: these clients must NOT receive account cookies.
     ("android_vr", "youtube:player_client=android_vr", True, None),
-    ("tv_simply", "youtube:player_client=tv_simply", True, None),
     ("android", "youtube:player_client=android", True, None),
+    ("ios", "youtube:player_client=ios", True, None),
     ("tv", "youtube:player_client=tv", False, None),
 ]
 
