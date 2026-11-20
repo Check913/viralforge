@@ -150,8 +150,17 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
 
     commentary = M.commentary(moment, moment["dur"], api="auto")
     C.log("Commentary: %s" % commentary)
-    voice = TTS.synth(commentary, voice=args.voice, rate=args.rate, pitch=args.pitch,
-                      out_path=str(outdir / "voice.mp3"), retries=5)
+    # TTS.synth RETURNS word boundaries (a list) and writes the audio to
+    # out_path: the renderer needs the PATH, never the list (the CI run
+    # 44698492055 crashed on Path(list) -> TypeError). Captions are built
+    # from the SOURCE transcript, so the boundary list is not used here.
+    voice_path = outdir / "voice.mp3"
+    vo_words = TTS.synth(commentary, voice=args.voice, rate=args.rate,
+                         pitch=args.pitch, out_path=str(voice_path), retries=5)
+    if not voice_path.exists() or voice_path.stat().st_size <= 500:
+        raise RuntimeError("TTS produced no usable voice track: %s" % voice_path)
+    C.log("Voice OK: %s (%d words aligned)"
+          % (voice_path.name, len(vo_words or [])))
 
     # true-crime music bed (built-in 'Deep Storyteller', royalty-free)
     if args.music == "built":
@@ -192,7 +201,7 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
                        % (meta["title"], meta["channel"]))
     desc = desc + "\n— %s" % channel_name
 
-    final = ED.render_final(clip, music, voice, outdir / "final_short.mp4",
+    final = ED.render_final(clip, music, voice_path, outdir / "final_short.mp4",
                             moment["dur"], layout=args.layout, fps=args.fps,
                             orig_vol=args.original_volume, mus_vol=args.music_volume,
                             vo_delay=args.t0, brand=brand)
