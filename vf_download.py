@@ -3,8 +3,10 @@
 Datacenter resiliency: GitHub Actions IPs frequently hit YouTube's
 "Sign in to confirm you're not a bot" wall on the default web client.
 Every network step (probe, download) walks a player-client ladder
-(default -> tv -> android) before giving up, so one blocked client never
-kills the run.
+(default -> android_vr -> tv_simply -> android -> tv), carries optional
+logged-in cookies (YT_COOKIES_FILE) and the bgutil PO-token provider
+(VF_POT_SERVER_HOME, wired globally in vf_common.ytdlp_cmd) before
+giving up, so one blocked client never kills the run.
 """
 import json
 import sys
@@ -16,10 +18,14 @@ import vf_common as C
 FMT = "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080][ext=mp4]/bv*[height<=1080]+ba/b"
 
 # Player-client ladder: each entry is (label, extractor-args or None).
+# android_vr needs NO PO token; tv_simply/android get tokens automatically
+# when the bgutil PO-token provider plugin is installed (see CI workflow).
 _CLIENTS = [
     ("default", None),
-    ("tv", "youtube:player_client=tv"),
+    ("android_vr", "youtube:player_client=android_vr"),
+    ("tv_simply", "youtube:player_client=tv_simply"),
     ("android", "youtube:player_client=android"),
+    ("tv", "youtube:player_client=tv"),
 ]
 
 

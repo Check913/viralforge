@@ -63,7 +63,28 @@ jobs:
           fc-cache -f
 
       - name: Installer les dependances Python
-        run: pip install --no-cache-dir -r requirements.txt
+        run: |
+          pip install --no-cache-dir -r requirements.txt
+          # plugin PO-token pour yt-dlp (clients android / tv_simply)
+          pip install --no-cache-dir bgutil-ytdlp-pot-provider
+
+      # Fournisseur PO Token (bgutil, mode script) : tokens d'attestation
+      # indispensables aux clients lecteur sur IP datacenter (GVS/Player).
+      - name: Construire le fournisseur PO Token (bgutil)
+        run: |
+          git clone --depth 1 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git bgutil-pot
+          cd bgutil-pot/server && npm ci --silent && npx tsc
+          echo "VF_POT_SERVER_HOME=$GITHUB_WORKSPACE/bgutil-pot/server" >> "$GITHUB_ENV"
+
+      # Cookies YouTube OPTIONNELS (secret YT_COOKIES_B64 en base64, export
+      # navigateur au format Netscape). La session loggee est le contournement
+      # le plus fiable du bot-check sur IP datacenter ; sans ce secret le
+      # run reste 100% anonyme et compte sur PO token + echelle de clients.
+      - name: Restaurer les cookies YouTube (optionnel)
+        if: ${{ secrets.YT_COOKIES_B64 != '' }}
+        run: |
+          echo "${{ secrets.YT_COOKIES_B64 }}" | base64 -d > cookies.txt
+          echo "YT_COOKIES_FILE=$GITHUB_WORKSPACE/cookies.txt" >> "$GITHUB_ENV"
 
       # Restauration des credentials depuis les secrets chiffres.
       # gh secret set CLIENT_SECRET_JSON < client_secret.json
@@ -101,6 +122,23 @@ jobs:
               except Exception:
                   body = str(body)[:800]
               print("API_KO status=", getattr(exc, "status_code", "?"), "body=", body)
+              raise
+          PY
+
+      # Diagnostic telechargement (fail-fast) : -J metadata via l'echelle de
+      # clients + PO token. Vert = le telechargement passera ; KO = message
+      # clim tout de suite (avant de bruler 10 min de sondes et le pipeline).
+      - name: Test telechargement yt-dlp (diagnostic)
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import vf_common as C, vf_download as DL
+          url = "https://www.youtube.com/watch?v=lbdsWS1epsE"
+          try:
+              m = DL.probe(url)
+              print("DLP_OK", m["id"], m["title"][:60])
+          except Exception as exc:
+              print("DLP_KO", str(exc)[-600:])
               raise
           PY
 

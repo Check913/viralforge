@@ -52,15 +52,31 @@ def must_run(cmd, **kw):
 
 
 def ytdlp_cmd():
-    """Prefer the yt-dlp module inside the active interpreter; fall back to PATH exe."""
+    """Prefer the yt-dlp module inside the active interpreter; fall back to PATH exe.
+
+    Global datacenter hardening appended to EVERY yt-dlp invocation:
+    - YT_COOKIES_FILE: logged-in Netscape cookies file (decisive against the
+      'Sign in to confirm you're not a bot' wall on datacenter IPs);
+    - VF_POT_SERVER_HOME: bgutil PO-token provider server home (script mode)
+      when the CI checked it out and built it.
+    """
     try:
         import yt_dlp  # noqa: F401
-        return [sys.executable, "-m", "yt_dlp"]
+        base = [sys.executable, "-m", "yt_dlp"]
     except ImportError:
         exe = shutil.which("yt-dlp")
-        if exe:
-            return [exe]
-        raise RuntimeError("yt-dlp is not installed (pip install yt-dlp)")
+        if not exe:
+            raise RuntimeError("yt-dlp is not installed (pip install yt-dlp)")
+        base = [exe]
+    import os
+    cookies = os.environ.get("YT_COOKIES_FILE") or ""
+    if cookies and Path(cookies).is_file():
+        base += ["--cookies", cookies]
+    pot_home = os.environ.get("VF_POT_SERVER_HOME") or ""
+    if pot_home and Path(pot_home).is_dir():
+        base += ["--extractor-args",
+                 "youtubepot-bgutilscript:server_home=%s" % pot_home]
+    return base
 
 
 def ffprobe(path):
