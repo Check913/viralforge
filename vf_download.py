@@ -57,7 +57,11 @@ def probe(url, extra=None):
         code, out = C.run(cmd, capture=True, timeout=240)
         if code != 0:
             last = (out or "")[-800:]
-            C.log("[download] probe failed (%s client, exit %s)" % (label, code))
+            # Log EVERY client's error: the ladder's last client masks the
+            # real cause of earlier attempts otherwise.
+            C.log("[download] probe failed (%s client, exit %s): %s"
+                  % (label, code, " | ".join(l.strip() for l in last.splitlines()
+                                             if "ERROR" in l or "WARNING" in l)[:400]))
             continue
         try:
             meta = json.loads(out.strip().splitlines()[-1])
@@ -100,7 +104,9 @@ def download(url, outdir, extra=None):
             if cands:
                 return cands[0]
         last = (out or "")[-3500:]
-        C.log("[download] attempt failed (%s client, exit %s)" % (label, code))
+        C.log("[download] attempt failed (%s client, exit %s): %s"
+              % (label, code, " | ".join(l.strip() for l in last.splitlines()
+                                         if "ERROR" in l or "WARNING" in l)[:400]))
         # Drop partial fragments so the next client starts clean.
         for p in outdir.glob("source.*"):
             try:

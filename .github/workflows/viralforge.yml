@@ -52,7 +52,9 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          # 3.12 requis par la nightly yt-dlp (>=3.11) ; 3.10 est obsolete
+          # chez YouTube (clients tcl/SABR non geres a temps).
+          python-version: "3.12"
           cache: pip
 
       # ffmpeg (avec libass pour les sous-titres) + polices equivalentes Arial
@@ -67,6 +69,10 @@ jobs:
           pip install --no-cache-dir -r requirements.txt
           # plugin PO-token pour yt-dlp (clients android / tv_simply)
           pip install --no-cache-dir bgutil-ytdlp-pot-provider
+          # NIGHTLY yt-dlp : les contournements YouTube changent chaque
+          # semaine (issue #17389 : tv_downgraded UNPLAYABLE, web SABR-only).
+          pip install --no-cache-dir --force-reinstall "yt-dlp[default] @ https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt-dlp.tar.gz"
+          python -m yt_dlp --version
 
       # Fournisseur PO Token (bgutil, mode script) : tokens d'attestation
       # indispensables aux clients lecteur sur IP datacenter (GVS/Player).
