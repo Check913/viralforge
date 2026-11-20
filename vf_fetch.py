@@ -11,10 +11,15 @@ ffmpeg (aucun reencodage).
 
 Cascade : N instances Invidious puis N instances Piped, chaque backend
 interroge UNE fois (pas de boucle agressive sur les benevoles), timeouts
-courts, journalisation de chaque echec pour le diagnostic CI. Verifie en
-conditions reelles le 2026-11-20 : chocolatemoo53 (US) vivante, 83
-formats adaptatifs, URLs googlevideo NON liees a l'IP de l'instance
-(telechargement OK depuis une autre IP) -> le CI peut aussi telecharger.
+courts, journalisation de chaque echec pour le diagnostic CI.
+
+local=true (2026-11-20) : l'API Invidious est appelee avec ?local=true ->
+les URLs renvoyees passent PAR LE PROXY DE L'INSTANCE (host = instance)
+au lieu de googlevideo direct. Verifie en conditions reelles :
+chocolatemoo53 (US) 83 formats, GET Range via l'instance -> HTTP 206.
+Les octets media ne touchent donc plus jamais notre IP : le mur
+datacenter (GitHub Actions) ne s'applique plus au telechargement.
+Repli par instance : local=false -> URLs googlevideo directes (residentiel).
 
 Robustesse : reprise sur interruption (Range: bytes=N-), verification
 Content-Length, taille attendue, erreurs explicites pour chaque backend.
@@ -75,6 +80,14 @@ def _api_get(url):
     if isinstance(data, dict) and data.get("error"):
         raise RuntimeError("API erreur: %s" % str(data.get("error"))[:140])
     return data
+
+
+def _url_host(u):
+    try:
+        from urllib.parse import urlparse
+        return (urlparse(u).netloc or "").lower()
+    except Exception:  # noqa: BLE001
+        return ""
 
 
 def _pick(formats, itags):
@@ -242,10 +255,18 @@ def _choose_pair(vids, auds, base):
     raise RuntimeError("%s: aucune paire video+audio" % base)
 
 
-def fetch_via_invidious(host, video_id, max_height=1080):
-    """Une instance Invidious -> meta (video<=max_h + audio) ou leve."""
+def fetch_via_invidious(host, video_id, max_height=1080, local=True):
+    """Une instance Invidious -> meta (video<=max_h + audio) ou leve.
+
+    local=True : ?local=true -> l'instance PROXIFIE le media (URLs
+    renvoyees pointant vers elle) ; nos requetes ne touchent plus
+    googlevideo. local=False : URLs googlevideo directes.
+    """
     base = host.rstrip("/")
-    data = _api_get("%s/api/v1/videos/%s" % (base, video_id))
+    api = "%s/api/v1/videos/%s" % (base, video_id)
+    if local:
+        api += "?local=true"
+    data = _api_get(api)
     adp = data.get("adaptiveFormats") or []
     if not adp:
         raise RuntimeError("%s: aucun adaptiveFormats" % base)
@@ -272,6 +293,7 @@ def fetch_via_invidious(host, video_id, max_height=1080):
         raise RuntimeError("%s: pas de piste video+audio (v=%d a=%d)"
                            % (base, len(vids), len(auds)))
     vf, af, size_v, size_a = _choose_pair(vids, auds, base)
+    proxied = _url_host(vf.get("url") or "") == base.split("//", 1)[-1].lower()
     return {
         "host": base,
         "title": data.get("title") or "",
@@ -282,6 +304,7 @@ def fetch_via_invidious(host, video_id, max_height=1080):
         "audio_url": af["url"], "audio_size": size_a,
         "audio_itag": af.get("itag"),
         "audio_ext": _ext_of(af.get("type")) if "webm" in (af.get("type") or "").lower() else "m4a",
+        "proxied": proxied,
     }
 
 
@@ -382,39 +405,52 @@ def probe_metadata(video_id):
 
 
 def multi_backend_download(video_id, outdir, max_height=1080):
-    """Cascade multi-backends -> outdir/source.mp4. Leve si tout echoue."""
+    """Cascade multi-backends -> outdir/source.mp4. Leve si tout echoue.
+
+    Invidious : essai 1 = URLs proxifiees par l'instance (local=true,
+    media via l'instance, aucune requete googlevideo de notre IP) ;
+    essai 2 (repli) = URLs googlevideo directes (residentiel).
+    """
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     errors = []
     for kind, host in _backends():
-        tmp = None
-        try:
-            C.log("[fetch] backend %s %s ..." % (kind, host))
-            if kind == "invidious":
-                meta = fetch_via_invidious(host, video_id, max_height)
-            else:
-                meta = fetch_via_piped(host, video_id, max_height)
-            C.log("[fetch] backend %s OK: %s | itag v=%s (%s) a=%s"
-                  % (host, meta["title"][:60], meta["video_itag"],
-                     meta["video_res"], meta["audio_itag"]))
-            tmp = Path(tempfile.mkdtemp(prefix="vf_fetch_", dir=str(outdir)))
-            vpath = _download_with_resume(
-                meta["video_url"], tmp / ("v." + meta["video_ext"]),
-                meta["video_size"])
-            apath = _download_with_resume(
-                meta["audio_url"], tmp / ("a." + meta["audio_ext"]),
-                meta["audio_size"])
-            src = _merge(vpath, apath, outdir)
-            C.log("[fetch] source.mp4 pret (%.1f Mo)"
-                  % (src.stat().st_size / 1048576.0))
-            return src
-        except Exception as exc:  # noqa: BLE001
-            errors.append("%s(%s): %s" % (host, kind, str(exc)[:200]))
-            C.log("[fetch] backend %s %s echoue: %s"
-                  % (kind, host, str(exc)[:160]))
-        finally:
-            if tmp is not None:
-                shutil.rmtree(tmp, ignore_errors=True)
+        C.log("[fetch] backend %s %s ..." % (kind, host))
+        if kind == "invidious":
+            plans = [("proxy local=true", True), ("direct googlevideo", False)]
+        else:
+            plans = [("", None)]
+        for label, local_flag in plans:
+            tmp = None
+            try:
+                if local_flag is None:
+                    meta = fetch_via_piped(host, video_id, max_height)
+                else:
+                    meta = fetch_via_invidious(host, video_id, max_height,
+                                               local=local_flag)
+                C.log("[fetch] essai %s %s OK: %s | itag v=%s (%s) a=%s proxied=%s"
+                      % (label or "unique", host, meta["title"][:60],
+                         meta["video_itag"], meta["video_res"],
+                         meta["audio_itag"], meta.get("proxied")))
+                tmp = Path(tempfile.mkdtemp(prefix="vf_fetch_", dir=str(outdir)))
+                vpath = _download_with_resume(
+                    meta["video_url"], tmp / ("v." + meta["video_ext"]),
+                    meta["video_size"])
+                apath = _download_with_resume(
+                    meta["audio_url"], tmp / ("a." + meta["audio_ext"]),
+                    meta["audio_size"])
+                src = _merge(vpath, apath, outdir)
+                C.log("[fetch] source.mp4 pret (%.1f Mo)"
+                      % (src.stat().st_size / 1048576.0))
+                return src
+            except Exception as exc:  # noqa: BLE001
+                errors.append("%s(%s/%s): %s" % (host, kind, label or "unique",
+                                                 str(exc)[:200]))
+                C.log("[fetch] essai %s %s echoue: %s"
+                      % (label or "unique", host, str(exc)[:160]))
+            finally:
+                if tmp is not None:
+                    shutil.rmtree(tmp, ignore_errors=True)
     raise RuntimeError("tous les backends ont echoue:\n" + "\n".join(errors))
 
 

@@ -74,6 +74,14 @@ jobs:
           pip install --no-cache-dir --force-reinstall "yt-dlp[default] @ https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt-dlp.tar.gz"
           python -m yt_dlp --version
 
+      # Runtime JS requis par la nightly yt-dlp pour resoudre le challenge
+      # "n" : sans lui, "n challenge solving failed" -> formats jetes ->
+      # "Requested format is not available" meme avec cookies + PO token.
+      - name: Installer Deno (runtime JS pour le challenge n de yt-dlp)
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
       # Fournisseur PO Token (bgutil, mode script) : tokens d'attestation
       # indispensables aux clients lecteur sur IP datacenter (GVS/Player).
       - name: Construire le fournisseur PO Token (bgutil)

@@ -43,15 +43,16 @@ FMT = "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080][ext=mp4]/bv*[heigh
 #    Built against yt-dlp nightly 2026.11.19 (PR #13515 design).
 # 2. android_vr/android/ios must NOT receive account cookies (yt-dlp
 #    PO-token wiki: cookies break them) -> those run ANON (--cookies
-#    stripped). tv_simply is the OPPOSITE: it accepts cookies AND still
-#    serves plain https formats AND takes PO tokens from bgutil - it is
-#    the FIRST ladder rung (verified locally with this account's cookies:
-#    full 1080p https list, 2026-11-20).
+#    stripped). tv_simply belongs to the SAME anon bucket as of nightly
+#    2026.11.19: it is SKIPPED when cookies are set ("Skipping client
+#    tv_simply since it does not support cookies") -> run ANON; anonymous
+#    it still serves plain https formats and takes PO tokens from bgutil
+#    (full 1080p https list verified 2026-11-20).
 # 3. SABR via the ytse plugin (youtube:formats=sabr): cookie-authed web
 #    clients pass auth in CI but expose ONLY SABR streams; ytse downloads
 #    them end-to-end. Requires yt-dlp-ytse (installed in the CI workflow).
 _CLIENTS = [
-    ("tv_simply", "youtube:player_client=tv_simply", False, None),
+    ("tv_simply", "youtube:player_client=tv_simply", True, None),
     ("default+web_embedded", "youtube:player_client=default,web_embedded",
      False, None),
     ("default", None, False, None),
