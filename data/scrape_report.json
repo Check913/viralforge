@@ -1,8 +1,153 @@
 {
-  "scraped_at": "2026-11-20T00:20:27.345325+00:00",
-  "elapsed_s": 662.0,
+  "scraped_at": "2026-11-20T00:46:09.524016+00:00",
+  "elapsed_s": 145.4,
   "niche": "Faits Divers & Histoires Sordides (True Crime)",
   "language": "en",
-  "count": 0,
-  "ranked": []
+  "count": 60,
+  "ranked": [
+    {
+      "id": "xBoKesAQFHU",
+      "url": "https://www.youtube.com/watch?v=xBoKesAQFHU",
+      "title": "The Eerie Case Of The Watcher",
+      "channel": "BuzzFeed Unsolved Network",
+      "views": 17916884.0,
+      "likes": 383164.0,
+      "duration": 1267.0,
+      "upload_date": "20190322",
+      "score": 90.0,
+      "trusted_clean": false
+    },
+    {
+      "id": "7aPc_3ykUvA",
+      "url": "https://www.youtube.com/watch?v=7aPc_3ykUvA",
+      "title": "Mother Catches Son Bringing Chopped Up Body Into Her House",
+      "channel": "Dr Insanity",
+      "views": 14271527.0,
+      "likes": 208001.0,
+      "duration": 2586.0,
+      "upload_date": "20260516",
+      "score": 89.7,
+      "trusted_clean": true
+    },
+    {
+      "id": "hALTeHQ_wh0",
+      "url": "https://www.youtube.com/watch?v=hALTeHQ_wh0",
+      "title": "Rich Mass Killer Realizes She's Been Caught 8 Years Later",
+      "channel": "Dr Insanity",
+      "views": 42834553.0,
+      "likes": 308294.0,
+      "duration": 2801.0,
+      "upload_date": "20260828",
+      "score": 89.2,
+      "trusted_clean": true
+    },
+    {
+      "id": "lpC4FvGyrds",
+      "url": "https://www.youtube.com/watch?v=lpC4FvGyrds",
+      "title": "Killer Realizes She's Been Caught 27 Years Later",
+      "channel": "EWU Crime Storytime",
+      "views": 10460800.0,
+      "likes": 135072.0,
+      "duration": 1674.0,
+      "upload_date": "20251205",
+      "score": 88.6,
+      "trusted_clean": false
+    },
+    {
+      "id": "MYNOrNqItKk",
+      "url": "https://www.youtube.com/watch?v=MYNOrNqItKk",
+      "title": "5 Disturbing Internet Mysteries Solved by Reddit",
+      "channel": "Chilling Scares",
+      "views": 5319546.0,
+      "likes": 112832.0,
+      "duration": 1056.0,
+      "upload_date": "20250618",
+      "score": 88.6,
+      "trusted_clean": false
+    },
+    {
+      "id": "lDeFSOUHdH4",
+      "url": "https://www.youtube.com/watch?v=lDeFSOUHdH4",
+      "title": "The Creepy Murder In Room 1046",
+      "channel": "BuzzFeed Unsolved Network",
+      "views": 22034875.0,
+      "likes": 386364.0,
+      "duration": 1229.0,
+      "upload_date": "20170901",
+      "score": 88.5,
+      "trusted_clean": false
+    },
+    {
+      "id": "qzQNFzA01_0",
+      "url": "https://www.youtube.com/watch?v=qzQNFzA01_0",
+      "title": "Serial Killer Realizes He's Been Caught 45 Years Later",
+      "channel": "EWU Crime Storytime",
+      "views": 25524993.0,
+      "likes": 258265.0,
+      "duration": 1115.0,
+      "upload_date": "20250710",
+      "score": 88.2,
+      "trusted_clean": false
+    },
+    {
+      "id": "CB34Rq3ZyUs",
+      "url": "https://www.youtube.com/watch?v=CB34Rq3ZyUs",
+      "title": "SOLVED 7-Year Missing Person Case (Tommy Brailey): Car Found 10ft Deep in Swamp!",
+      "channel": "AdamBrownAdventures",
+      "views": 4522742.0,
+      "likes": 103934.0,
+      "duration": 2214.0,
+      "upload_date": "20250104",
+      "score": 88.2,
+      "trusted_clean": false
+    },
+    {
+      "id": "G8h02wvj4Rw",
+      "url": "https://www.youtube.com/watch?v=G8h02wvj4Rw",
+      "title": "SOLVED Cold Case With A SHOCKING Twist: True Crime Documentary & Solved Missing Persons Case",
+      "channel": "EXPLORE WITH US",
+      "views": 6026176.0,
+      "likes": 92822.0,
+      "duration": 2056.0,
+      "upload_date": "20201216",
+      "score": 87.9,
+      "trusted_clean": true
+    },
+    {
+      "id": "iTAIGCcv5Tw",
+      "url": "https://www.youtube.com/watch?v=iTAIGCcv5Tw",
+      "title": "Cops Discover An Evil Mother's Body Collection",
+      "channel": "M7 Crime Storytime",
+      "views": 9705316.0,
+      "likes": 116208.0,
+      "duration": 1959.0,
+      "upload_date": "20250222",
+      "score": 87.2,
+      "trusted_clean": false
+    },
+    {
+      "id": "c58LOv0VCxQ",
+      "url": "https://www.youtube.com/watch?v=c58LOv0VCxQ",
+      "title": "Killer Husband Realizes Wife Is Still Breathing",
+      "channel": "STAYAWAKE - Crime & Psychology",
+      "views": 10319516.0,
+      "likes": 105995.0,
+      "duration": 1838.0,
+      "upload_date": "20250801",
+      "score": 87.1,
+      "trusted_clean": false
+    },
+    {
+      "id": "Tob2h29tsCk",
+      "url": "https://www.youtube.com/watch?v=Tob2h29tsCk",
+      "title": "BuzzFeed Unsolved Cases That Are Now SOLVED",
+      "channel": "The Mystorian",
+      "views": 3237904.0,
+      "likes": 70712.0,
+      "duration": 1693.0,
+      "upload_date": "20250609",
+      "score": 86.6,
+      "trusted_clean": false
+    }
+  ]
 }
