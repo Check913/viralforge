@@ -88,13 +88,29 @@ def write_srt(words, path):
     return path
 
 
-def run_pipeline(url, args, cfg):
+def run_pipeline(url, args, cfg, fallback_meta=None):
     outroot = Path(args.out)
     outroot.mkdir(parents=True, exist_ok=True)
     # versioned Montserrat Bold lives in the repo - no per-run font download
     fonts_dir = vf_config.ROOT / cfg["paths"].get("fonts_dir", "fonts")
 
-    meta = DL.probe(url)
+    try:
+        meta = DL.probe(url)
+    except Exception as exc:  # noqa: BLE001
+        if not fallback_meta:
+            raise
+        # CI datacenter IPs get bot-checked by yt-dlp metadata probes; the
+        # authorized YouTube Data API discovery already carries this meta.
+        C.log("[download] probe failed (%s) -> API metadata fallback"
+              % str(exc).strip()[:160])
+        meta = {
+            "id": fallback_meta.get("id") or "video",
+            "title": fallback_meta.get("title") or "(untitled)",
+            "channel": fallback_meta.get("channel") or fallback_meta.get("uploader") or "",
+            "duration": float(fallback_meta.get("duration") or 0.0),
+            "webpage_url": fallback_meta.get("webpage_url") or url,
+            "upload_date": fallback_meta.get("upload_date") or "",
+        }
     C.log("Source: %s | %s | %.0fs | %s" % (meta["title"], meta["channel"],
                                             meta["duration"], meta["webpage_url"]))
     slug = meta["id"]
@@ -233,13 +249,16 @@ def auto_mode(args, cfg):
         attempts += 1
         try:
             best, ranked = SC.pick_best(cfg, vf_config.ROOT)
-            # candidates to try in order (winner first, then the rest)
+            # candidates to try in order (winner first, then the rest).
+            # API metas carry webpage_url (not url) - keep ALL of them, the
+            # per-candidate url construction below falls back to the id.
             urls = [best]
-            urls += [r for r in ranked[1:] if r.get("url")]
+            urls += [r for r in ranked[1:]
+                     if r.get("url") or r.get("webpage_url") or r.get("id")]
             for cand in urls:
                 url = cand.get("url") or ("https://www.youtube.com/watch?v=" + cand["id"])
                 try:
-                    production = run_pipeline(url, args, cfg)
+                    production = run_pipeline(url, args, cfg, fallback_meta=cand)
                 except RuntimeError as exc:
                     msg = str(exc)
                     if "burned" in msg or "REJECTED" in msg:

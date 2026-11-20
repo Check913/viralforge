@@ -17,8 +17,8 @@ Pipeline of guarantees (never leave anything to chance):
  8. burned-overlay check on EVERY downloaded video (post-download, in bot.py,
     no trusted bypass): any burned logo / burned-in subtitle = rejected;
  9. escalation ladder until at least one candidate exists:
-    fresh wide-bank -> fresh strict -> relaxed views -> wide recency
-    -> evergreen -> web search (DuckDuckGo, YouTube-only targets).
+    popular-evergreen (all-time viewCount) -> popular-year -> fresh-month
+    -> relaxed views -> wide-relaxed -> web search (DuckDuckGo, YouTube-only).
 The winner's YouTube URL feeds the existing ViralForge pipeline unchanged.
 """
 import json
@@ -76,10 +76,12 @@ FR_MARKERS = re.compile(
     r"\b(faits divers|affaire|enqu[eê]te|documentaire fr|meurtre|assassin|"
     r"fran[cç]ais|meurtres|vrai crime|police fr|jug[eé]|tribunal fr)\b", re.I)
 CRIME_MARKERS = re.compile(
-    r"\b(true crime|murder|killed|killer|homicide|unsolved|cold case|missing|"
-    r"disappeared|kidnapp|abduct|body|detective|fbi|police|arrest|trial|convicted|"
-    r"sentence|prison|crime scene|evidence|victim|tragedy|disaster|the case of|"
-    r"what happened to|the disappearance of|the death of|the murder of)\b", re.I)
+    r"\b(true crime|murder\w*|killed|killer\w*|homicide\w*|unsolved|cold case\w*|"
+    r"missing|disappear\w*|vanish\w*|kidnap\w*|abduct\w*|body|detective\w*|fbi|police|"
+    r"arrest\w*|trial\w*|convict\w*|sentenc\w*|prison\w*|crime scene|crimin\w*|evidence|"
+    r"victim\w*|tragedy|disaster|the case of|what happened to|the disappearance of|"
+    r"the death of|the murder of|serial killer\w*|interrogat\w*|confess\w*|forensic\w*|"
+    r"autops\w*|coroner|verdict\w*|manslaughter|\bcase\b|solv\w*|mystery\w*)\b", re.I)
 
 
 def _norm_channel(name):
@@ -186,15 +188,21 @@ def _is_english(meta, cfg):
     lang = (meta.get("language") or "").lower()
     if lang:
         return lang.startswith("en")
-    text = " ".join([meta.get("title") or "", (meta.get("description") or "")[:600],
+    title = meta.get("title") or ""
+    text = " ".join([title, (meta.get("description") or "")[:600],
                      " ".join(meta.get("tags") or [])[:300]])
     if FR_MARKERS.search(text):
         return False
+    # An English title is decisive: description/tags noise (hashtags, links,
+    # foreign tags) must not veto a clearly English video.
+    t_words = re.findall(r"[a-z']+", title.lower())
+    if sum(1 for w in t_words if w in EN_STOP) >= 2:
+        return True
     words = re.findall(r"[a-z']+", text.lower())
     if not words:
         return False
-    en_ratio = sum(1 for w in words if w in EN_STOP) / max(8, len(words))
-    return en_ratio >= 0.35 or (set(w for w in words) & EN_STOP) and len(words) > 10
+    en_ratio = sum(1 for w in words if w in EN_STOP) / float(len(words))
+    return en_ratio >= 0.18
 
 
 def _is_niche(meta):
@@ -417,7 +425,8 @@ def _iso_dur(text):
         + float(mi or 0) * 60.0 + float(s or 0)
 
 
-def _api_discover(cfg, queries, rec_days, min_views, min_dur, max_dur, used):
+def _api_discover(cfg, queries, rec_days, min_views, min_dur, max_dur, used,
+                  max_calls=4):
     """Discover via YouTube Data API v3 (search.list + videos.list).
 
     The authorized API is immune to the anonymous-request bot checks that
@@ -434,7 +443,10 @@ def _api_discover(cfg, queries, rec_days, min_views, min_dur, max_dur, used):
         return []
     region = str((cfg.get("publish") or {}).get("region_code") or "US")
     ids, seen, searches = [], set(), 0
+    stage_calls = 0
     http_fails = 0
+    C.log("[scrape][api] %d query(ies) | stage budget %d | global used %d/%d"
+          % (len(queries), max_calls, _API_SEARCH_CALLS, _API_SEARCH_MAX))
 
     def _http_body(exc):
         try:
@@ -444,6 +456,10 @@ def _api_discover(cfg, queries, rec_days, min_views, min_dur, max_dur, used):
     for q in queries:
         if _API_SEARCH_CALLS >= _API_SEARCH_MAX:
             C.log("[scrape][api] search-call cap reached (%d)" % _API_SEARCH_MAX)
+            break
+        if stage_calls >= max_calls:
+            C.log("[scrape][api] stage budget used (%d call(s)) -> quota left "
+                  "for later stages" % max_calls)
             break
         kw = {"part": "id", "type": "video", "q": q, "maxResults": 25,
               "order": "viewCount", "relevanceLanguage": "en",
@@ -455,6 +471,7 @@ def _api_discover(cfg, queries, rec_days, min_views, min_dur, max_dur, used):
             resp = yt.search().list(**kw).execute()
         except HttpError as exc:
             _API_SEARCH_CALLS += 1
+            stage_calls += 1
             http_fails += 1
             C.log("[scrape][api] search.list FAILED %r status=%s body=%s"
                   % (q[:50], getattr(exc, "status_code", "?"), _http_body(exc)))
@@ -468,6 +485,7 @@ def _api_discover(cfg, queries, rec_days, min_views, min_dur, max_dur, used):
             C.log("[scrape][api] search.list error %r: %s" % (q[:50], exc))
             continue
         _API_SEARCH_CALLS += 1
+        stage_calls += 1
         searches += 1
         for it in resp.get("items") or []:
             vid = (it.get("id") or {}).get("videoId")
@@ -558,22 +576,25 @@ def discover(cfg=None, root=None, skip_ids=None):
 
     attempts = [
         # (label, recency_days, min_views, min_dur, max_dur)
-        ("fresh+wide-bank", int(sc["recency_days"]), int(sc["min_views"]),
+        # Popularity-first: the ALL-TIME most-viewed search comes FIRST -
+        # "the most popular video in the niche", whatever the channel. The
+        # fresh windows stay as fallbacks, never as the primary gate.
+        ("popular-evergreen", 3650, int(sc["min_views"]),
          int(sc["min_duration"]), int(sc["max_duration"])),
-        ("fresh+strict", int(sc["recency_days"]), int(sc["min_views"]),
+        ("popular-year", 365, int(sc["min_views"]),
+         int(sc["min_duration"]), int(sc["max_duration"])),
+        ("fresh-month", int(sc["recency_days"]), int(sc["min_views"]),
          int(sc["min_duration"]), int(sc["max_duration"])),
         ("fresh+relaxed-views", int(sc["recency_days"]), int(sc["min_views"]) // 5,
          int(sc["min_duration"]), int(sc["max_duration"])),
-        ("wide-recency", 365, int(sc["min_views"]) // 10,
-         int(sc["min_duration"]), int(sc["max_duration"])),
-        ("evergreen", 3650, int(sc["min_views"]) // 20,
+        ("wide-relaxed", 365, int(sc["min_views"]) // 10,
          int(sc["min_duration"]), int(sc["max_duration"])),
     ]
     ranked = []
     for attempt, (label, rec_days, min_views, min_dur, max_dur) in enumerate(attempts):
         sources = []
         queries = _pick_queries(cfg, attempt)
-        if attempt == 4:  # evergreen: classic formulations
+        if attempt == 0:  # popularity-first: classic evergreen formulations first
             queries = ["true crime full documentary", "true crime cases solved years later",
                        "unsolved mysteries full episode", "real crime documentary 1 hour"] + queries
         C.log("[scrape] stage %d/%d (%s): %d sources + %d rotating queries"
@@ -592,7 +613,7 @@ def discover(cfg=None, root=None, skip_ids=None):
             # yt-dlp search returned nothing (e.g. datacenter IP bot-check)
             # -> authorized YouTube Data API fallback for the SAME stage.
             api = _api_discover(cfg, queries, rec_days, min_views, min_dur,
-                                max_dur, used)
+                                max_dur, used, max_calls=4)
             if api:
                 ranked = api
                 C.log("[scrape] stage '%s' (yt-dlp empty -> API) produced %d "
@@ -616,7 +637,7 @@ def discover(cfg=None, root=None, skip_ids=None):
             # every yt-dlp probe failed or was filtered out (bot-check on
             # datacenter IPs) -> authorized YouTube Data API fallback.
             api = _api_discover(cfg, queries, rec_days, min_views, min_dur,
-                                max_dur, used)
+                                max_dur, used, max_calls=4)
             if api:
                 enriched = api
                 C.log("[scrape] stage '%s' (API fallback) produced %d "
