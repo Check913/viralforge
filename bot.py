@@ -88,6 +88,68 @@ def write_srt(words, path):
     return path
 
 
+def _reject_source(src, why):
+    """Delete the unusable source and REJECT the candidate.
+
+    The "REJECTED" wording lets auto_mode move to the NEXT ranked candidate
+    instead of burning a whole attempt on one bad file.
+    """
+    try:
+        Path(src).unlink(missing_ok=True)
+        C.log("deleted unusable source: %s" % src)
+    except OSError as exc:
+        C.log("could not delete unusable source %s (%s)" % (src, exc))
+    raise RuntimeError("source REJECTED: %s" % why)
+
+
+def _validate_source(src, vinfo):
+    """Defensive gate right after download (CI run 44710560465).
+
+    All 3 candidates produced an AUDIO-ONLY clip because no video frame
+    decoded at the -ss position; cut_segment stayed silent and the final
+    render died on "[0:v]scale=... matches no streams". Reject video-less
+    or truncated sources here, with per-stream duration logging.
+    """
+    streams = C.ffprobe_streams(src)
+    parts = []
+    for s in streams:
+        try:
+            sd = float(s.get("duration") or 0.0)
+        except (TypeError, ValueError):
+            sd = -1.0
+        parts.append("%s/%s=%.1fs" % (s.get("codec_type") or "?",
+                                      s.get("codec_name") or "?", sd))
+    fdur = float(vinfo.get("duration") or 0.0)
+    C.log("Source validation: format=%.1fs | streams %s"
+          % (fdur, ", ".join(parts) or "(none)"))
+    if not vinfo.get("has_video"):
+        _reject_source(src, "no video stream (streams: %s)"
+                       % (", ".join(parts) or "none"))
+    vdur, have_vdur = 0.0, False
+    for s in streams:
+        if s.get("codec_type") != "video":
+            continue
+        try:
+            d = float(s.get("duration") or 0.0)
+        except (TypeError, ValueError):
+            continue
+        if d > 0:
+            vdur, have_vdur = max(vdur, d), True
+    if have_vdur and fdur > 0 and vdur < fdur - 5.0:
+        _reject_source(src, "video stream %.1fs < container %.1fs - truncated mux"
+                       % (vdur, fdur))
+    if not have_vdur and fdur > 10.0:
+        # No per-stream duration to compare: prove the TAIL decodes instead
+        # (ffmpeg must produce at least one frame near the container end).
+        code, _ = C.run(["ffmpeg", "-v", "error",
+                         "-ss", "%.1f" % max(0.0, fdur - 5.0),
+                         "-i", str(src), "-frames:v", "1", "-f", "null", "-"],
+                        capture=True, timeout=120)
+        if code != 0:
+            _reject_source(src, "no decodable video frame near the container end "
+                           "(%.1fs) and no per-stream duration available" % (fdur - 5.0))
+
+
 def run_pipeline(url, args, cfg, fallback_meta=None):
     outroot = Path(args.out)
     outroot.mkdir(parents=True, exist_ok=True)
@@ -124,6 +186,7 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
     vinfo = C.ffprobe(src)
     if vinfo["duration"] < 60:
         raise RuntimeError("source too short (%.0fs)" % vinfo["duration"])
+    _validate_source(src, vinfo)
 
     # OVERLAY GUARANTEE (EVERY video, no exception): burned logos / burned-in
     # subtitles are unusable - nothing may reveal the source channel.
@@ -132,8 +195,8 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
         bad, zones = SC.check_burned_overlay(src)
         if bad:
             SC.mark_bad(meta["id"], cfg, vf_config.ROOT,
-                        note="burned overlay %s | %s" % (zones, meta.get("title", "")))
-            raise RuntimeError("source REJECTED: burned logo/subtitles detected in %s" % zones)
+                        note="overlay check: %s | %s" % (zones, meta.get("title", "")))
+            raise RuntimeError("source REJECTED by overlay check: %s" % zones)
 
     tpath = outdir / "transcript.json"
     if tpath.exists():

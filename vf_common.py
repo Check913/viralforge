@@ -86,7 +86,8 @@ def ffprobe(path):
         capture=True,
         timeout=60,
     )
-    info = {"duration": 0.0, "has_audio": False, "width": 0, "height": 0, "fps": 0.0}
+    info = {"duration": 0.0, "has_audio": False, "has_video": False,
+            "width": 0, "height": 0, "fps": 0.0}
     if code != 0:
         return info
     try:
@@ -109,6 +110,7 @@ def ffprobe(path):
             except (TypeError, ValueError):
                 pass
     has_audio = any(s.get("codec_type") == "audio" for s in streams)
+    has_video = any(s.get("codec_type") == "video" for s in streams)
     vs = next((s for s in streams if s.get("codec_type") == "video"), {})
     fps = 0.0
     rate = vs.get("avg_frame_rate") or vs.get("r_frame_rate") or "0/1"
@@ -122,9 +124,26 @@ def ffprobe(path):
         {
             "duration": dur,
             "has_audio": has_audio,
+            "has_video": has_video,
             "width": int(vs.get("width") or 0),
             "height": int(vs.get("height") or 0),
             "fps": fps,
         }
     )
     return info
+
+
+def ffprobe_streams(path):
+    """Raw ffprobe stream list ([] on ANY failure) - for per-stream checks."""
+    code, out = run(
+        ["ffprobe", "-v", "error", "-print_format", "json", "-show_streams",
+         "-show_format", str(path)],
+        capture=True,
+        timeout=60,
+    )
+    if code != 0:
+        return []
+    try:
+        return json.loads(out).get("streams") or []
+    except json.JSONDecodeError:
+        return []

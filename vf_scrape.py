@@ -289,6 +289,8 @@ def check_burned_overlay(src_path, sample_n=10):
     a burned logo / watermark (any 3x3 grid tile) or burned-in subtitles
     (bottom strip). STRICT on EVERY video: ANY flagged tile rejects it -
     nothing may prove the source channel. Returns (bad: bool, flagged_zones).
+    FAIL-CLOSED: any probe/extraction failure returns bad=True - an unusable
+    source is rejected, never silently passed (CI run 44710560465).
     """
     import tempfile
     import shutil
@@ -296,13 +298,16 @@ def check_burned_overlay(src_path, sample_n=10):
     try:
         import numpy as np
     except ImportError:
+        C.log("[scrape] overlay check unavailable (numpy missing) - NOT enforced")
         return False, []
     src = str(src_path)
     tmp = Path(tempfile.mkdtemp(prefix="vf_overlay_"))
     try:
         dur = C.ffprobe(src)["duration"] or 0
         if dur <= 0:
-            return False, []
+            # FAIL-CLOSED: an unprobeable source must never pass silently.
+            C.log("[scrape] overlay check FAIL-CLOSED: ffprobe failed on %s" % src)
+            return True, ["ffprobe-failed"]
         step = max(2.0, dur / (sample_n + 1))
         for i in range(sample_n):
             t = step * (i + 1)
@@ -311,10 +316,17 @@ def check_burned_overlay(src_path, sample_n=10):
                    "-vf", "scale=480:-2", str(tmp / ("f%02d.png" % i))]
             code, _ = C.run(cmd, capture=True, timeout=60)
             if code != 0:
-                return False, []
+                # FAIL-CLOSED: frame extraction failed at this position -
+                # the source is unusable; reject it (auto_mode moves on).
+                C.log("[scrape] overlay check FAIL-CLOSED: extraction failed at %.1fs" % t)
+                return True, ["frame-extract-failed@%.0fs" % t]
         files = sorted(tmp.glob("f*.png"))
         if len(files) < 4:
-            return False, []
+            # FAIL-CLOSED: too few decodable sample frames (ffmpeg exits 0
+            # with NO output file when -ss lands past the real stream end) -
+            # exactly the truncated-mux case behind run 44710560465.
+            C.log("[scrape] overlay check FAIL-CLOSED: only %d/10 sample frames" % len(files))
+            return True, ["insufficient-frames(%d/10)" % len(files)]
         frames = []
         for f in files:
             g = Image.open(f).convert("L")
@@ -368,8 +380,10 @@ def check_burned_overlay(src_path, sample_n=10):
         bad = bool(flagged)
         return bad, flagged
     except Exception as exc:  # noqa: BLE001
-        C.log("[scrape] overlay check skipped (%s)" % exc)
-        return False, []
+        # FAIL-CLOSED: an analysis failure REJECTS the candidate instead of
+        # silently passing it (bot safety > pipeline convenience).
+        C.log("[scrape] overlay check FAIL-CLOSED (%s)" % exc)
+        return True, ["overlay-check-error"]
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

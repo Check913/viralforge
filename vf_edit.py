@@ -19,6 +19,18 @@ def cut_segment(src, start, dur, out_clip, has_audio=True):
         cmd += ["-an"]
     cmd += ["-avoid_negative_ts", "make_zero", str(out_clip)]
     C.must_run(cmd, capture=True, timeout=1800)
+    # FAIL-CLOSED guard (CI run 44710560465): when no video frame decodes at
+    # the -ss position, ffmpeg used to emit an AUDIO-ONLY clip and the final
+    # render died 3x with "[0:v] ... matches no streams" (exit 234).
+    info = C.ffprobe(out_clip)
+    if not info.get("has_video"):
+        try:
+            Path(out_clip).unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise RuntimeError(
+            "clip REJECTED: cut_segment(%s, %.1fs+%.1fs) produced NO video stream"
+            % (Path(src).name, start, dur))
     return out_clip
 
 
@@ -64,6 +76,11 @@ def render_final(clip, music, voice, out_mp4, dur, layout="blur", fps=30,
     """
     clip = Path(clip)
     info = C.ffprobe(clip)
+    # FAIL-CLOSED: the [0:v] filtergraph CANNOT match a video-less input
+    # (exit 234 in run 44710560465). Reject explicitly and early.
+    if not info.get("has_video"):
+        raise RuntimeError(
+            "render REJECTED: %s has NO video stream - [0:v] would match no streams" % clip)
     has_audio = info["has_audio"]
 
     inputs = ["-i", clip.name]
