@@ -18,9 +18,13 @@ import vf_common as C
 FMT = "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080][ext=mp4]/bv*[height<=1080]+ba/b"
 
 # Player-client ladder: each entry is (label, extractor-args or None).
-# android_vr needs NO PO token; tv_simply/android get tokens automatically
-# when the bgutil PO-token provider plugin is installed (see CI workflow).
+# yt-dlp issue #17389 (updated 2026-11-19): tv_downgraded (the default
+# client for logged-in sessions) returns UNPLAYABLE "The page needs to be
+# reloaded" and web is SABR-only with cookies -> no formats. The canonical
+# workaround is player_client=default,web_embedded. android_vr needs NO PO
+# token; tv_simply/android get tokens via the bgutil provider when built.
 _CLIENTS = [
+    ("default+web_embedded", "youtube:player_client=default,web_embedded"),
     ("default", None),
     ("android_vr", "youtube:player_client=android_vr"),
     ("tv_simply", "youtube:player_client=tv_simply"),
