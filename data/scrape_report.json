@@ -1,9 +1,9 @@
 {
-  "scraped_at": "2026-11-21T03:33:43.066938+00:00",
-  "elapsed_s": 577.0,
+  "scraped_at": "2026-11-21T03:58:22.428182+00:00",
+  "elapsed_s": 613.2,
   "niche": "Faits Divers & Histoires Sordides 🔪🩸 (Le vrai crime)",
   "language": "en",
-  "count": 6,
+  "count": 8,
   "ranked": [
     {
       "id": "F4UB6MWGXdw",
@@ -30,11 +30,23 @@
       "trusted_clean": false
     },
     {
+      "id": "b-0UOTPsuD8",
+      "url": "https://www.youtube.com/watch?v=b-0UOTPsuD8",
+      "title": "Disturbing Mysteries STILL Unsolved Today",
+      "channel": "Visual Venture",
+      "views": 1060712,
+      "likes": 19991,
+      "duration": 1729,
+      "upload_date": "20260321",
+      "score": 81.6,
+      "trusted_clean": false
+    },
+    {
       "id": "9iIiK3wjUw8",
       "url": "https://www.youtube.com/watch?v=9iIiK3wjUw8",
       "title": "4 Cold Cases That Were Solved With INSANE Twists In 2024",
       "channel": "Criminal Core",
-      "views": 1882286,
+      "views": 1882289,
       "likes": 17025,
       "duration": 1538,
       "upload_date": "20240912",
@@ -46,8 +58,8 @@
       "url": "https://www.youtube.com/watch?v=sqUw44QIpiA",
       "title": "CAUTION!!! This Case Made ME Question HUMANITY - True Crime Documentary",
       "channel": "Unreal True Crime",
-      "views": 1295153,
-      "likes": 8326,
+      "views": 1295170,
+      "likes": 8327,
       "duration": 1622,
       "upload_date": "20260620",
       "score": 78.5,
@@ -63,6 +75,18 @@
       "duration": 1275,
       "upload_date": "20210313",
       "score": 78.4,
+      "trusted_clean": false
+    },
+    {
+      "id": "oQs8Xg08S4I",
+      "url": "https://www.youtube.com/watch?v=oQs8Xg08S4I",
+      "title": "Forensic Files - Season 7, Episode 35 - X Marks the Spot - Full Episode",
+      "channel": "FilmRise True Crime",
+      "views": 990032,
+      "likes": 6222,
+      "duration": 1377,
+      "upload_date": "20240916",
+      "score": 74.6,
       "trusted_clean": false
     },
     {
