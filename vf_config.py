@@ -149,7 +149,7 @@ DEFAULTS = {
         "t0": 0.6,
         "fps": 30,
         "music_volume": 0.16,
-        "original_volume": 0.10,
+        "original_volume": 0.0,
     },
     "paths": {
         "output_root": "output",

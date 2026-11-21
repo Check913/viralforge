@@ -2,7 +2,9 @@
 
 Pass 1: frame-accurate cut of the source (re-encode, not keyframe-copy).
 Pass 2: vertical 1080x1920 render - blurred or cropped layout, burned karaoke
-captions (fontsdir=fonts), audio mix: original (low) + ducked music + voice.
+captions (fontsdir=fonts), audio mix: TTS voice + ducked music bed; the
+source narration is suppressed by default (orig_vol=0) or, when kept,
+side-chain ducked under the voice.
 """
 from pathlib import Path
 
@@ -59,26 +61,65 @@ def _video_chain(layout, fps, brand=None):
     return head + tail
 
 
-def _audio_chain(audio_src, music_idx, voice_idx, dur, orig_vol, mus_vol, vo_delay=0.0):
+def _audio_chain(audio_src, music_idx, voice_idx, dur, orig_vol, mus_vol,
+                 vo_delay=0.0, duck_original=True):
+    """Professional recap mix: the TTS narration is the ONLY voice.
+
+    - Music bed is side-chain ducked under the VO (pre-existing behaviour).
+    - The source audio (original narrator) is either REMOVED entirely
+      (orig_vol <= 0 - the professional default for full re-narration: two
+      competing voices are unintelligible) or, when kept, side-chain ducked
+      under the VO so it only surfaces in VO pauses at its configured volume.
+    - The final bus is loudness-normalized to the web/YouTube target:
+      loudnorm I=-16 LUFS, TP=-1.5 dBTP, LRA=11.
+    """
     lines = []
-    lines.append("[%s]volume=%.3f[va];" % (audio_src, orig_vol))
-    lines.append("[%d:a]volume=%.3f,atrim=0:%.3f,apad=whole_dur=%.3f[mus];" % (music_idx, mus_vol, dur, dur))
+    lines.append("[%d:a]volume=%.3f,atrim=0:%.3f,apad=whole_dur=%.3f[mus];"
+                 % (music_idx, mus_vol, dur, dur))
     vo_ms = max(0, int(round(vo_delay * 1000)))
     delay_part = "adelay=%d|%d," % (vo_ms, vo_ms) if vo_ms > 0 else ""
-    lines.append("[%d:a]%satrim=0:%.3f,apad=whole_dur=%.3f,asplit=2[vc1][vc2];" % (voice_idx, delay_part, dur, dur))
+    keep_original = orig_vol > 0.0
+    # Each asplit output is consumed exactly once: vc1 keys the music duck,
+    # vc2 keys the source-audio duck (or is the VO itself), vc3 is the VO.
+    n_split = 3 if (keep_original and duck_original) else 2
+    labels = "".join("[vc%d]" % (i + 1) for i in range(n_split))
+    lines.append("[%d:a]%satrim=0:%.3f,apad=whole_dur=%.3f,asplit=%d%s;"
+                 % (voice_idx, delay_part, dur, dur, n_split, labels))
     lines.append("[mus][vc1]sidechaincompress=threshold=0.02:ratio=12:attack=10:release=400:makeup=1[mduck];")
-    lines.append("[va][mduck][vc2]amix=inputs=3:duration=longest:normalize=0[aout]")
+    if keep_original and duck_original:
+        # Source narrator ducked under the VO (gentler profile than music:
+        # threshold 0.03 / ratio 6 / attack 40 ms / release 600 ms) so it can
+        # never compete with the TTS voice - it only breathes in VO pauses.
+        lines.append("[%s]volume=%.3f,atrim=0:%.3f,apad=whole_dur=%.3f[oan];"
+                     % (audio_src, orig_vol, dur, dur))
+        lines.append("[oan][vc2]sidechaincompress=threshold=0.03:ratio=6:attack=40:release=600:makeup=1[oand];")
+        lines.append("[vc3][mduck][oand]amix=inputs=3:duration=longest:normalize=0,")
+        lines.append("loudnorm=I=-16:TP=-1.5:LRA=11[aout]")
+    elif keep_original:
+        lines.append("[%s]volume=%.3f,atrim=0:%.3f,apad=whole_dur=%.3f[oan];"
+                     % (audio_src, orig_vol, dur, dur))
+        lines.append("[vc2][mduck][oan]amix=inputs=3:duration=longest:normalize=0,")
+        lines.append("loudnorm=I=-16:TP=-1.5:LRA=11[aout]")
+    else:
+        # SUPPRESSED (professional default): the TTS re-narrates the whole
+        # story, so the source narration is dropped - only the VO and the
+        # ducked music bed remain.
+        lines.append("[vc2][mduck]amix=inputs=2:duration=longest:normalize=0,")
+        lines.append("loudnorm=I=-16:TP=-1.5:LRA=11[aout]")
     return "\n".join(lines)
 
 
 def render_final(clip, music, voice, out_mp4, dur, layout="blur", fps=30,
-                 orig_vol=0.10, mus_vol=0.16, vo_delay=0.0, brand=None):
+                 orig_vol=0.0, mus_vol=0.16, vo_delay=0.0, brand=None,
+                 duck_original=True):
     """clip/music/voice/captions.ass/fonts must share the same cwd (relative paths).
 
     vo_delay: silence (seconds) prepended to the voice track. Must equal the
     captions' t0 offset so the karaoke highlight lands exactly on each word.
     brand: None | (png_path, x_expr, y_expr, fade_in_s, opacity) - the channel
     watermark is composited on top of everything (captions included).
+    duck_original: when True and orig_vol > 0, the source audio is side-chain
+    ducked under the VO; orig_vol <= 0 removes the source audio entirely.
     """
     clip = Path(clip)
     info = C.ffprobe(clip)
@@ -128,7 +169,8 @@ def render_final(clip, music, voice, out_mp4, dur, layout="blur", fps=30,
         idx += 1
 
     graph = _video_chain(layout, fps, brand_spec) + ";\n" + _audio_chain(audio_src, music_idx, voice_idx, dur,
-                                                                         orig_vol, mus_vol, vo_delay=vo_delay)
+                                                                         orig_vol, mus_vol, vo_delay=vo_delay,
+                                                                         duck_original=duck_original)
     fc = Path(clip.parent) / "fc.txt"
     fc.write_text(graph, encoding="utf-8")
 

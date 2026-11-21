@@ -386,7 +386,7 @@ def main():
     p.add_argument("--t0", type=float, default=0.6)
     p.add_argument("--fps", type=int, default=30)
     p.add_argument("--music-volume", type=float, default=0.16)
-    p.add_argument("--original-volume", type=float, default=0.10)
+    p.add_argument("--original-volume", type=float, default=0.0)
     args = p.parse_args()
 
     cfg = vf_config.load_config()
