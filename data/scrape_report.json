@@ -1,34 +1,10 @@
 {
-  "scraped_at": "2026-11-21T11:23:27.234130+00:00",
-  "elapsed_s": 571.2,
+  "scraped_at": "2026-11-21T12:51:53.752818+00:00",
+  "elapsed_s": 1266.5,
   "niche": "Faits Divers & Histoires Sordides 🔪🩸 (Le vrai crime)",
   "language": "en",
-  "count": 5,
+  "count": 2,
   "ranked": [
-    {
-      "id": "sqUw44QIpiA",
-      "url": "https://www.youtube.com/watch?v=sqUw44QIpiA",
-      "title": "CAUTION!!! This Case Made ME Question HUMANITY - True Crime Documentary",
-      "channel": "Unreal True Crime",
-      "views": 1297208,
-      "likes": 8329,
-      "duration": 1622,
-      "upload_date": "20260620",
-      "score": 78.5,
-      "trusted_clean": false
-    },
-    {
-      "id": "Hoidr7HgYP0",
-      "url": "https://www.youtube.com/watch?v=Hoidr7HgYP0",
-      "title": "Touch of Evil | Forensic Files | S14 E8 | FULL EPISODE",
-      "channel": "FilmRise True Crime",
-      "views": 3362176,
-      "likes": 17921,
-      "duration": 1275,
-      "upload_date": "20210313",
-      "score": 78.4,
-      "trusted_clean": false
-    },
     {
       "id": "ZJB07xx94lU",
       "url": "https://www.youtube.com/watch?v=ZJB07xx94lU",
@@ -46,23 +22,11 @@
       "url": "https://www.youtube.com/watch?v=oQs8Xg08S4I",
       "title": "Forensic Files - Season 7, Episode 35 - X Marks the Spot - Full Episode",
       "channel": "FilmRise True Crime",
-      "views": 990805,
-      "likes": 6224,
+      "views": 990903,
+      "likes": 6225,
       "duration": 1377,
       "upload_date": "20240916",
       "score": 74.6,
-      "trusted_clean": false
-    },
-    {
-      "id": "WRUZc23hv0Y",
-      "url": "https://www.youtube.com/watch?v=WRUZc23hv0Y",
-      "title": "A Secret She Thought No One Would Ever Discover | True Crime Documentary",
-      "channel": "Unreal True Crime",
-      "views": 601617,
-      "likes": 2001,
-      "duration": 1650,
-      "upload_date": "20260715",
-      "score": 74.5,
       "trusted_clean": false
     }
   ]
