@@ -460,6 +460,15 @@ def upload_video(video_path, title, description, tags=None, cfg=None,
     import vf_config
     cfg = cfg or vf_config.load_config()
     check_exit_country(cfg, root=root)
+    # Rotation quota : si aucun projet n'est pose pour CE process (scheduler
+    # direct, bot.publish_now), le choisir ICI - sinon get_service tombe sur
+    # les creds racine, record_publish n'a aucun label a debiter et le ledger
+    # n'est jamais mis a jour (rotation inerte, meme token a chaque heure).
+    if not _ACTIVE_PROJECT.get("token"):
+        if select_project(cfg, root) is None:
+            raise RuntimeError(
+                "quota API epuise sur tous les projets (ledger) - "
+                "publication annulee pour eviter quotaExceeded")
     yt = get_service(cfg, root=root)
     tags = fit_tags(tags)
     lang = str(cfg["publish"].get("metadata_language") or "en-US")
