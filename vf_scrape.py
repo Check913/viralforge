@@ -439,9 +439,10 @@ def _websearch_youtube_links(query, cap=10, timeout=25):
     return out
 
 
-def _mark_used(vid, cfg, root, note=""):
+def _mark_used(vid, cfg, root, note="", channel=""):
     hist = _history(cfg, root)
-    hist.setdefault("used", {})[vid] = {"ts": _utcnow().timestamp(), "note": note}
+    hist.setdefault("used", {})[vid] = {
+        "ts": _utcnow().timestamp(), "note": note, "channel": channel}
     _save_history(hist, cfg, root)
 
 
@@ -703,6 +704,11 @@ def discover(cfg=None, root=None, skip_ids=None):
                 time.sleep(float(sc["pacing_seconds"]))
                 if not meta:
                     continue
+                vid = meta.get("id")
+                if vid and vid in used:
+                    C.log("[scrape][web] skip already-used video %s (%s)"
+                          % (vid, (meta.get("title") or "")[:60]))
+                    continue
                 dur = float(meta.get("duration") or 0)
                 if not (int(sc["min_duration"]) <= dur <= int(sc["max_duration"])):
                     continue
@@ -714,6 +720,16 @@ def discover(cfg=None, root=None, skip_ids=None):
             if ranked:
                 ranked.sort(key=lambda m: -m["_score"])
                 break
+
+    # DEFENSE IN DEPTH: whatever source produced these candidates, never hand
+    # pick_best a video the anti-reuse memory already contains.
+    if used:
+        before = len(ranked)
+        ranked = [m for m in ranked
+                  if not (m.get("id") and m.get("id") in used)]
+        if len(ranked) != before:
+            C.log("[scrape] final anti-reuse sweep: dropped %d already-used "
+                  "candidate(s)" % (before - len(ranked)))
 
     ranked.sort(key=lambda m: -m["_score"])
     report = {
@@ -743,10 +759,32 @@ def pick_best(cfg=None, root=None):
         raise RuntimeError("scrape exhausted every strategy: no valid English "
                            "true-crime video found (report: %s)" % report.get("count"))
     best = ranked[0]
+    # Light channel diversity: if the top candidate's channel already dominates
+    # the used-history, prefer the best candidate from a different channel.
+    try:
+        ch_counts = {}
+        for info in _history(cfg, root).get("used", {}).values():
+            ch = _norm_channel((info or {}).get("channel") or "")
+            if ch:
+                ch_counts[ch] = ch_counts.get(ch, 0) + 1
+        top_ch = max(ch_counts, key=lambda k: ch_counts[k]) if ch_counts else ""
+        if top_ch and _norm_channel(best.get("channel")) == top_ch \
+                and ch_counts[top_ch] >= 3:
+            alt = next((m for m in ranked[1:]
+                        if _norm_channel(m.get("channel")) != top_ch), None)
+            if alt:
+                C.log("[scrape] channel diversity: '%s' already used %d time(s) "
+                      "-> switching to %s | %s"
+                      % (top_ch, ch_counts[top_ch], alt.get("channel"),
+                         alt.get("title", "")[:60]))
+                best = alt
+    except Exception as exc:  # noqa: BLE001
+        C.log("[scrape] channel diversity skipped (%s)" % exc)
     C.log("[scrape] WINNER (%.1f/100, most popular in the niche): %s | %s | %s views"
           % (best["_score"], best.get("title"), best.get("channel"),
              format(int(float(best.get("view_count") or 0)), ",")))
-    _mark_used(best["id"], cfg or vf_config.load_config(), root, note=best.get("title", ""))
+    _mark_used(best["id"], cfg or vf_config.load_config(), root,
+               note=best.get("title", ""), channel=best.get("channel", ""))
     return best, ranked
 
 
