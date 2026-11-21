@@ -53,86 +53,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Economie d'Actions : si la fenetre active est deja servie (etat commite
-      # par le job precedent), les crons main/safety (:00/:30) n'ont RIEN a
-      # faire -> exit 0 vert AVANT d'installer ffmpeg/pip (~7 min economisees
-      # par no-op). Le cron pregen (:40) prepare toujours la fenetre suivante.
-      - name: Early exit si la fenetre est deja servie
-        run: |
-          python3 - <<'PY'
-          import datetime as dt, json, sys
-          from pathlib import Path
-          now = dt.datetime.now(dt.timezone.utc)
-          if now.minute >= 40:
-              print("cron pregen (:40) -> run complet"); sys.exit(0)
-          try:
-              st = json.loads(Path("data/schedule_state.json").read_text(encoding="utf-8"))
-          except Exception:
-              print("etat absent/illisible -> run complet"); sys.exit(0)
-          if st.get("day") != now.date().isoformat():
-              print("nouveau jour -> run complet"); sys.exit(0)
-          cur = now.replace(minute=0, second=0, microsecond=0).isoformat()
-          if cur in {str(w) for w in st.get("served_windows", [])}:
-              print("fenetre %s deja servie -> early exit (job vert)" % cur); sys.exit(0)
-          print("fenetre %s non servie -> run complet" % cur)
-          PY
-
-      - uses: actions/setup-python@v5
-        with:
-          # 3.12 requis par la nightly yt-dlp (>=3.11) ; 3.10 est obsolete
-          # chez YouTube (clients tcl/SABR non geres a temps).
-          python-version: "3.12"
-          cache: pip
-
-      # ffmpeg (avec libass pour les sous-titres) + polices equivalentes Arial
-      - name: Installer ffmpeg + polices
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fontconfig fonts-liberation
-          fc-cache -f
-
-      - name: Installer les dependances Python
-        run: |
-          pip install --no-cache-dir -r requirements.txt
-          # plugin PO-token pour yt-dlp (clients android / tv_simply)
-          pip install --no-cache-dir bgutil-ytdlp-pot-provider
-          # NIGHTLY yt-dlp : les contournements YouTube changent chaque
-          # semaine (issue #17389 : tv_downgraded UNPLAYABLE, web SABR-only).
-          pip install --no-cache-dir --force-reinstall "yt-dlp[default] @ https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt-dlp.tar.gz"
-          python -m yt_dlp --version
-
-      # Runtime JS requis par la nightly yt-dlp pour resoudre le challenge
-      # "n" : sans lui, "n challenge solving failed" -> formats jetes ->
-      # "Requested format is not available" meme avec cookies + PO token.
-      - name: Installer Deno (runtime JS pour le challenge n de yt-dlp)
-        uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-
-      # Fournisseur PO Token (bgutil, mode script) : tokens d'attestation
-      # indispensables aux clients lecteur sur IP datacenter (GVS/Player).
-      - name: Construire le fournisseur PO Token (bgutil)
-        run: |
-          git clone --depth 1 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git bgutil-pot
-          cd bgutil-pot/server && npm ci --silent && npx tsc
-          echo "VF_POT_SERVER_HOME=$GITHUB_WORKSPACE/bgutil-pot/server" >> "$GITHUB_ENV"
-
-      # Cookies YouTube OPTIONNELS (secret YT_COOKIES_B64 en base64, export
-      # navigateur au format Netscape). La session loggee est le contournement
-      # le plus fiable du bot-check sur IP datacenter ; sans ce secret le
-      # run reste 100% anonyme et compte sur PO token + echelle de clients.
-      - name: Restaurer les cookies YouTube (optionnel)
-        env:
-          YT_COOKIES_B64: ${{ secrets.YT_COOKIES_B64 }}
-        run: |
-          if [ -n "$YT_COOKIES_B64" ]; then
-            echo "$YT_COOKIES_B64" | base64 -d > cookies.txt
-            echo "YT_COOKIES_FILE=$GITHUB_WORKSPACE/cookies.txt" >> "$GITHUB_ENV"
-          else
-            echo "Pas de secret YT_COOKIES_B64 -> mode anonyme (PO token + echelle de clients)"
-          fi
-
-      # Restauration des credentials depuis les secrets chiffres.
+      # Credentials restaures TOUT DE SUITE (shell pur, ~5 s) : la gate
+      # minutes ci-dessous compte la capacite quota REELLE avec les slots
+      # creds/N deja presents (meme logique vf_upload.daily_capacity que la
+      # gate interne du scheduler -> zero drift).
       # gh secret set CLIENT_SECRET_JSON < client_secret.json
       # gh secret set YOUTUBE_TOKEN_JSON < token.json
       - name: Restaurer les credentials YouTube
@@ -176,9 +100,128 @@ jobs:
             fi
           done
 
+      # Gate MINUTES (~5 s, python3 stdlib du runner) AVANT tout install :
+      #   - fenetre deja servie -> go=no : les crons :00/:30 ne refont rien ;
+      #   - quota ledger epuise -> go=no : un quota_spread coute ~1 min au
+      #     lieu de ~12-15 min de setup (constate : run 44861083450 = 29 min
+      #     de setup pour un no-op) ;
+      #   - cron :40 (pregen) -> gate sur le quota uniquement ;
+      #   - workflow_dispatch -> toujours go (mode --now, a tout prix).
+      - name: Gate (fenetre servie / quota)
+        id: gate
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          res=$(python3 - <<'PY'
+          import datetime as dt, json, os, sys
+          from pathlib import Path
+
+          now = dt.datetime.now(dt.timezone.utc)
+          event = os.environ.get("EVENT", "")
+
+          def out(go, why):
+              print("go=" + go)
+              print("why=" + why)
+              sys.exit(0)
+
+          if event != "schedule":
+              out("yes", "dispatch_now")
+
+          try:
+              st = json.loads(Path("data/schedule_state.json").read_text(
+                  encoding="utf-8"))
+          except Exception:
+              st = {}
+          cur = now.replace(minute=0, second=0, microsecond=0).isoformat()
+          served = (st.get("day") == now.date().isoformat()
+                    and cur in {str(w) for w in st.get("served_windows", [])})
+
+          try:
+              import vf_config, vf_upload
+              cap = vf_upload.daily_capacity(vf_config.load_config())
+          except Exception as exc:
+              print("gate: capacite indeterminee (%s) -> fail-open" % exc)
+              cap = 99
+
+          if now.minute >= 40:      # pregen : prepare la fenetre suivante
+              out("yes" if cap > 0 else "no",
+                  "pregen" if cap > 0 else "quota_pregen")
+          if served:
+              out("no", "already_served")
+          if cap <= 0:
+              out("no", "quota")
+          out("yes", "window_open")
+          PY
+          )
+          echo "$res"
+          case "$res" in *go=*) ;; *) echo "gate: pas de sortie go -> STOP"; exit 1;; esac
+          echo "$res" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.go == 'yes'
+        with:
+          # 3.12 requis par la nightly yt-dlp (>=3.11) ; 3.10 est obsolete
+          # chez YouTube (clients tcl/SABR non geres a temps).
+          python-version: "3.12"
+          cache: pip
+
+      # ffmpeg (avec libass pour les sous-titres) + polices equivalentes Arial
+      - name: Installer ffmpeg + polices
+        if: steps.gate.outputs.go == 'yes'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fontconfig fonts-liberation
+          fc-cache -f
+
+      - name: Installer les dependances Python
+        if: steps.gate.outputs.go == 'yes'
+        run: |
+          pip install --no-cache-dir -r requirements.txt
+          # plugin PO-token pour yt-dlp (clients android / tv_simply)
+          pip install --no-cache-dir bgutil-ytdlp-pot-provider
+          # NIGHTLY yt-dlp : les contournements YouTube changent chaque
+          # semaine (issue #17389 : tv_downgraded UNPLAYABLE, web SABR-only).
+          pip install --no-cache-dir --force-reinstall "yt-dlp[default] @ https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt-dlp.tar.gz"
+          python -m yt_dlp --version
+
+      # Runtime JS requis par la nightly yt-dlp pour resoudre le challenge
+      # "n" : sans lui, "n challenge solving failed" -> formats jetes ->
+      # "Requested format is not available" meme avec cookies + PO token.
+      - name: Installer Deno (runtime JS pour le challenge n de yt-dlp)
+        if: steps.gate.outputs.go == 'yes'
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      # Fournisseur PO Token (bgutil, mode script) : tokens d'attestation
+      # indispensables aux clients lecteur sur IP datacenter (GVS/Player).
+      - name: Construire le fournisseur PO Token (bgutil)
+        if: steps.gate.outputs.go == 'yes'
+        run: |
+          git clone --depth 1 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git bgutil-pot
+          cd bgutil-pot/server && npm ci --silent && npx tsc
+          echo "VF_POT_SERVER_HOME=$GITHUB_WORKSPACE/bgutil-pot/server" >> "$GITHUB_ENV"
+
+      # Cookies YouTube OPTIONNELS (secret YT_COOKIES_B64 en base64, export
+      # navigateur au format Netscape). La session loggee est le contournement
+      # le plus fiable du bot-check sur IP datacenter ; sans ce secret le
+      # run reste 100% anonyme et compte sur PO token + echelle de clients.
+      - name: Restaurer les cookies YouTube (optionnel)
+        if: steps.gate.outputs.go == 'yes'
+        env:
+          YT_COOKIES_B64: ${{ secrets.YT_COOKIES_B64 }}
+        run: |
+          if [ -n "$YT_COOKIES_B64" ]; then
+            echo "$YT_COOKIES_B64" | base64 -d > cookies.txt
+            echo "YT_COOKIES_FILE=$GITHUB_WORKSPACE/cookies.txt" >> "$GITHUB_ENV"
+          else
+            echo "Pas de secret YT_COOKIES_B64 -> mode anonyme (PO token + echelle de clients)"
+          fi
+
       # Diagnostic API : 1 search.list autorise (100 unites). Rend VERT si
       # l'API repond, avec le corps d'erreur complet si elle echoue.
       - name: Test API YouTube (diagnostic)
+        if: steps.gate.outputs.go == 'yes'
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -203,6 +246,7 @@ jobs:
       # clients + PO token. Vert = le telechargement passera ; KO = message
       # clim tout de suite (avant de bruler 10 min de sondes et le pipeline).
       - name: Test telechargement yt-dlp (diagnostic)
+        if: steps.gate.outputs.go == 'yes'
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -220,6 +264,7 @@ jobs:
       # la preuve EN DIRECT (force=True, bloquante) est de toute facon refaite
       # par vf_schedule juste avant CHAQUE upload.
       - name: Verifier la sortie US (verrou geo fail-closed)
+        if: steps.gate.outputs.go == 'yes'
         run: python -c "import vf_upload; import vf_config; vf_upload.check_exit_country(vf_config.load_config(), force=True)"
 
       # UN job = UNE fenetre : scrape immediat (pregen), attente sans derive,
@@ -231,6 +276,7 @@ jobs:
       # quota_spread, pending_mismatch, outside_horizon) : job vert.
       # Echec reel -> exit 1 -> job rouge.
       - name: Produire et publier (direct public)
+        if: steps.gate.outputs.go == 'yes'
         env:
           PYTHONIOENCODING: utf-8
           PYTHONUNBUFFERED: "1"
