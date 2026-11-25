@@ -48,9 +48,12 @@ def read_text(path, label, max_len):
 
 
 def _norm_keywords(s):
-    """Normalized set-compare: YouTube may strip quotes / reorder keywords."""
-    parts = [p.strip().strip('"').lower() for p in (s or "").split(",")]
-    return {p for p in parts if p}
+    """Normalized set-compare: YouTube stocks les keywords SANS virgules
+    (tout separe par des espaces) et sans guillemets -> on compare des
+    ensembles de tokens (virgules ET espaces comme separateurs)."""
+    import re
+    tokens = re.split(r"[,\s]+", (s or "").lower())
+    return {t.strip('"') for t in tokens if t.strip('"')}
 
 
 def quote_keywords(raw):
