@@ -124,10 +124,11 @@ def main():
     if args.check_only:
         vbr0 = (ch.get("brandingSettings") or {}).get("channel", {})
         vimg0 = (ch.get("brandingSettings") or {}).get("image", {})
-        log("CHECK-ONLY title=%r" % sn.get("title"))
+        log("CHECK-ONLY snippet.title=%r" % sn.get("title"))
+        log("CHECK-ONLY branding.channel.title=%r" % vbr0.get("title"))
         log("CHECK-ONLY handle=%r country=%r" % (sn.get("customUrl"), vbr0.get("country")))
         log("CHECK-ONLY desc[%d chars]=%r..." % (len(vbr0.get("description") or ""), (vbr0.get("description") or "")[:60]))
-        log("CHECK-ONLY keywords=%r" % (vbr0.get("keywords") or "")[:250])
+        log("CHECK-ONLY keywords=%r" % (vbr0.get("keywords") or ""))
         log("CHECK-ONLY bannerExternalUrl=%r" % vimg0.get("bannerExternalUrl"))
         return
 
@@ -192,6 +193,7 @@ def main():
         log("VERIF t+%ds: title=%s (%r) desc=%s keywords=%s country=%s (%s) banner=%s"
             % (int(time.time() - deadline + 300), ok_title, vsn.get("title"), ok_desc,
                ok_kw, ok_country, vbr.get("country"), ok_banner))
+        log("VERIF br.title=%r br.keywords=%r" % (vbr.get("title"), (vbr.get("keywords") or "")[:250]))
         log("VERIF handle live: %r" % vsn.get("customUrl"))
         if ok_title and ok_desc and ok_kw and ok_country and ok_banner:
             break

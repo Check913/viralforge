@@ -16,6 +16,10 @@ on:
         description: "Taper 'yes' pour appliquer le rebranding a la chaine"
         required: true
         default: "no"
+      mode:
+        description: "apply = modifier la chaine, check = lire seulement"
+        required: false
+        default: "apply"
 
 permissions:
   contents: write
@@ -79,13 +83,17 @@ jobs:
 
       - name: Apply branding to the channel
         run: |
-          python vf_channel_setup.py \
-            --banner assets/wondarium_banner_2560x1440.png \
-            --name "WONDARIUM" \
-            --description-file assets/channel_description.txt \
-            --keywords-file assets/channel_keywords.txt \
-            --country US \
-            --handle wondarium
+          if [ "${{ github.event.inputs.mode }}" = "check" ]; then
+            python vf_channel_setup.py --check-only
+          else
+            python vf_channel_setup.py \
+              --banner assets/wondarium_banner_2560x1440.png \
+              --name "WONDARIUM" \
+              --description-file assets/channel_description.txt \
+              --keywords-file assets/channel_keywords.txt \
+              --country US \
+              --handle wondarium
+          fi
 
       - name: Commit identity cache
         run: |
