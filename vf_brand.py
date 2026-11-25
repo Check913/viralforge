@@ -63,7 +63,11 @@ def get_channel_identity(cfg=None, root=None, refresh=False):
                 sn = items[0].get("snippet", {})
                 br = (items[0].get("brandingSettings") or {}).get("channel", {})
                 identity = {
-                    "title": sn.get("title") or name_cfg,
+                    # le titre API peut rester l'ancien nom pendant des semaines
+                    # apres un changement fait dans YouTube Studio -> la marque
+                    # de config passe en premier pour que le watermark soit juste
+                    "title": name_cfg or sn.get("title"),
+                    "api_title": sn.get("title") or "",
                     "handle": sn.get("customUrl") or "",
                     "country": br.get("country") or cfg["network"].get("geo_expected_country", "US"),
                     "source": "youtube_api",

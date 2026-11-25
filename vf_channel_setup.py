@@ -76,6 +76,18 @@ def check_handle(yt, handle):
         return None, ""
 
 
+def probe_handles(yt, handles_raw):
+    """Probe one or more comma-separated handles; log availability of each."""
+    for h in [x.strip() for x in (handles_raw or "").split(",") if x.strip()]:
+        free, owner = check_handle(yt, h)
+        if free is True:
+            log("handle @%s : LIBRE" % h.lstrip("@"))
+        elif free is False:
+            log("handle @%s : DEJA PRIS (%s)" % (h.lstrip("@"), owner))
+        else:
+            log("handle @%s : statut inconnu" % h.lstrip("@"))
+
+
 def upload_banner(yt, banner_path):
     from googleapiclient.http import MediaFileUpload
 
@@ -130,16 +142,12 @@ def main():
         log("CHECK-ONLY desc[%d chars]=%r..." % (len(vbr0.get("description") or ""), (vbr0.get("description") or "")[:60]))
         log("CHECK-ONLY keywords=%r" % (vbr0.get("keywords") or ""))
         log("CHECK-ONLY bannerExternalUrl=%r" % vimg0.get("bannerExternalUrl"))
+        if args.handle:
+            probe_handles(yt, args.handle)
         return
 
     if args.handle:
-        free, owner = check_handle(yt, args.handle)
-        if free is True:
-            log("handle @%s : LIBRE" % args.handle.lstrip("@"))
-        elif free is False:
-            log("handle @%s : DEJA PRIS (%s)" % (args.handle.lstrip("@"), owner))
-        else:
-            log("handle @%s : statut inconnu" % args.handle.lstrip("@"))
+        probe_handles(yt, args.handle)
         if args.handle_check_only:
             return
 
@@ -195,7 +203,11 @@ def main():
                ok_kw, ok_country, vbr.get("country"), ok_banner))
         log("VERIF br.title=%r br.keywords=%r" % (vbr.get("title"), (vbr.get("keywords") or "")[:250]))
         log("VERIF handle live: %r" % vsn.get("customUrl"))
-        if ok_title and ok_desc and ok_kw and ok_country and ok_banner:
+        if not ok_title:
+            log("NOTE: le titre de chaine ne peut PAS etre modifie par l'API "
+                "(API=%r) -> a changer dans YouTube Studio; la propagation "
+                "vers l'API prend plusieurs semaines" % (vsn.get("title"),))
+        if ok_desc and ok_kw and ok_country and ok_banner:
             break
         if time.time() > deadline:
             log("WARNING: propagation incomplete apres retries")
@@ -204,6 +216,7 @@ def main():
 
     identity = {
         "title": name,
+        "api_title": vsn.get("title") or sn.get("title") or "",
         "handle": vsn.get("customUrl") or sn.get("customUrl") or "",
         "country": args.country,
         "source": "channel_setup",
@@ -214,8 +227,14 @@ def main():
     IDENTITY_FILE.write_text(json.dumps(identity, ensure_ascii=False, indent=2), encoding="utf-8")
     log("cache identite reecrit: %s" % IDENTITY_FILE)
 
-    if not (ok_title and ok_desc and ok_kw and ok_country and ok_banner):
-        raise SystemExit("ECHEC VERIFICATION: au moins un champ non applique (voir VERIF ci-dessus)")
+    blocking = [lbl for lbl, ok in (("description", ok_desc), ("keywords", ok_kw),
+                                    ("country", ok_country), ("banner", ok_banner)) if not ok]
+    if blocking:
+        raise SystemExit("ECHEC VERIFICATION: champs non appliques: %s (voir VERIF ci-dessus)"
+                         % ", ".join(blocking))
+    if not ok_title:
+        log("SUCCES PARTIEL: branding applique; TITRE a changer dans YouTube Studio "
+            "(l'API ne peut pas modifier le nom de chaine)")
     log("SUCCES: chaine rebrandee %s" % name)
 
 

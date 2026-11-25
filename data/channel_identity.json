@@ -1,6 +1,9 @@
 {
-  "title": "Unspoken cases",
+  "title": "WONDARIUM",
+  "api_title": "Unspoken cases",
   "handle": "@unspoken1cases",
   "country": "US",
-  "source": "youtube_api"
+  "source": "manual",
+  "updated_at": "2026-11-25T16:00:00Z",
+  "note": "Le nom et le handle se changent dans YouTube Studio uniquement (l'API YouTube ne peut pas modifier le titre d'une chaine). api_title restera l'ancien nom jusqu'a la propagation API (plusieurs semaines). Mettre a jour le handle ici apres le changement Studio."
 }

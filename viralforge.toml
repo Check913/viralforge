@@ -22,7 +22,7 @@ history_forget_days = 0  # 0 = NEVER forget: a used video is banned forever
 
 [brand]
 enabled = true
-channel_name = ""        # "" = auto-discover via the YouTube API (recommended)
+channel_name = "WONDARIUM"  # nom de marque explicite: l'API ne peut PAS changer le titre de chaine (a faire dans YouTube Studio), donc on force la marque ici
 position = "top-right"
 margin_x = 36
 margin_y = 286           # below the Shorts top UI overlay

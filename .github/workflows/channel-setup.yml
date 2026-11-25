@@ -84,7 +84,8 @@ jobs:
       - name: Apply branding to the channel
         run: |
           if [ "${{ github.event.inputs.mode }}" = "check" ]; then
-            python vf_channel_setup.py --check-only
+            python vf_channel_setup.py --check-only \
+              --handle "wondarium,wondarium_official,wondariumTV,wondariumhq"
           else
             python vf_channel_setup.py \
               --banner assets/wondarium_banner_2560x1440.png \
@@ -92,15 +93,19 @@ jobs:
               --description-file assets/channel_description.txt \
               --keywords-file assets/channel_keywords.txt \
               --country US \
-              --handle wondarium
+              --handle "wondarium,wondarium_official,wondariumTV,wondariumhq"
           fi
 
       - name: Commit identity cache
+        if: github.event.inputs.mode != 'check'
         run: |
           git config user.name "viralforge-bot"
           git config user.email "actions@users.noreply.github.com"
           git pull --rebase --autostash -X theirs origin main || true
-          git add data/channel_identity.json
+          # -f obligatoire: data/ est dans .gitignore (git add simple refuse
+          # maintenant les pathspecs traversant un repertoire ignore, meme
+          # pour un fichier deja tracke)
+          git add -f data/channel_identity.json
           if git diff --cached --quiet; then
             echo "Rien a commiter"
           else
