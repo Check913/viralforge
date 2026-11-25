@@ -1,8 +1,8 @@
-# ViralForge v2 — usine à Shorts « True Crime » 100 % automatique
+# ViralForge v2 — usine à Shorts « Éducation & Science » 100 % automatique
 
 Bot autonome qui, **plusieurs fois par jour, 24/7** :
 
-1. **scrape** la vidéo true-crime **anglophone la PLUS POPULAIRE du moment**,
+1. **scrape** la vidéo éducation & science **anglophone la PLUS POPULAIRE du moment**,
    toutes chaînes confondues — c'est la **VIDÉO** qui compte, pas la chaîne ;
    la recherche balaie tout YouTube (+ filet de recherche web) ;
 2. télécharge la source, la **transcrit** (Whisper), détecte le **meilleur
@@ -14,13 +14,13 @@ Bot autonome qui, **plusieurs fois par jour, 24/7** :
    droite, sous l'UI Shorts, avec fondu d'entrée ;
 5. publie sur YouTube **DIRECTEMENT PUBLIC à l'heure exacte** — aucune phase
    privée, aucune bascule — dans les créneaux les plus chauds de la heatmap
-   (format 9:16, métadonnées US, catégorie Entertainment, commentaire épinglé
+   (format 9:16, métadonnées US, catégorie Éducation, commentaire épinglé
    auto, sous-titres .srt uploadés), **uniquement si la sortie est US**
    (verrou geo fail-closed avant chaque upload) ;
 6. **n'oublie jamais une vidéo utilisée** : mémoire permanente — une vidéo
    déjà utilisée n'est JAMAIS réutilisée.
 
-Niche **verrouillée** : Faits Divers & Histoires Sordides (true crime),
+Niche **verrouillée** : Éducation & Science (Education & Science),
 sources 100 % EN, audience ciblée US. Rien d'autre n'est jamais scrapé.
 
 ---
@@ -34,7 +34,7 @@ sources 100 % EN, audience ciblée US. Rien d'autre n'est jamais scrapé.
 | `vf_download.py` | Téléchargement full source (best ≤1080p) via yt-dlp |
 | `vf_transcribe.py` | Whisper (faster-whisper) sur audio 16 kHz, par chunks de 5 min |
 | `vf_analyze.py` | Choix du moment viral (LLM auto / heuristique) |
-| `vf_tts.py` | Voix narration (edge-tts, voix US sombre) |
+| `vf_tts.py` | Voix narration (edge-tts, voix US crédible) |
 | `vf_music.py` | Fond musical « Deep Storyteller » généré (aucune licence à gérer) |
 | `vf_meta.py` | Titre/description/tags/commentaire (LLM auto / gabarits) |
 | `vf_captions.py` | Sous-titres karaoké ASS (libass) |
@@ -50,7 +50,7 @@ Le classement (`_score`) est **centré vidéo, agnostique de la chaîne** :
 
 - **vues absolues dominent** (jusqu'à 50 pts : `50·log10(vues+1)/7`) ;
 - momentum vues/jour (15), engagement likes/vues (15), fraîcheur (15) ;
-- pertinence true-crime (10), forme durée 2,5 min–2 h (10) ;
+- pertinence éducation & science (10), forme durée 2,5 min–30 min (10) ;
 - propreté de la chaîne : simple **tie-break +3** ; chaînes « talking-head »
   (visage centré = incadrable en 9:16) : −25.
 

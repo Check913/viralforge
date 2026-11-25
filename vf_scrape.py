@@ -1,4 +1,4 @@
-"""ViralForge v2 - niche scraper: find THE best English true-crime video RIGHT NOW.
+"""ViralForge v2 - niche scraper: find THE best English education & science video RIGHT NOW.
 
 Pipeline of guarantees (never leave anything to chance):
  1. VIDEO-popularity-first, channel-agnostic: the winner is the most viral
@@ -9,7 +9,7 @@ Pipeline of guarantees (never leave anything to chance):
  3. flat-search harvest -> paced full-metadata enrichment of the most-viewed
     subset;
  4. strict English filter (language field + heuristics, French is rejected);
- 5. strict niche filter (true-crime relevance);
+ 5. strict niche filter (education & science relevance);
  6. virality scoring at scrape time (absolute views dominant, views/day
     momentum, engagement, recency);
  7. anti-repetition memory (data/used_videos.json) - PERMANENT: forget=0,
@@ -34,54 +34,78 @@ import vf_common as C
 import vf_config
 
 # ---------------------------------------------------------------------------
-# CLEAN-SOURCE knowledge base (2026-11-18, owner-verified list)
+# CLEAN-SOURCE knowledge base (education & science, owner-curated)
 # These channels publish narrated documentaries WITHOUT burned logos or
 # burned-in subtitles: the bot can really reuse the footage.
 # Talking-head channels are avoided (faces centered = unusable 9:16 crop).
 # ---------------------------------------------------------------------------
 TRUSTED_CLEAN_CHANNELS = [
-    "Dr Insanity", "Rotten Mango", "MrBallen", "Scary Interesting",
-    "Explore With Us", "JCS", "Disturban", "FactFaction", "Truly Criminal",
+    "RealLifeLore", "LEMMiNO", "Astrum", "Cool Worlds", "melodysheep",
+    "Natural World Facts", "Branch Education", "Wendover Productions",
+    "Real Engineering", "Barely Sociable",
 ]
 AVOID_CHANNELS = [
-    "Bailey Sarian", "Kendall Rae", "Annie Elise", "Eleanor Neale",
+    "Veritasium", "Vsauce", "Mark Rober", "SmarterEveryDay",
+    "Steve Mould", "Be Smart", "SciShow",
 ]
 # best-effort direct handles for /videos tab scrapes (failures are skipped)
 TRUSTED_CHANNEL_URLS = [
-    "https://www.youtube.com/@MrBallen/videos",
-    "https://www.youtube.com/@ScaryInteresting/videos",
-    "https://www.youtube.com/@RottenMango/videos",
-    "https://www.youtube.com/@ExploreWithUs/videos",
-    "https://www.youtube.com/@DrInsanity/videos",
-    "https://www.youtube.com/@Disturban/videos",
-    "https://www.youtube.com/@FactFaction/videos",
-    "https://www.youtube.com/@TrulyCriminal/videos",
+    "https://www.youtube.com/@RealLifeLore/videos",
+    "https://www.youtube.com/@LEMMiNO/videos",
+    "https://www.youtube.com/@AstrumSpace/videos",
+    "https://www.youtube.com/@CoolWorldsLab/videos",
+    "https://www.youtube.com/@melodysheep/videos",
+    "https://www.youtube.com/@NaturalWorldFacts/videos",
+    "https://www.youtube.com/@BranchEducation/videos",
+    "https://www.youtube.com/@WendoverProductions/videos",
+    "https://www.youtube.com/@RealEngineering/videos",
+    "https://www.youtube.com/@BarelySociable/videos",
 ]
 TRUSTED_QUERIES = [
-    "Dr Insanity documentary full",
-    "MrBallen mystery case",
-    "Scary Interesting disturbing case",
-    "Explore With Us interrogation",
-    "Rotten Mango case documentary",
-    "Disturban documentary case",
-    "FactFaction case",
-    "Truly Criminal documentary",
+    "RealLifeLore geography documentary",
+    "LEMMiNO documentary",
+    "Astrum space documentary",
+    "Cool Worlds space documentary",
+    "melodysheep science",
+    "Natural World Facts deep sea",
+    "Branch Education how it works",
+    "Wendover Productions documentary",
+    "Real Engineering explained",
 ]
 
 EN_STOP = set("the a an of and or in on at to for with from is are was were be been "
-              "this that he she they it his her their case murder killed body police "
-              "court trial judge crime documentary mystery unsolved solved missing "
-              "kidnapped guilty innocent sentenced evidence suspect victim story".split())
+              "this that he she they it his her their science space earth energy human "
+              "body universe world learn study explain explained documentary theory "
+              "experiment research history school student knowledge fact facts "
+              "story how why".split())
 FR_MARKERS = re.compile(
     r"\b(faits divers|affaire|enqu[eê]te|documentaire fr|meurtre|assassin|"
     r"fran[cç]ais|meurtres|vrai crime|police fr|jug[eé]|tribunal fr)\b", re.I)
-CRIME_MARKERS = re.compile(
-    r"\b(true crime|murder\w*|killed|killer\w*|homicide\w*|unsolved|cold case\w*|"
-    r"missing|disappear\w*|vanish\w*|kidnap\w*|abduct\w*|body|detective\w*|fbi|police|"
-    r"arrest\w*|trial\w*|convict\w*|sentenc\w*|prison\w*|crime scene|crimin\w*|evidence|"
-    r"victim\w*|tragedy|disaster|the case of|what happened to|the disappearance of|"
-    r"the death of|the murder of|serial killer\w*|interrogat\w*|confess\w*|forensic\w*|"
-    r"autops\w*|coroner|verdict\w*|manslaughter|\bcase\b|solv\w*|mystery\w*)\b", re.I)
+NICHE_MARKERS = re.compile(
+    r"\b(science|scientific|scientist\w*|physics|physical|chemistry|chemical|"
+    r"biology|biolog\w*|astronomy|astronom\w*|astrophysic\w*|cosmos|cosmic|space|"
+    r"universe|galax\w*|planet\w*|asteroid\w*|comet\w*|nebula\w*|black hole\w*|"
+    r"quantum\w*|atom\w*|molecule\w*|element\w*|particle\w*|dna|genetic\w*|genes?\w*|"
+    r"cell\w*|neuro\w*|brain\w*|psycholog\w*|evolution\w*|dinosaur\w*|species\w*|"
+    r"organism\w*|ecosystem\w*|wildlife|ocean\w*|deep sea|marine\w*|earth\w*|"
+    r"climate\w*|weather\w*|volcan\w*|earthquake\w*|energy|electric\w*|magnet\w*|"
+    r"gravity\w*|math\w*|algebra|geometr\w*|calculus|theorem\w*|equation\w*|"
+    r"engineer\w*|technolog\w*|machine\w*|robot\w*|artificial intelligence|\bai\b|"
+    r"computer\w*|software|internet|experiment\w*|laborator\w*|research\w*|"
+    r"discover\w*|invent\w*|breakthrough\w*|educat\w*|school\w*|universit\w*|"
+    r"student\w*|teacher\w*|learn\w*|lesson\w*|classroom\w*|knowledge|intelligen\w*|"
+    r"anatomy|medicine|medical|disease\w*|virus\w*|bacteri\w*|documentar\w*|"
+    r"explained|explains?\b|explainer|explaining|\bhow\b|\bwhy\b|\bwhat if\b|"
+    r"fact\w*|truth about|mystery\w*|unsolved|history of|ancient\w*|"
+    r"civilization\w*|empire\w*|world war\w*|century\w*)\b", re.I)
+
+# NEGATIVE niche markers: true-crime vocabulary is a DIFFERENT niche - even a
+# title carrying education markers is rejected when crime vocabulary dominates
+# (user directive: pure Education & Science, never the old true-crime niche).
+NICHE_REJECT_MARKERS = re.compile(
+    r"\b(true crime|true-crime|murder\w*|killer\w*|homicide\w*|manslaughter|"
+    r"cold case\w*|disappear\w*|kidnap\w*|abduct\w*|interrogat\w*|forensic\w*|"
+    r"autops\w*|crime scene|true scary story|unsolved murder)\b", re.I)
 
 
 def _norm_channel(name):
@@ -214,18 +238,21 @@ def _niche_locked(cfg):
 
 
 def _is_niche(meta, cfg=None):
-    """NICHE-LOCKED strict keyword filter: ONLY true-crime videos pass.
+    """NICHE-LOCKED strict keyword filter: ONLY education & science pass.
 
-    With the lock on (default), the TITLE itself must carry a crime marker -
+    With the lock on (default), the TITLE itself must carry a niche marker -
     a description-only match is not proof of the niche. There is NO channel
     bypass anywhere: trusted channels only get a small score bonus, they can
     NEVER pull a non-niche video in (user directive: one niche, at all costs)."""
     title = meta.get("title") or ""
     text = "%s %s" % (title, (meta.get("description") or "")[:400])
-    if not CRIME_MARKERS.search(text):
+    # negative markers first: true-crime vocabulary is ALWAYS out of niche
+    if NICHE_REJECT_MARKERS.search(title) or NICHE_REJECT_MARKERS.search(text):
+        return False
+    if not NICHE_MARKERS.search(text):
         return False
     if cfg is not None and _niche_locked(cfg):
-        return bool(CRIME_MARKERS.search(title))
+        return bool(NICHE_MARKERS.search(title))
     return True
 
 
@@ -250,7 +277,7 @@ def _score(meta, cfg):
     s_momentum = min(15.0, 15.0 * (math.log10(vpd + 1.0) / 5.0))
     s_engage = min(15.0, (likes / views * 400.0) if views else 0.0)
     s_recency = 15.0 * math.exp(-age_days / 45.0)
-    s_rel = 10.0 if CRIME_MARKERS.search(meta.get("title") or "") else 0.0
+    s_rel = 10.0 if NICHE_MARKERS.search(meta.get("title") or "") else 0.0
     if 300 <= dur <= 2400:
         s_shape = 10.0
     elif 120 <= dur <= cfg["scrape"]["max_duration"]:
@@ -611,7 +638,7 @@ def _api_discover(cfg, queries, rec_days, min_views, min_dur, max_dur, used,
 
 
 def discover(cfg=None, root=None, skip_ids=None):
-    """Ranked list of valid English true-crime videos (best first). Escalates."""
+    """Ranked list of valid English education & science videos (best first). Escalates."""
     cfg = cfg or vf_config.load_config()
     root = Path(root) if root else vf_config.ROOT
     sc = cfg["scrape"]
@@ -642,8 +669,8 @@ def discover(cfg=None, root=None, skip_ids=None):
         sources = []
         queries = _pick_queries(cfg, attempt)
         if attempt == 0:  # popularity-first: classic evergreen formulations first
-            queries = ["true crime full documentary", "true crime cases solved years later",
-                       "unsolved mysteries full episode", "real crime documentary 1 hour"] + queries
+            queries = ["science full documentary", "space documentary full episode",
+                       "educational documentary full episode", "science documentary 1 hour"] + queries
         C.log("[scrape] stage %d/%d (%s): %d sources + %d rotating queries"
               % (attempt + 1, len(attempts), label, len(sources), len(queries)))
         for qi, q in enumerate(queries):
@@ -698,7 +725,7 @@ def discover(cfg=None, root=None, skip_ids=None):
     if not ranked:
         # FINAL escalation: web-wide search (still YouTube-only targets)
         C.log("[scrape] final escalation: web-wide search (DuckDuckGo site:youtube.com)")
-        for q in ("true crime documentary full", "unsolved mystery documentary"):
+        for q in ("science documentary full", "educational documentary full"):
             for url in _websearch_youtube_links(q, cap=8):
                 meta = _probe_meta(url)
                 time.sleep(float(sc["pacing_seconds"]))
@@ -757,7 +784,7 @@ def pick_best(cfg=None, root=None):
     ranked, report = discover(cfg, root)
     if not ranked:
         raise RuntimeError("scrape exhausted every strategy: no valid English "
-                           "true-crime video found (report: %s)" % report.get("count"))
+                           "education & science video found (report: %s)" % report.get("count"))
     best = ranked[0]
     # Light channel diversity: if the top candidate's channel already dominates
     # the used-history, prefer the best candidate from a different channel.

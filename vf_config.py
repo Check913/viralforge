@@ -12,39 +12,39 @@ ROOT = Path(__file__).resolve().parent
 DEFAULTS = {
     "niche": {
         # THE ONE niche this bot serves. Nothing else is ever scraped.
-        "name": "Faits Divers & Histoires Sordides 🔪🩸 (Le vrai crime)",
+        "name": "Education & Science 🧪🧠 (Mind-Blowing Facts)",
         # NICHE LOCK: true par defaut - SEULE cette niche est jamais scrapee,
         # filtre mot-cle strict au niveau du TITRE, aucun bypass par chaine
         # (directive utilisateur : une seule niche, a tout prix).
         "language": "en",                      # English-only sources
         "region": "US",                        # US audience
         "queries": [
-            "true crime documentary full",
-            "unsolved mystery case documentary",
-            "cold case solved documentary",
-            "real crime story full documentary",
-            "murder mystery documentary",
-            "true crime recap case",
-            "disturbing true crime case",
-            "true crime storytelling",
-            "crime scene investigation documentary",
-            "true scary story real crime",
-            "missing person case documentary",
-            "kidnapping case documentary true story",
-            "true crime case breakdown",
-            "infamous killers documentary",
-            "true crime evidence timeline",
-            "dark documentary true crime",
-            "full true crime documentary 2026",
-            "most viewed true crime documentary",
-            "shocking true crime case full documentary",
-            "police interrogation documentary full",
+            "science documentary full",
+            "space documentary full",
+            "educational documentary full",
+            "how the universe works documentary",
+            "mind blowing science facts",
+            "physics explained documentary",
+            "human body documentary full",
+            "deep sea documentary full",
+            "ancient civilizations documentary",
+            "chemistry explained documentary",
+            "astronomy documentary full",
+            "biology documentary full",
+            "psychology explained documentary",
+            "engineering explained documentary",
+            "nature documentary full",
+            "history explained documentary",
+            "geography documentary full",
+            "brain science documentary",
+            "technology explained documentary",
+            "best science documentary 2026",
         ],
         "extra_tags": [
-            "true crime", "true crime shorts", "crime story", "unsolved mystery",
-            "cold case", "true crime documentary", "real crime", "murder mystery",
-            "true story", "crime recap", "true crime community", "dark documentary",
-            "scary true story", "detective case", "true crime 2026",
+            "education", "science", "science shorts", "educational", "did you know",
+            "science facts", "space documentary", "physics", "biology", "astronomy",
+            "learn something new", "science documentary", "mind blowing facts",
+            "stem education", "science explained", "education 2026",
         ],
     },
     "scrape": {
@@ -75,25 +75,25 @@ DEFAULTS = {
         "margin_y": 286,               # below the Shorts top UI overlay (~234px)
         "font_size_ratio": 0.028,      # x video height -> 54px @ 1080x1920
         "opacity": 0.78,               # transparent but clearly visible
-        "accent_color": "#E4003A",     # crime-red accent bar
+        "accent_color": "#00A8E8",     # science-blue accent bar
         "text_style": "upper",         # UPPERCASE wordmark
         "outline_px": 3,
         "shadow": True,
         "fade_in": 0.8,                # seconds
-        "tagline": "",                 # optional suffix, e.g. " | TRUE CRIME"
+        "tagline": "",                 # optional suffix, e.g. " | SCIENCE"
     },
     "publish": {
         "enabled": True,
         "privacy": "public",           # direct public when not scheduling
         "force_public": True,          # never private unless scheduled window
-        "category_id": "24",           # 24 Entertainment (crime storytelling)
+        "category_id": "27",           # 27 = Education (education & science shorts)
         "metadata_language": "en-US",  # US localization (a tout prix)
         "made_for_kids": False,
         "client_secrets": "",          # empty = auto-detect (AutoPipe install)
         "token_file": "",              # empty = auto-detect (AutoPipe install)
         "playlist_title": "",
         "auto_comment": True,
-        "comment_template": "",        # empty = built-in true-crime template
+        "comment_template": "",        # empty = built-in education & science template
         "daily_limit": 24,             # garde-fou anti-runaway (24 fenetres) ;
                                        # le VRAI plafond = quota API (ledger)
         # Rotation de quota multi-projets : chaque projet Google Cloud porte
@@ -137,7 +137,7 @@ DEFAULTS = {
         # --auto defaults handed to the render pipeline
         "voice": "en-US-AndrewMultilingualNeural",
         "rate": "-4%",
-        "pitch": "-6Hz",               # darker = true-crime storyteller
+        "pitch": "-2Hz",               # slightly deep = credible science narrator
         "music": "built",
         "layout": "blur",
         "model": "small",

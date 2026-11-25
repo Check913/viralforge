@@ -615,6 +615,6 @@ def default_comment_text(cfg, channel_name):
             return tpl.format(channel=channel_name)
         except Exception:  # noqa: BLE001
             return tpl
-    return ("Which detail shocked you the most? Drop it below \U0001F447 "
-            "and follow %s for a new true-crime case every day!"
+    return ("What fact surprised you the most? Drop it below \U0001F447 "
+            "and follow %s to learn something new every day!"
             % (channel_name or "the channel"))

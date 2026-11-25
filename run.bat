@@ -1,5 +1,5 @@
 @echo off
-REM ViralForge v2 - true-crime Short factory + YouTube auto-publish
+REM ViralForge v2 - education & science Short factory + YouTube auto-publish
 REM Usage:
 REM   run.bat              -> AUTO: scrape the niche + full pipeline + PUBLISH
 REM   run.bat test         -> AUTO without publishing (package only)
@@ -20,7 +20,7 @@ if /I "%~1"=="rescue" goto rescue
 goto manual
 
 :auto
-echo [run] AUTO mode: scrape best true-crime video + full pipeline + publish...
+echo [run] AUTO mode: scrape best education & science video + full pipeline + publish...
 python bot.py --auto --out output --publish yes
 goto :eof
 

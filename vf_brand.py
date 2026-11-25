@@ -5,7 +5,7 @@
   exact public identity of the publishing channel;
 - renders a transparent-but-visible watermark PNG with PIL: Montserrat Bold
   (the same font family as the karaoke captions = perfect visual consistency),
-  white uppercase wordmark, crime-red accent bar, dark outline + soft shadow;
+  white uppercase wordmark, science-blue accent bar, dark outline + soft shadow;
 - overlays it with ffmpeg below the Shorts top UI, with a short fade-in.
 """
 import json
@@ -22,7 +22,7 @@ IDENTITY_FILE = "data/channel_identity.json"
 def _hex_to_rgba(hexcolor, alpha=255):
     hexcolor = (hexcolor or "").strip().lstrip("#")
     if len(hexcolor) != 6:
-        hexcolor = "E4003A"
+        hexcolor = "00A8E8"
     return tuple(int(hexcolor[i:i + 2], 16) for i in (0, 2, 4)) + (alpha,)
 
 
@@ -100,7 +100,7 @@ def render_watermark(channel_name, out_png, cfg, fonts_dir, video_w=1080, video_
     """Render the channel wordmark PNG (RGBA, supersampled 4x for crispness).
 
     Style: uppercase Montserrat Bold, white 96%, thin dark outline, soft drop
-    shadow, crime-red accent bar on the left. Transparent background so the
+    shadow, science-blue accent bar on the left. Transparent background so the
     video shows through (opacity applied at overlay time).
     """
     import vf_font
@@ -116,7 +116,7 @@ def render_watermark(channel_name, out_png, cfg, fonts_dir, video_w=1080, video_
     ss = 4  # supersample
     target_h = max(30.0, float(cfg.get("font_size_ratio", 0.028)) * video_h)
     margin_x = int(cfg.get("margin_x", 36))
-    accent = _hex_to_rgba(cfg.get("accent_color", "#E4003A"), 235)
+    accent = _hex_to_rgba(cfg.get("accent_color", "#00A8E8"), 235)
     outline_px = float(cfg.get("outline_px", 3)) * ss
     spacing = max(1, int(target_h * 0.08)) * ss
 
@@ -152,7 +152,7 @@ def render_watermark(channel_name, out_png, cfg, fonts_dir, video_w=1080, video_
         sh = sh.filter(ImageFilter.GaussianBlur(radius=2.2 * ss))
         img.alpha_composite(sh)
     d = ImageDraw.Draw(img)
-    # accent bar (rounded, left) - the crime-red signature
+    # accent bar (rounded, left) - the science-blue signature
     bar_w = max(4, int(4 * ss))
     bar_h = int(text_h * 0.82)
     bar_y = pad[1] + (text_h - bar_h) // 2

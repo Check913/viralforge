@@ -2,7 +2,7 @@
 # Every value has a sensible default in vf_config.py; only overrides are needed.
 
 [niche]
-name = "Faits Divers & Histoires Sordides 🔪🩸 (Le vrai crime)"
+name = "Education & Science 🧪🧠 (Mind-Blowing Facts)"
 niche_lock = true        # NICHE LOCK: ONLY this niche, keyword-strict,
                          # title-level match required, NO channel bypass
 language = "en"          # English-only sources, ALWAYS
@@ -28,7 +28,7 @@ margin_x = 36
 margin_y = 286           # below the Shorts top UI overlay
 font_size_ratio = 0.028
 opacity = 0.78           # transparent but clearly visible
-accent_color = "#E4003A"
+accent_color = "#00A8E8"  # science-blue accent
 text_style = "upper"
 outline_px = 3
 shadow = true
@@ -39,14 +39,14 @@ tagline = ""
 enabled = true
 privacy = "public"
 force_public = true
-category_id = "24"
+category_id = "27"       # 27 = Education (education & science shorts)
 metadata_language = "en-US"
 made_for_kids = false
 client_secrets = ""      # "" = auto-detect (local AutoPipe install or repo root)
 token_file = ""          # "" = auto-detect (local AutoPipe install or repo root)
 playlist_title = ""
 auto_comment = true
-comment_template = ""    # "" = built-in true-crime engagement template
+comment_template = ""    # "" = built-in education & science engagement template
 daily_limit = 24         # 24 fenetres horaires; le VRAI plafond = quota API
 scheduling = "direct"    # direct: upload PUBLIC at the exact hour (no private phase,
                          # no flip); alternatives: flip | publish_at
@@ -71,7 +71,7 @@ proxy_mode = "direct"    # direct | fix | keep
 [pipeline]
 voice = "en-US-AndrewMultilingualNeural"
 rate = "-4%"
-pitch = "-6Hz"
+pitch = "-2Hz"           # slightly deep = credible science narrator
 layout = "blur"
 model = "small"
 min_sec = 30.0

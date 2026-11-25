@@ -229,7 +229,7 @@ jobs:
           cfg = vf_config.load_config()
           try:
               yt = vf_upload.get_service(cfg)
-              r = yt.search().list(part="id", q="true crime documentary",
+              r = yt.search().list(part="id", q="science documentary",
                                    type="video", maxResults=5).execute()
               print("API_OK items=", len(r.get("items", [])))
           except Exception as exc:

@@ -2,13 +2,13 @@
 
 Modes
   python bot.py <youtube-url>              URL manuelle (mode historique)
-  python bot.py --auto                     scrapes THE best English true-crime
-                                           video right now, then full pipeline
+  python bot.py --auto                     scrapes THE best English education &
+                                           science video right now, then full pipeline
   python bot.py --auto --publish yes       ... and publishes to YouTube PUBLIC
   python bot.py --auto --publish defer     ... packages only (scheduler uploads)
   python vf_schedule.py --loop             24/7 daemon: never misses a window
 
-The niche is FIXED: Faits Divers & Histoires Sordides (true crime),
+The niche is FIXED: Education & Science,
 English-only sources, US audience. See vf_scrape.py for the source filters
 (VIDEO-popularity-first, every video strictly checked for burned overlays).
 """
@@ -238,7 +238,7 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
     C.log("Voice OK: %s (%d words aligned)"
           % (voice_path.name, len(vo_words or [])))
 
-    # true-crime music bed (built-in 'Deep Storyteller', royalty-free)
+    # documentary music bed (built-in 'Deep Storyteller', royalty-free)
     if args.music == "built":
         music = str(outdir / "music.wav")
         MU.generate(moment["dur"] + 2.0, music)
@@ -251,7 +251,7 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
     title, desc = pack["title"], pack["description"]
     comment = pack["comment"]
 
-    # niche tags merge (true-crime SEO)
+    # niche tags merge (education & science SEO)
     tags = [t.strip() for t in (pack.get("tags") or "").split(",") if t.strip()]
     for t in cfg["niche"].get("extra_tags", []):
         if t.lower() not in [x.lower() for x in tags]:
@@ -273,7 +273,7 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
                   highlight=args.highlight, pop=True)
 
     if cfg["publish"].get("credit_source", True):
-        desc = desc + ("\n\nCase source: \"%s\" (%s) - watch the full case on YouTube."
+        desc = desc + ("\n\nSource video: \"%s\" (%s) - watch the full video on YouTube."
                        % (meta["title"], meta["channel"]))
     desc = desc + "\n— %s" % channel_name
 
@@ -365,10 +365,10 @@ def auto_mode(args, cfg):
 
 
 def main():
-    p = argparse.ArgumentParser(description="ViralForge - true-crime Short factory")
+    p = argparse.ArgumentParser(description="ViralForge - education & science Short factory")
     p.add_argument("url", nargs="?", help="YouTube URL (omit with --auto)")
     p.add_argument("--auto", action="store_true",
-                   help="scrape THE best English true-crime video and process it")
+                   help="scrape THE best English education & science video and process it")
     p.add_argument("--out", default="output")
     p.add_argument("--publish", default="off", choices=["off", "yes", "defer"],
                    help="off = package only | yes = upload public NOW | defer = scheduler")
