@@ -47,6 +47,12 @@ def read_text(path, label, max_len):
     return text
 
 
+def _norm_keywords(s):
+    """Normalized set-compare: YouTube may strip quotes / reorder keywords."""
+    parts = [p.strip().strip('"').lower() for p in (s or "").split(",")]
+    return {p for p in parts if p}
+
+
 def quote_keywords(raw):
     """keywords is a comma-separated string; multi-word keywords need quotes."""
     parts = [k.strip() for k in raw.replace('"', "").split(",") if k.strip()]
@@ -98,6 +104,8 @@ def main():
     ap.add_argument("--handle", default="", help="handle a tester (ex: wondarium); vide = pas de check")
     ap.add_argument("--skip-banner", action="store_true", help="ne pas uploader la banniere")
     ap.add_argument("--handle-check-only", action="store_true")
+    ap.add_argument("--check-only", action="store_true",
+                    help="lire et afficher l'etat actuel, ne rien modifier")
     args = ap.parse_args()
 
     cfg = vf_config.load_config()
@@ -112,6 +120,16 @@ def main():
     sn = ch.get("snippet", {})
     log("chaine: id=%s title=%r handle=%r country=%r"
         % (cid, sn.get("title"), sn.get("customUrl"), (ch.get("brandingSettings", {}).get("channel", {}) or {}).get("country")))
+
+    if args.check_only:
+        vbr0 = (ch.get("brandingSettings") or {}).get("channel", {})
+        vimg0 = (ch.get("brandingSettings") or {}).get("image", {})
+        log("CHECK-ONLY title=%r" % sn.get("title"))
+        log("CHECK-ONLY handle=%r country=%r" % (sn.get("customUrl"), vbr0.get("country")))
+        log("CHECK-ONLY desc[%d chars]=%r..." % (len(vbr0.get("description") or ""), (vbr0.get("description") or "")[:60]))
+        log("CHECK-ONLY keywords=%r" % (vbr0.get("keywords") or "")[:250])
+        log("CHECK-ONLY bannerExternalUrl=%r" % vimg0.get("bannerExternalUrl"))
+        return
 
     if args.handle:
         free, owner = check_handle(yt, args.handle)
@@ -155,21 +173,32 @@ def main():
     yt.channels().update(part="brandingSettings", body=body).execute()
     log("channels.update OK")
 
-    # --- verify -------------------------------------------------------------
-    time.sleep(3)
-    ver = yt.channels().list(part="snippet,brandingSettings", mine=True).execute()
-    v = (ver.get("items") or [{}])[0]
-    vsn = v.get("snippet", {})
-    vbr = (v.get("brandingSettings") or {}).get("channel", {})
-    vimg = (v.get("brandingSettings") or {}).get("image", {})
-    ok_title = vsn.get("title") == name
-    ok_desc = (vbr.get("description") or "").strip() == desc
-    ok_kw = vbr.get("keywords") == kw_str
-    ok_country = vbr.get("country") == args.country
-    ok_banner = (not banner_url) or (vimg.get("bannerExternalUrl") == banner_url)
-    log("VERIF: title=%s (%r) desc=%s keywords=%s country=%s (%s) banner=%s"
-        % (ok_title, vsn.get("title"), ok_desc, ok_kw, ok_country, vbr.get("country"), ok_banner))
-    log("VERIF handle live: %r" % vsn.get("customUrl"))
+    # --- verify (with retries: snippet.title propagation can lag minutes) ---
+    deadline = time.time() + 300
+    attempt = 0
+    while True:
+        attempt += 1
+        time.sleep(3 if attempt == 1 else 20)
+        ver = yt.channels().list(part="snippet,brandingSettings", mine=True).execute()
+        v = (ver.get("items") or [{}])[0]
+        vsn = v.get("snippet", {})
+        vbr = (v.get("brandingSettings") or {}).get("channel", {})
+        vimg = (v.get("brandingSettings") or {}).get("image", {})
+        ok_title = vsn.get("title") == name
+        ok_desc = (vbr.get("description") or "").strip() == desc
+        ok_kw = _norm_keywords(vbr.get("keywords")) == _norm_keywords(kw_str)
+        ok_country = vbr.get("country") == args.country
+        ok_banner = (not banner_url) or (vimg.get("bannerExternalUrl") == banner_url)
+        log("VERIF t+%ds: title=%s (%r) desc=%s keywords=%s country=%s (%s) banner=%s"
+            % (int(time.time() - deadline + 300), ok_title, vsn.get("title"), ok_desc,
+               ok_kw, ok_country, vbr.get("country"), ok_banner))
+        log("VERIF handle live: %r" % vsn.get("customUrl"))
+        if ok_title and ok_desc and ok_kw and ok_country and ok_banner:
+            break
+        if time.time() > deadline:
+            log("WARNING: propagation incomplete apres retries")
+            break
+        log("  -> nouvelle tentative de lecture (%d)..." % attempt)
 
     identity = {
         "title": name,
