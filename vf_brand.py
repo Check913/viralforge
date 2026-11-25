@@ -80,7 +80,7 @@ def get_channel_identity(cfg=None, root=None, refresh=False):
     cached = _load_identity_cache(root)
     if cached and cached.get("title"):
         return cached
-    return {"title": "UNSPOKEN CASES", "handle": "@unspoken1cases",
+    return {"title": "WONDARIUM", "handle": "@wondarium",
             "country": "US", "source": "placeholder"}
 
 
@@ -107,7 +107,7 @@ def render_watermark(channel_name, out_png, cfg, fonts_dir, video_w=1080, video_
     font_path = vf_font.ensure_font(Path(fonts_dir))
     font_name = str(font_path) if font_path else "Arial"
 
-    name = re.sub(r"\s+", " ", str(channel_name or "UNSPOKEN CASES")).strip()
+    name = re.sub(r"\s+", " ", str(channel_name or "WONDARIUM")).strip()
     if cfg.get("text_style", "upper") == "upper":
         name = name.upper()
     tagline = str(cfg.get("tagline") or "").strip()
