@@ -1,44 +1,20 @@
 {
-  "scraped_at": "2026-11-26T02:05:49.126587+00:00",
-  "elapsed_s": 603.6,
+  "scraped_at": "2026-11-26T05:36:58.129558+00:00",
+  "elapsed_s": 652.5,
   "niche": "Education & Science 🧪🧠 (Mind-Blowing Facts)",
   "language": "en",
-  "count": 3,
+  "count": 1,
   "ranked": [
-    {
-      "id": "5iTOphGnCtg",
-      "url": "https://www.youtube.com/watch?v=5iTOphGnCtg",
-      "title": "GENERAL CHEMISTRY explained in 19 Minutes",
-      "channel": "Wacky Science",
-      "views": 6647536,
-      "likes": 304104,
-      "duration": 1129,
-      "upload_date": "20240310",
-      "score": 95.2,
-      "trusted_clean": false
-    },
     {
       "id": "arJLy3hX1E8",
       "url": "https://www.youtube.com/watch?v=arJLy3hX1E8",
       "title": "The psychology of narcissism - W. Keith Campbell",
       "channel": "TED-Ed",
-      "views": 16954911,
-      "likes": 325824,
+      "views": 16955352,
+      "likes": 325826,
       "duration": 309,
       "upload_date": "20160223",
       "score": 88.6,
-      "trusted_clean": false
-    },
-    {
-      "id": "iYfPqg7aXH8",
-      "url": "https://www.youtube.com/watch?v=iYfPqg7aXH8",
-      "title": "How to Read Anyone Instantly – Nietzsche’s 18 Psychological Truths",
-      "channel": "Thynksee",
-      "views": 4082062,
-      "likes": 97031,
-      "duration": 1583,
-      "upload_date": "20250614",
-      "score": 88.4,
       "trusted_clean": false
     }
   ]
