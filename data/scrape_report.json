@@ -1,20 +1,32 @@
 {
-  "scraped_at": "2026-11-26T05:36:58.129558+00:00",
-  "elapsed_s": 652.5,
+  "scraped_at": "2026-11-26T07:26:00.279622+00:00",
+  "elapsed_s": 614.0,
   "niche": "Education & Science 🧪🧠 (Mind-Blowing Facts)",
   "language": "en",
-  "count": 1,
+  "count": 2,
   "ranked": [
     {
-      "id": "arJLy3hX1E8",
-      "url": "https://www.youtube.com/watch?v=arJLy3hX1E8",
-      "title": "The psychology of narcissism - W. Keith Campbell",
-      "channel": "TED-Ed",
-      "views": 16955352,
-      "likes": 325826,
-      "duration": 309,
-      "upload_date": "20160223",
-      "score": 88.6,
+      "id": "C65iqOSCZOY",
+      "url": "https://www.youtube.com/watch?v=C65iqOSCZOY",
+      "title": "Explained | World's Water Crisis | FULL EPISODE | Netflix",
+      "channel": "Netflix",
+      "views": 5047304,
+      "likes": 68444,
+      "duration": 1122,
+      "upload_date": "20200417",
+      "score": 83.3,
+      "trusted_clean": false
+    },
+    {
+      "id": "thnDxFdkzZs",
+      "url": "https://www.youtube.com/watch?v=thnDxFdkzZs",
+      "title": "The History of Atomic Chemistry: Crash Course Chemistry #37",
+      "channel": "CrashCourse",
+      "views": 3296975,
+      "likes": 30286,
+      "duration": 582,
+      "upload_date": "20131104",
+      "score": 78.8,
       "trusted_clean": false
     }
   ]
