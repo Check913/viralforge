@@ -1,32 +1,20 @@
 {
-  "scraped_at": "2026-11-26T07:26:00.279622+00:00",
-  "elapsed_s": 614.0,
+  "scraped_at": "2026-11-26T11:29:33.639391+00:00",
+  "elapsed_s": 543.1,
   "niche": "Education & Science 🧪🧠 (Mind-Blowing Facts)",
   "language": "en",
-  "count": 2,
+  "count": 1,
   "ranked": [
     {
-      "id": "C65iqOSCZOY",
-      "url": "https://www.youtube.com/watch?v=C65iqOSCZOY",
-      "title": "Explained | World's Water Crisis | FULL EPISODE | Netflix",
-      "channel": "Netflix",
-      "views": 5047304,
-      "likes": 68444,
-      "duration": 1122,
-      "upload_date": "20200417",
-      "score": 83.3,
-      "trusted_clean": false
-    },
-    {
-      "id": "thnDxFdkzZs",
-      "url": "https://www.youtube.com/watch?v=thnDxFdkzZs",
-      "title": "The History of Atomic Chemistry: Crash Course Chemistry #37",
-      "channel": "CrashCourse",
-      "views": 3296975,
-      "likes": 30286,
-      "duration": 582,
-      "upload_date": "20131104",
-      "score": 78.8,
+      "id": "b_n9qegR7C4",
+      "url": "https://www.youtube.com/watch?v=b_n9qegR7C4",
+      "title": "The psychology of post-traumatic stress disorder - Joelle Rabow Maletis",
+      "channel": "TED-Ed",
+      "views": 3669771,
+      "likes": 101998,
+      "duration": 313,
+      "upload_date": "20180625",
+      "score": 87.2,
       "trusted_clean": false
     }
   ]
