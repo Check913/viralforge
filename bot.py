@@ -1,4 +1,10 @@
-"""ViralForge v2 - end-to-end: scrape niche -> render -> brand -> package -> publish.
+"""ViralForge v3 - end-to-end: scrape niche -> render -> brand -> package -> publish.
+
+v3 sync contract: captions are built from the REAL generated voice (edge-tts
+WordBoundary timings, faster-whisper forced alignment as fallback) with the
+measured head-silence trimmed from audio AND word times together, then
+closed-loop QA re-detects speech onsets and fails the run if any caption is
+more than the tolerance away from the actual sound. See vf_sync.py.
 
 Modes
   python bot.py <youtube-url>              URL manuelle (mode historique)
@@ -28,6 +34,8 @@ import vf_edit as ED
 import vf_meta as M
 import vf_music as MU
 import vf_scrape as SC
+import vf_sync as S
+import vf_thumbnail as TH
 import vf_transcribe as TR
 import vf_tts as TTS
 
@@ -228,15 +236,53 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
     C.log("Commentary: %s" % commentary)
     # TTS.synth RETURNS word boundaries (a list) and writes the audio to
     # out_path: the renderer needs the PATH, never the list (the CI run
-    # 44698492055 crashed on Path(list) -> TypeError). Captions are built
-    # from the SOURCE transcript, so the boundary list is not used here.
-    voice_path = outdir / "voice.mp3"
+    # 44698492055 crashed on Path(list) -> TypeError).
+    # v3 PERFECT SYNC: captions are built from the REAL generated voice, not
+    # from the source transcript (the old desync root cause). The head silence
+    # is measured and trimmed (audio and word times shift together), then the
+    # closed-loop QA re-detects speech onsets on the final voice and FAILS the
+    # run if captions would not land on the pronounced words (fallback:
+    # faster-whisper forced alignment on the real audio).
+    voice_raw = outdir / "voice_raw.mp3"
     vo_words = TTS.synth(commentary, voice=args.voice, rate=args.rate,
-                         pitch=args.pitch, out_path=str(voice_path), retries=5)
-    if not voice_path.exists() or voice_path.stat().st_size <= 500:
-        raise RuntimeError("TTS produced no usable voice track: %s" % voice_path)
-    C.log("Voice OK: %s (%d words aligned)"
-          % (voice_path.name, len(vo_words or [])))
+                         pitch=args.pitch, out_path=str(voice_raw), retries=5)
+    if not voice_raw.exists() or voice_raw.stat().st_size <= 500:
+        raise RuntimeError("TTS produced no usable voice track: %s" % voice_raw)
+    C.log("Voice OK: %s (%d boundaries)"
+          % (voice_raw.name, len(vo_words or [])))
+
+    voice_path = outdir / "voice.wav"
+    cap_words, sync_report = S.prepare_voice(
+        vo_words, voice_raw, voice_path, t0=args.t0,
+        keep=cfg["pipeline"].get("sync_lead_keep", 0.12),
+        qa_tolerance=cfg["pipeline"].get("sync_tolerance", 0.35),
+        model_size=args.model)
+    qa = sync_report.get("qa") or {}
+    C.log("SYNC OK (%s): %d words, coverage=%.0f%%, max_dev=%.3fs"
+          % (sync_report["engine"], len(cap_words),
+             100.0 * qa.get("coverage", 0.0), qa.get("max_start_dev", 0.0)))
+
+    # RETENTION: cut the Short at the REAL voice length + a small breathing
+    # pad (never before the voice ends - a dangling silent tail kills the
+    # completion rate). Shorter Shorts (<35 s) measurably beat 55 s ones.
+    voice_dur = C.ffprobe(voice_path)["duration"]
+    end_pad = float(cfg["pipeline"].get("end_pad", 0.5))
+    soft_min = max(15.0, args.min_sec * 0.8)
+    final_dur = min(max(voice_dur + end_pad, soft_min), args.max_sec,
+                    moment["dur"])
+    if voice_dur + end_pad > moment["dur"]:
+        # voice would be truncated by the -t duration: re-cut the clip longer
+        # (the source always has more material than the capped moment).
+        longer = min(moment["start"] + voice_dur + end_pad + 0.5,
+                     vinfo["duration"])
+        if longer > moment["start"] + moment["dur"] + 0.1:
+            C.log("Voice %.1fs exceeds clip %.1fs -> re-cutting clip to %.1fs"
+                  % (voice_dur, moment["dur"], longer - moment["start"]))
+            ED.cut_segment(src, moment["start"], longer - moment["start"], clip,
+                           has_audio=vinfo["has_audio"])
+            moment["dur"] = longer - moment["start"]
+        final_dur = moment["dur"]
+    cap_words = S.words_to_clip_budget(cap_words, final_dur)
 
     # documentary music bed (built-in 'Deep Storyteller', royalty-free)
     if args.music == "built":
@@ -267,10 +313,22 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
     bx, by, bfade, bop = vf_brand.overlay_params(cfg["brand"])
     brand = (brand_png.name, bx, by, bfade, bop)
 
-    cap_words = clip_local_words(transcript, moment, t0=args.t0)
+    # HOOK CARD: on-screen text in the first ~2 s is the strongest Shorts
+    # ranking signal (YouTube parses it as a topic signal) and the retention
+    # curve demands an instant hook. The hook comes from the VO script itself.
+    hook_text = ""
+    if cfg["pipeline"].get("hook_enabled", True):
+        hook_text = M.extract_hook(commentary,
+                                   max_chars=int(cfg["pipeline"].get("hook_max_chars", 56)))
+        C.log("Hook card: %r" % hook_text)
+
     ass_path = outdir / "captions.ass"
-    CAP.write_ass(cap_words, str(ass_path), fontsize=args.font_size, marginv=args.marginv,
-                  highlight=args.highlight, pop=True)
+    CAP.write_ass(cap_words, str(ass_path), fontsize=args.font_size,
+                  marginv=args.marginv, highlight=args.highlight, pop=True,
+                  hook=hook_text or None,
+                  hook_until=float(cfg["pipeline"].get("hook_until", 2.2)),
+                  hook_fontsize=int(cfg["pipeline"].get("hook_fontsize", 64)),
+                  hook_marginv=int(cfg["pipeline"].get("hook_marginv", 880)))
 
     if cfg["publish"].get("credit_source", True):
         desc = desc + ("\n\nSource video: \"%s\" (%s) - watch the full video on YouTube."
@@ -278,10 +336,22 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
     desc = desc + "\n— %s" % channel_name
 
     final = ED.render_final(clip, music, voice_path, outdir / "final_short.mp4",
-                            moment["dur"], layout=args.layout, fps=args.fps,
+                            final_dur, layout=args.layout, fps=args.fps,
                             orig_vol=args.original_volume, mus_vol=args.music_volume,
                             vo_delay=args.t0, brand=brand)
-    C.log("Render OK: %s" % final)
+    C.log("Render OK: %s (%.1fs, voice %.1fs + %.2fs pad)"
+          % (final, final_dur, voice_dur, end_pad))
+
+    # CUSTOM THUMBNAIL: best measured frame + hook headline (Shorts feed and
+    # search surface it; thumbnails.set is already inside the quota budget).
+    thumbnail_path = None
+    if cfg.get("thumbnail", {}).get("enabled", True):
+        try:
+            thumbnail_path = TH.render(clip, hook_text or title,
+                                       outdir / "thumb.png", brand_png=brand_png,
+                                       fonts_dir=fonts_dir)
+        except Exception as exc:  # noqa: BLE001
+            C.log("[thumbnail] skipped (%s)" % exc)
 
     srt_path = write_srt(cap_words, outdir / "moment.srt")
     (outdir / "title.txt").write_text(title, encoding="utf-8")
@@ -300,8 +370,14 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
         "source_channel": meta["channel"],
         "channel": channel_name, "channel_handle": identity.get("handle", ""),
         "moment": {"start": moment["start"], "dur": moment["dur"]},
+        "thumbnail": str(Path(thumbnail_path).resolve()) if thumbnail_path else "",
+        "sync_report": sync_report,
+        "voice_duration": round(voice_dur, 3),
+        "final_duration": round(final_dur, 3),
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
+    (outdir / "sync_report.json").write_text(
+        json.dumps(sync_report, ensure_ascii=False, indent=2), encoding="utf-8")
     (vf_config.ROOT / "data" / "last_production.json").write_text(
         json.dumps(production, ensure_ascii=False, indent=2), encoding="utf-8")
     return production
@@ -318,7 +394,8 @@ def publish_now(production, cfg):
         production["tags"], cfg=cfg,
         privacy=cfg["publish"].get("privacy", "public"),
         pinned_comment=comment if cfg["publish"].get("auto_comment", True) else None,
-        caption_srt=production.get("caption_srt"))
+        caption_srt=production.get("caption_srt"),
+        thumbnail_path=production.get("thumbnail") or None)
     ok = vf_upload.verify_public(vid, cfg)
     return {"youtube_id": vid, "verified_public": ok}
 
@@ -383,7 +460,7 @@ def main():
     p.add_argument("--font-size", type=int, default=58)
     p.add_argument("--marginv", type=int, default=340)
     p.add_argument("--highlight", default="alternate", choices=["alternate", "none"])
-    p.add_argument("--t0", type=float, default=0.6)
+    p.add_argument("--t0", type=float, default=0.25)
     p.add_argument("--fps", type=int, default=30)
     p.add_argument("--music-volume", type=float, default=0.16)
     p.add_argument("--original-volume", type=float, default=0.0)

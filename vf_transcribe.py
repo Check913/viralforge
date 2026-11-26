@@ -196,7 +196,8 @@ def _transcribe_one_chunk(spath, cpfile, model_size, detected, device,
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True,
                                   encoding="utf-8", errors="replace",
-                                  timeout=CHUNK_TIMEOUT_S)
+                                  timeout=CHUNK_TIMEOUT_S,
+                                  stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
             last_err = "chunk worker timed out after %ds (attempt %d)" % (
                 CHUNK_TIMEOUT_S, attempt)

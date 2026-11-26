@@ -451,7 +451,7 @@ def status_payload(cfg, privacy=None, publish_at=None):
 
 def upload_video(video_path, title, description, tags=None, cfg=None,
                  privacy=None, publish_at=None, pinned_comment=None,
-                 caption_srt=None, root=None):
+                 caption_srt=None, root=None, thumbnail_path=None):
     """Resumable upload. Returns the YouTube video ID.
 
     publish_at: RFC3339 UTC instant -> video goes private and YouTube makes it
@@ -503,6 +503,8 @@ def upload_video(video_path, title, description, tags=None, cfg=None,
             C.log("[upload] channel country not applied (%s)" % exc)
     if caption_srt and Path(caption_srt).exists():
         upload_captions(yt, video_id, caption_srt, cfg)
+    if thumbnail_path and Path(thumbnail_path).exists():
+        set_thumbnail(yt, video_id, thumbnail_path)
     playlist = str(cfg["publish"].get("playlist_title") or "").strip()
     if playlist:
         add_to_playlist(yt, video_id, playlist)
@@ -514,6 +516,23 @@ def upload_video(video_path, title, description, tags=None, cfg=None,
     except Exception as exc:  # noqa: BLE001
         C.log("[quota] mise a jour du ledger echouee (%s)" % exc)
     return video_id
+
+
+def set_thumbnail(yt, video_id, thumb_path):
+    """Custom thumbnail (thumbnails.set, ~50 quota units - inside COST_PUBLISH).
+
+    Shorts feed/search use the chosen frame; a hook-headline frame beats the
+    default mid-frame pick. Best-effort: never blocks the publication.
+    """
+    try:
+        from googleapiclient.http import MediaFileUpload
+        media = MediaFileUpload(str(thumb_path), mimetype="image/png")
+        yt.thumbnails().set(videoId=video_id, media_body=media).execute()
+        C.log("[upload] thumbnail set (%s)" % Path(thumb_path).name)
+        return True
+    except Exception as exc:  # noqa: BLE001
+        C.log("[upload] thumbnail not set (%s)" % exc)
+        return False
 
 
 def upload_captions(yt, video_id, srt_path, cfg=None):

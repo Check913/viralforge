@@ -79,7 +79,21 @@ max_sec = 58.0
 font_size = 58
 marginv = 340
 highlight = "alternate"
-t0 = 0.6
+# v3 SYNC: t0 delays the voice AND the caption words by the same amount;
+# captions come from the measured TTS word boundaries (whisper forced
+# alignment fallback) and the closed-loop QA fails the run on drift.
+t0 = 0.25
+sync_lead_keep = 0.12    # breathing margin kept before the first word
+sync_tolerance = 0.35    # caption/onset tolerance (sync QA)
+end_pad = 0.5            # tail after the last word (retention/loop-friendly)
+hook_enabled = true      # on-screen hook card in the first ~2 s (topic signal)
+hook_until = 2.2
+hook_fontsize = 64
+hook_marginv = 880
+hook_max_chars = 56
 fps = 30
 music_volume = 0.16
 original_volume = 0.0
+
+[thumbnail]
+enabled = true           # auto thumbnail: best frame + hook headline

@@ -70,9 +70,32 @@ def _title_heuristic(moment, video_title):
     quote = _money_quote(moment["text"]).rstrip(".!? ")
     emoji = _theme_emoji(moment["text"])
     title = "%s %s" % (emoji, quote)
-    if len(title) > 95:
-        title = title[:92].rstrip() + "..."
+    # 2026 Shorts data: ~60-70 visible chars max in the feed; front-loaded
+    # keywords survive truncation. The first ~40 chars carry ALL the CTR.
+    if len(title) > 70:
+        title = title[:67].rstrip() + "..."
     return title
+
+
+def extract_hook(commentary_text, max_chars=56):
+    """Short punchy on-screen hook from the VO script (first sentence).
+
+    Used for the first-seconds hook card and the thumbnail headline.
+    Quotes/dashes stripped, capped at max_chars on a word boundary.
+    """
+    text = " ".join(str(commentary_text or "").split())
+    sents = re.split(r"(?<=[.!?])\s+", text)
+    hook = sents[0] if sents else text
+    hook = hook.strip().strip('"\u201c\u201d').rstrip(".!,;:")
+    # drop a leading attribution like: The question nobody asks:
+    hook = re.sub(r"^(this is|here is|the question nobody asks|nobody talks about "
+                  r"what this actually cost)\s*[:]\s*", "", hook, flags=re.I)
+    hook = hook.strip().strip('"\u201c\u201d')
+    if len(hook) > max_chars:
+        cut = hook[:max_chars]
+        sp = cut.rfind(" ")
+        hook = (cut[:sp] if sp > max_chars // 2 else cut).rstrip(",;:.")
+    return hook.strip()
 
 
 def _tags_heuristic(moment, video_title):
@@ -132,7 +155,8 @@ Below is the transcript of the chosen video moment. Write the packaging for a Yo
 STRICT RULES:
 - Everything in US English.
 - Use ONLY facts/statements present in the transcript. Never invent facts, names, or numbers.
-- title: <= 95 characters, front-load the main keyword, add exactly one relevant emoji, make a specific promise.
+- title: <= 70 characters (front-load the main keyword in the first 40 chars,
+  add exactly one relevant emoji, make a specific promise).
 - description: 2-4 short sentences (first line = hook), then a follow CTA line, then exactly 3-4 hashtags (first one #shorts).
 - tags: comma-separated, 15-25 tags, <= 480 characters total, no '#'.
 - comment: one high-engagement pinned comment (<= 200 chars) that makes viewers reply, with one emoji.

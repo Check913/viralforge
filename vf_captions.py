@@ -4,6 +4,14 @@ Each caption "card" holds up to N words. Layer 0 renders the full card in white;
 Layer 1 renders the card again with ONLY the currently spoken word recolored to a
 fluo highlight (yellow / neon green / alternating) with a quick pop-scale ease-in,
 so the highlight lands exactly on the pronounced word.
+
+v3 additions:
+- optional HOOK card (layer 2): big accent-colored text pinned above the
+  captions for the first ~2 s - on-screen text in the first 3 s is the single
+  strongest Shorts ranking signal (YouTube parses it as a topic signal), and
+  it is the visual hook the retention curve demands.
+- all event times are clamped >= 0 (ASS rejects negative timestamps) and the
+  highlight window never starts before the card itself.
 """
 from pathlib import Path
 
@@ -63,6 +71,10 @@ def chunk_words(words, max_words=4, max_chars=20, gap=0.55):
     return cards
 
 
+HOOK_COLOR = "&H0000FFFF&"      # fluo yellow hook text
+HOOK_ACCENT = "&H0000A800&"     # science-blue accent bar color
+
+
 def _pop_tag(enabled):
     if not enabled:
         return ""
@@ -108,25 +120,57 @@ def _ts(t):
     return "%d:%02d:%05.2f" % (h, m, s)
 
 
+def _hook_body(text):
+    """Hook card body: uppercase, wrapped to <=3 short lines.
+
+    Color/outline come from the HOOK style itself (fluo yellow, thick outline,
+    box shadow) - no inline override tags, so nothing can inherit wrongly."""
+    clean = " ".join(str(text or "").split())
+    words = clean.split(" ")
+    lines, cur = [], ""
+    for wd in words:
+        cand = (cur + " " + wd).strip()
+        if len(cand) > 14 and cur:
+            lines.append(cur)
+            cur = wd
+        else:
+            cur = cand
+        if len(lines) == 3:
+            break
+    if cur and len(lines) < 3:
+        lines.append(cur)
+    return "\\N".join(_esc(ln.upper()) for ln in lines[:3])
+
+
 def write_ass(words, path, fontsize=58, marginv=340, highlight="alternate",
-              pop=True, fontname=FONTNAME, max_words=4):
-    """words: [{display, start, end}] with times already in CLIP-local seconds."""
+              pop=True, fontname=FONTNAME, max_words=4,
+              hook=None, hook_until=2.2, hook_fontsize=64, hook_marginv=880):
+    """words: [{display, start, end}] with times already in CLIP-local seconds.
+
+    hook: None | str - big hook text pinned at the top for the first seconds
+    (hook_until), rendered on layer 2 in the HOOK style.
+    """
     events = []
     cards = chunk_words(words, max_words=max_words)
     for card in cards:
-        cstart = card[0]["start"]
+        cstart = max(0.0, card[0]["start"])
         cend = card[-1]["end"]
+        if cend <= cstart:
+            cend = cstart + 0.30
         # Layer 0: the full card in white for the whole card duration.
-        body0 = ""
         disp = [w["display"] for w in card]
         lines = _wrap(disp)
         body0 = "\\N".join(_esc(ln) for ln in lines)
         events.append((cstart, cend, 0, body0))
         # Layer 1: per-word highlight events (exact spoken-word sync).
         for i, w in enumerate(card):
-            start = w["start"] - 0.02
+            start = max(cstart, w["start"] - 0.02)
             end = w["end"] + 0.06
-            events.append((start, end, 1, _card_body(card, i, highlight, pop)))
+            events.append((start, max(start + 0.08, end), 1,
+                           _card_body(card, i, highlight, pop)))
+    if hook:
+        hu = max(0.6, float(hook_until))
+        events.append((0.0, hu, 2, _hook_body(hook)))
     events.sort(key=lambda e: (e[0], e[1]))
     header = (
         "[Script Info]\n"
@@ -143,11 +187,14 @@ def write_ass(words, path, fontsize=58, marginv=340, highlight="alternate",
         "BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
         "Style: CAP,%s,%d,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,"
         "1,3,1,2,60,60,%d,1\n"
+        "Style: HOOK,%s,%d,&H0000FFFF,&H000000FF,&H00000000,&HC8000000,-1,0,0,0,100,100,0,0,"
+        "1,4,2,2,60,60,%d,1\n"
         "\n"
         "[Events]\n"
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
-    ) % (fontname, fontsize, marginv)
-    rows = ["Dialogue: %d,%s,%s,CAP,,0,0,0,,%s" % (layer, _ts(a), _ts(b), text)
+    ) % (fontname, fontsize, marginv, fontname, hook_fontsize, hook_marginv)
+    rows = ["Dialogue: %d,%s,%s,%s,,0,0,0,,%s"
+            % (layer, _ts(a), _ts(b), "HOOK" if layer == 2 else "CAP", text)
             for (a, b, layer, text) in events]
     Path(path).write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
     return len(events)

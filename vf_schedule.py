@@ -269,6 +269,7 @@ def run_window_once(cfg=None, at_hour=None, root=None, pregen_only=False,
             privacy="public" if mode == "direct" else "private",
             publish_at=publish_at,
             pinned_comment=pending.get("comment"), caption_srt=pending.get("caption_srt"),
+            thumbnail_path=pending.get("thumbnail") or None,
             root=root)
         pending["youtube_id"] = video_id
         _save_json(pending_file, pending)
@@ -347,9 +348,12 @@ def _pregenerate(cfg, root, target):
     C.log("[schedule] running: %s" % " ".join(cmd))
     # Stream bot.py output LIVE (merged stdout+stderr) so CI logs show every
     # [scrape]/[api]/WINNER line as it happens; keep a tail for the error.
+    # stdin=DEVNULL: detached consoles expose an invalid STD_INPUT_HANDLE
+    # (WinError 6 on Windows) - same guard as C.must_run.
     proc = subprocess.Popen(cmd, cwd=str(root), stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True,
-                            encoding="utf-8", errors="replace", bufsize=1)
+                            encoding="utf-8", errors="replace", bufsize=1,
+                            stdin=subprocess.DEVNULL)
     tail = []
     for line in proc.stdout:
         line = line.rstrip("\n")
@@ -374,6 +378,7 @@ def _pregenerate(cfg, root, target):
         "tags": produced.get("tags", []),
         "comment": produced.get("comment", ""),
         "caption_srt": produced.get("caption_srt", ""),
+        "thumbnail": produced.get("thumbnail", ""),
         "source_url": produced.get("source_url", ""),
         "youtube_id": produced.get("youtube_id"),
         "created_at": _utcnow().isoformat(),

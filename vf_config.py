@@ -146,10 +146,27 @@ DEFAULTS = {
         "font_size": 58,
         "marginv": 340,
         "highlight": "alternate",
-        "t0": 0.6,
+        # v3 SYNC: t0 is now the shared offset of the voice (adelay) AND of the
+        # caption words (both come from the measured, trimmed TTS timing) -
+        # sync is exact by construction, and the closed-loop QA (vf_sync)
+        # fails the run if the caption ever drifts from the real sound.
+        "t0": 0.25,
+        "sync_lead_keep": 0.12,        # breathing margin kept before word 1
+        "sync_tolerance": 0.35,        # caption/onset tolerance for the QA
+        "end_pad": 0.5,                # tail after the last word (loop-friendly)
+        # HOOK CARD: on-screen text in the first ~2 s (strongest Shorts topic
+        # signal + retention hook). Drawn from the VO script itself.
+        "hook_enabled": True,
+        "hook_until": 2.2,
+        "hook_fontsize": 64,
+        "hook_marginv": 880,
+        "hook_max_chars": 56,
         "fps": 30,
         "music_volume": 0.16,
         "original_volume": 0.0,
+    },
+    "thumbnail": {
+        "enabled": True,               # auto thumbnail (best frame + hook)
     },
     "paths": {
         "output_root": "output",

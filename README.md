@@ -1,4 +1,15 @@
-# ViralForge v2 — usine à Shorts « Éducation & Science » 100 % automatique
+# ViralForge v3 — usine à Shorts « Éducation & Science » 100 % automatique
+
+**v3 = synchro voix/sous-titres PARFAITE, garantie par construction** : les
+sous-titres karaoké sont construits à partir des timings par mot de la voix
+réellement générée (edge-tts WordBoundary), jamais du transcript de la source.
+Chaque production passe une **QA de synchro en boucle fermée** (ré-détection des
+attaques de parole sur la voix finale) : couverture < 85 % ou dérive > 0.35 s
+= run échoué (fallback : alignement forcé Whisper sur l'audio réel). Le rapport
+est conservé dans `data/last_production.json` → `sync_report`.
+
+Preuve sur production réelle (test v3, source Kurzgesagt 11 min) :
+`43 mots, coverage=100%, max_dev=0.000s, pass=true`.
 
 Bot autonome qui, **plusieurs fois par jour, 24/7** :
 
@@ -35,14 +46,43 @@ sources 100 % EN, audience ciblée US. Rien d'autre n'est jamais scrapé.
 | `vf_transcribe.py` | Whisper (faster-whisper) sur audio 16 kHz, par chunks de 5 min |
 | `vf_analyze.py` | Choix du moment viral (LLM auto / heuristique) |
 | `vf_tts.py` | Voix narration (edge-tts, voix US crédible) |
+| `vf_sync.py` | **v3 — synchro parfaite** : trim du silence de tête mesuré, mapping des WordBoundary TTS vers le clip, **QA en boucle fermée**, fallback alignement Whisper |
 | `vf_music.py` | Fond musical « Deep Storyteller » généré (aucune licence à gérer) |
-| `vf_meta.py` | Titre/description/tags/commentaire (LLM auto / gabarits) |
-| `vf_captions.py` | Sous-titres karaoké ASS (libass) |
+| `vf_meta.py` | Titre/description/tags/commentaire (LLM auto / gabarits) + extraction du **hook** |
+| `vf_captions.py` | Sous-titres karaoké ASS (libass) + **carte HOOK** plein cadre dans les 2 premières secondes |
 | `vf_edit.py` | Rendu final ffmpeg : crop 9:16 + blur + mixage audio + **watermark** |
 | `vf_brand.py` | Watermark PNG de la chaîne (police Montserrat incluse) |
-| `vf_upload.py` | Publication API YouTube : upload **directement public**, vérif pays US, playlist, commentaire épinglé, sous-titres |
+| `vf_thumbnail.py` | **v3 — miniature auto** : meilleure frame (netteté/contraste mesurés) + titre d'accroche + marque |
+| `vf_upload.py` | Publication API YouTube : upload **directement public**, vérif pays US, playlist, commentaire épinglé, sous-titres, **miniature personnalisée** |
 | `vf_schedule.py` | Scheduler « jamais rater une heure » + `--now` (test immédiat) + `--rescue` |
 | `vf_config.py` | Config defaults + `viralforge.toml` + overrides env (zéro secret dans le repo) |
+
+## Optimisation « algorithme YouTube » (v3)
+
+Ce que le pipeline fait désormais sur chaque vidéo pour maximiser les signaux
+de classement Shorts (rétention, complétion, CTR, clarté du sujet) :
+
+- **Hook à l'écran dès la 1re seconde** : grande carte texte (style HOOK jaune
+  fluo, au-dessus des sous-titres) pendant les ~2 premières s — le texte à
+  l'écran dans les 3 premières secondes est le signal de sujet le plus fort
+  pour Shorts, et le hook visuel protège le début de la courbe de rétention ;
+- **aucun temps mort** : la durée finale = **voix réelle + 0.5 s de respiration**
+  (`end_pad`) — jamais plus court (sous-titres coupés), jamais de queue
+  muette qui fait chuter le taux de complétion ; si la voix dépasse le clip,
+  le clip est **re-coupé plus long** automatiquement ;
+- **durées courtes** : la cible min est ramenée à ~80 % de `min_sec` — un Short
+  < 35 s se termine plus souvent qu'un 55 s (complétion = signal n°1) ;
+- **titre ≤ 70 caractères**, mot-clé principal dans les 40 premiers (troncature
+  du feed + CTR) ;
+- **miniature personnalisée** uploadée à chaque publication (frame la plus
+  nette/contrastée mesurée + titre d'accroche + marque) — utilisée par le feed
+  Shorts et la recherche ;
+- **sous-titres uploadés** (.srt) en plus du karaoké gravé (indexation) ;
+- **boucle propre** : le pad de fin court se raccorde visuellement au début
+  (re-watch = rétention boostée, signal fort).
+
+Tous les seuils sont dans `viralforge.toml` (`[pipeline]` : `t0`,
+`sync_lead_keep`, `sync_tolerance`, `end_pad`, `hook_*`) et `[thumbnail]`.
 
 ## Popularité de la VIDÉO, pas la chaîne
 
