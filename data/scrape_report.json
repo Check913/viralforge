@@ -1,20 +1,32 @@
 {
-  "scraped_at": "2026-11-26T11:29:33.639391+00:00",
-  "elapsed_s": 543.1,
+  "scraped_at": "2026-11-27T01:06:31.880185+00:00",
+  "elapsed_s": 423.1,
   "niche": "Education & Science 🧪🧠 (Mind-Blowing Facts)",
   "language": "en",
-  "count": 1,
+  "count": 2,
   "ranked": [
     {
-      "id": "b_n9qegR7C4",
-      "url": "https://www.youtube.com/watch?v=b_n9qegR7C4",
-      "title": "The psychology of post-traumatic stress disorder - Joelle Rabow Maletis",
-      "channel": "TED-Ed",
-      "views": 3669771,
-      "likes": 101998,
-      "duration": 313,
-      "upload_date": "20180625",
-      "score": 87.2,
+      "id": "s9ALylTC9YQ",
+      "url": "https://www.youtube.com/watch?v=s9ALylTC9YQ",
+      "title": "Level 1 to 100 Science Experiments",
+      "channel": "Hafu Go",
+      "views": 38780019.0,
+      "likes": 193040.0,
+      "duration": 823.0,
+      "upload_date": "20231021",
+      "score": 85.6,
+      "trusted_clean": false
+    },
+    {
+      "id": "ErUZVWUP0c4",
+      "url": "https://www.youtube.com/watch?v=ErUZVWUP0c4",
+      "title": "Everything About Solar System | Solar System Explained | The Dr Binocs Show | Peekaboo Kidz",
+      "channel": "Peekaboo Kidz",
+      "views": 9326434.0,
+      "likes": 40547.0,
+      "duration": 1733.0,
+      "upload_date": "20210928",
+      "score": 82.6,
       "trusted_clean": false
     }
   ]

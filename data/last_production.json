@@ -1,18 +1,18 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/b_n9qegR7C4/final_short.mp4",
-  "title": "🧠 What if you notice signs of PTSD in a friend or family member",
-  "description": "🧠 What if you notice signs of PTSD in a friend or family member\n\nThis moment says it all: What if you notice signs of PTSD in a friend or family member?\n\n🔔 Follow for daily breakdowns of the moments everyone is talking about.\n\n#shorts #ptsd #them #evaluation\n\nSource video: \"The psychology of post-traumatic stress disorder - Joelle Rabow Maletis\" (TED-Ed) - watch the full video on YouTube.\n— WONDARIUM",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/s9ALylTC9YQ/final_short.mp4",
+  "title": "🧠 You're gonna say higher than me",
+  "description": "🧠 You're gonna say higher than me\n\nThis moment says it all: You're gonna say higher than me?\n\n🔔 Follow for daily breakdowns of the moments everyone is talking about.\n\n#shorts #egg #happens #vinegar\n\nSource video: \"Level 1 to 100 Science Experiments\" (Hafu Go) - watch the full video on YouTube.\n— WONDARIUM",
   "tags": [
-    "ptsd",
-    "them",
-    "evaluation",
-    "helping",
-    "signs",
-    "they're",
-    "options",
-    "suffering",
-    "step",
-    "mental",
+    "egg",
+    "happens",
+    "vinegar",
+    "bet",
+    "i'm",
+    "experiment",
+    "only",
+    "involves",
+    "simple",
+    "drop",
     "shorts",
     "viral",
     "fyp",
@@ -29,16 +29,34 @@
     "physics",
     "biology"
   ],
-  "comment": "Be honest: did \"What if you notice signs of PTSD in a friend or family membe\" surprise you too? 👇",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/b_n9qegR7C4/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=b_n9qegR7C4",
-  "source_title": "The psychology of post-traumatic stress disorder - Joelle Rabow Maletis",
-  "source_channel": "TED-Ed",
+  "comment": "Be honest: did \"You're gonna say higher than me\" surprise you too? 👇",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/s9ALylTC9YQ/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=s9ALylTC9YQ",
+  "source_title": "Level 1 to 100 Science Experiments",
+  "source_channel": "Hafu Go",
   "channel": "WONDARIUM",
   "channel_handle": "@unspoken1cases",
   "moment": {
-    "start": 238.91,
-    "dur": 54.650000000000006
+    "start": 216.15,
+    "dur": 49.16999999999999
   },
-  "created_at": "2026-11-26T11:33:46Z"
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/s9ALylTC9YQ/thumb.png",
+  "sync_report": {
+    "engine": "edge-tts WordBoundary",
+    "leading_silence_shift": 0.046,
+    "t0": 0.25,
+    "audio_end": 38.882,
+    "words": 114,
+    "qa": {
+      "onsets": 97,
+      "covered": 97,
+      "coverage": 1.0,
+      "max_start_dev": 0.0,
+      "tolerance": 0.35,
+      "pass": true
+    }
+  },
+  "voice_duration": 38.882,
+  "final_duration": 39.382,
+  "created_at": "2026-11-27T01:13:06Z"
 }
