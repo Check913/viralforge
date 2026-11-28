@@ -5,11 +5,15 @@
 #     l'heure de publication) : video la PLUS POPULAIRE de la niche, toutes
 #     chaines confondues, verification stricte d'overlays -> pipeline ->
 #     watermark chaine -> package du contrat ;
-#   H:00 (cron main)   : preuve geo US fail-closed puis upload DIRECTEMENT
-#     PUBLIC a l'heure exacte (aucune phase privee, aucune bascule) ;
-#   H+30 (cron safety) : rattrape une fenetre ratee (horizon 75 min).
-# Fenetres : TOUTES LES HEURES (0-23 UTC). Le rythme reel suit le quota
-#   API multi-projets (ledger data/quota_state.json) : spread gracieux.
+#   H-20 (cron pregen) : upload PRIVATE avec publishAt=H:00 -> YouTube
+#     bascule en PUBLIC lui-meme a l'heure exacte (zero attente dans le run).
+#   H+10 (cron main)   : filet de securite si le pregen a echoue (horizon
+#     75 min) ; sinon no-op ~1 min.
+# Depot PUBLIC : minutes Actions illimitees et gratuites (runners standard).
+# Le rythme reel suit le quota API multi-projets (ledger data/quota_state.json)
+# : fenetres surnumeraires sautees gracieusement (quota_spread, job vert).
+# Echec de publication -> la video + metadata partent sur Telegram (bot de
+# secours) pour publication manuelle immediate (vf_tg_manual.py).
 #
 #   - workflow_dispatch = declenchement manuel : mode --now, la video est
 #     produite ET publiee DIRECTEMENT PUBLIC immediatement (a tout prix).
@@ -23,22 +27,19 @@ name: viralforge
 
 on:
   schedule:
-    # OPTIMISATION MINUTES (plan gratuit = 2000 min/mois) : finies les attentes
-    # de 20 min DANS le run. Mode publish_at : le pregen upload en PRIVATE
-    # avec publishAt=H:00 -> YouTube bascule en PUBLIC lui-meme a l'heure
-    # exacte (plus fiable qu'un cron retarde). Aucune minute perdue en sleep.
-    # pregen : H-20 (crons :40 des heures 11 et 19) -> scrape + rendu + upload
-    #          private+publishAt -> le run SE TERMINA avant H:00.
-    # main   : H+10 (crons :10 heures 12 et 20) -> filet de securite : si le
+    # DEPOT PUBLIC -> minutes Actions ILLIMITEES et gratuites (runners
+    # standard) : le rythme horaire complet est retabli, SANS les attentes
+    # de 20 min (mode publish_at : upload private+publishAt, YouTube bascule
+    # a H:00 lui-meme ; le run se termine avant l'heure).
+    # pregen : H-20 (cron :40 de chaque heure) -> scrape + rendu + upload.
+    # main   : H+10 (cron :10 de chaque heure) -> filet de securite : si le
     #          pregen a echoue, il refait TOUT le pipeline (horizon 75 min) ;
     #          sinon no-op ~1 min (deja servi).
-    # Les contrats prives perimes sont de toute facon secourus au debut de
-    # chaque run (rescue flip integre a vf_schedule).
-    # Ajouter une fenetre = ajouter l'heure dans post_hours_utc (viralforge.toml)
-    # + un cron :40/:10 correspondant. Cout ~500-700 min Actions/mois par
-    # video quotidienne ajoutee.
-    - cron: "40 11,19 * * *"
-    - cron: "10 12,20 * * *"
+    # Le VRAI plafond reste le quota YouTube API multi-projets (ledger
+    # data/quota_state.json) : les fenetres surnumeraires sont sautees
+    # gracieusement (quota_spread, job vert).
+    - cron: "40 0-23 * * *"
+    - cron: "10 0-23 * * *"
   workflow_dispatch: {}
 
 # Le run commite l'etat (data/) a la fin -> droit d'ecriture requis.
@@ -308,7 +309,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             # Dispatch manuel : publication IMMEDIATE directement public
             # (force le mode direct pour ce run ; les crons utilisent
-            # publish_at pour economiser les minutes de CI).
+            # publish_at, zero attente dans le run).
             python - <<'PY'
           import sys
           import vf_config, vf_schedule
@@ -324,6 +325,19 @@ jobs:
           else
             python vf_schedule.py
           fi
+
+      # FILET DE SECOURS : si la production/publication a echoue, la video
+      # produite + TOUTES les metadonnees (titre, description, tags,
+      # categorie, credit source) sont envoyees a l'exploitant via le bot
+      # Telegram de secours -> publication manuelle possible en 2 min dans
+      # YouTube Studio. N'aggrave jamais un job deja rouge (exit 0).
+      - name: Fallback Telegram (video + metadata pour publication manuelle)
+        if: failure()
+        env:
+          VF_TG_TOKEN: ${{ secrets.VF_TG_TOKEN }}
+          VF_TG_CHAT: ${{ secrets.VF_TG_CHAT }}
+          PYTHONIOENCODING: utf-8
+        run: python vf_tg_manual.py
 
       # Persistance de l'etat (data/) : compteur d'uploads, fenetres servies
       # (anti-doublon), contrat de publication, memoire PERMANENTE des videos
