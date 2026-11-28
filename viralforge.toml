@@ -47,9 +47,11 @@ token_file = ""          # "" = auto-detect (local AutoPipe install or repo root
 playlist_title = ""
 auto_comment = true
 comment_template = ""    # "" = built-in education & science engagement template
-daily_limit = 24         # 24 fenetres horaires; le VRAI plafond = quota API
-scheduling = "direct"    # direct: upload PUBLIC at the exact hour (no private phase,
-                         # no flip); alternatives: flip | publish_at
+daily_limit = 24         # plafond theorique; le VRAI plafond = quota API + fenetres
+scheduling = "publish_at" # publish_at: upload PRIVATE avec publishAt=H:00 -> YouTube
+                         # bascule en PUBLIC lui-meme a l'heure exacte. Zéro minute
+                         # d'attente dans le run de CI (economie ~480 min/jour).
+                         # Dispatch manuel (--now) reste DIRECT PUBLIC immediat.
 credit_source = true
 
 [schedule]
@@ -57,9 +59,15 @@ credit_source = true
 # hot blocks [00h-02h] = US evening 19h-22h ET, [21h-23h] = 16h-18h ET.
 # TOUTES LES HEURES (directive "realement chaque heure"): le rythme reel
 # suit le quota API multi-projets (ledger data/quota_state.json).
-post_hours_utc = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+# 2 fenetres/jour soutenables dans le quota Actions gratuit (2000 min/mois)
+# avec footbot toutes les 2 h. Ajouter une heure = ajouter aussi les crons
+# :40 (pregen) et :10 (main) dans .github/workflows/viralforge.yml.
+# 12:00 UTC = 13h Paris, 20:00 UTC = 21h Paris (creneaux d'audience forts).
+post_hours_utc = [12, 20]
 pregen_minutes = 20
-publish_lead_s = 120
+# 1200 s = l'upload demarre des que le rendu est pret (meme ~20 min avant
+# H:00) ; publishAt garantit la publication a H:00 exactement. Aucun sleep.
+publish_lead_s = 1200
 window_horizon_minutes = 75
 
 [network]
