@@ -48,15 +48,15 @@
     "audio_end": 58.542,
     "words": 136,
     "qa": {
-      "onsets": 133,
-      "covered": 133,
+      "onsets": 95,
+      "covered": 95,
       "coverage": 1.0,
       "max_start_dev": 0.0,
       "tolerance": 0.35,
       "pass": true
     }
   },
-  "voice_duration": 58.542,
-  "final_duration": 59.542,
-  "created_at": "2026-11-28T19:42:02Z"
+  "voice_duration": 40.5,
+  "final_duration": 41.0,
+  "created_at": "2026-11-28T19:55:12Z"
 }
