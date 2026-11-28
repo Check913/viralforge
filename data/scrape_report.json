@@ -1,28 +1,16 @@
 {
-  "scraped_at": "2026-11-28T23:09:25.129337+00:00",
-  "elapsed_s": 357.8,
+  "scraped_at": "2026-11-28T23:36:40.761888+00:00",
+  "elapsed_s": 550.0,
   "niche": "Education & Science 🧪🧠 (Mind-Blowing Facts)",
   "language": "en",
-  "count": 7,
+  "count": 5,
   "ranked": [
-    {
-      "id": "CPoQkE9KaAY",
-      "url": "https://www.youtube.com/watch?v=CPoQkE9KaAY",
-      "title": "Biggest Breakthroughs in Physics: 2025",
-      "channel": "Quanta Magazine",
-      "views": 1952110,
-      "likes": 29521,
-      "duration": 945,
-      "upload_date": "20251217",
-      "score": 84.5,
-      "trusted_clean": false
-    },
     {
       "id": "IkQNMYQ8EqY",
       "url": "https://www.youtube.com/watch?v=IkQNMYQ8EqY",
       "title": "5 New Scientific Discoveries in 2024",
       "channel": "Sideprojects",
-      "views": 2570008,
+      "views": 2570012,
       "likes": 49147,
       "duration": 907,
       "upload_date": "20240414",
@@ -34,7 +22,7 @@
       "url": "https://www.youtube.com/watch?v=HT7u2YwGSc4",
       "title": "Buoyancy...!! Explained..!!",
       "channel": "Theory Of Physics - Anubhav Shrivastava",
-      "views": 3261155,
+      "views": 3261206,
       "likes": 43559,
       "duration": 528,
       "upload_date": "20250726",
@@ -42,24 +30,12 @@
       "trusted_clean": false
     },
     {
-      "id": "_mVBbdbqHmw",
-      "url": "https://www.youtube.com/watch?v=_mVBbdbqHmw",
-      "title": "How Physicists Proved Everything is Quantum - Nobel Physics Prize 2025 Explained",
-      "channel": "Dr Ben Miles",
-      "views": 1570346,
-      "likes": 31326,
-      "duration": 438,
-      "upload_date": "20251012",
-      "score": 82.1,
-      "trusted_clean": false
-    },
-    {
       "id": "spymcHcV4Cs",
       "url": "https://www.youtube.com/watch?v=spymcHcV4Cs",
       "title": "The Most Disturbing Space Theories Explained",
       "channel": "Bluntly Explained",
-      "views": 1414546,
-      "likes": 12421,
+      "views": 1414721,
+      "likes": 12423,
       "duration": 500,
       "upload_date": "20260527",
       "score": 81.8,
@@ -78,15 +54,15 @@
       "trusted_clean": false
     },
     {
-      "id": "Otim2mDjsYM",
-      "url": "https://www.youtube.com/watch?v=Otim2mDjsYM",
-      "title": "Top 17 New Technology Trends That Will Define 2026",
-      "channel": "AI Uncovered",
-      "views": 865143,
-      "likes": 8739,
-      "duration": 729,
-      "upload_date": "20250730",
-      "score": 75.2,
+      "id": "7Vhu433hkys",
+      "url": "https://www.youtube.com/watch?v=7Vhu433hkys",
+      "title": "The most dangerous elements on the periodic table - Shannon Odell",
+      "channel": "TED-Ed",
+      "views": 1055843,
+      "likes": 20671,
+      "duration": 278,
+      "upload_date": "20240806",
+      "score": 74.9,
       "trusted_clean": false
     }
   ]
