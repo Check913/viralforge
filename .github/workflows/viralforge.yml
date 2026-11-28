@@ -23,17 +23,22 @@ name: viralforge
 
 on:
   schedule:
-    # PUBLICATION TOUTES LES HEURES (24 fenetres/jour, 0-23 UTC) - directive
-    # "realement chaque heure". Le rythme reel suit le quota API multi-projets
-    # (ledger data/quota_state.json) : les fenetres surnumeraires sont sautees
-    # GRACIEUSEMENT (quota_spread, job vert) tant que le quota ne suit pas.
-    # pregen  : H-20 min (via le cron :40 de l'heure precedente) -> SCRAPE
-    #           immediat + pre-generation puis upload DIRECTEMENT PUBLIC a H:00
-    # main    : H:00 -> publie la fenetre (no-op si deja servie)
-    # safety  : H+30 -> rattrape une fenetre ratee (horizon 75 min)
-    - cron: "40 0-23 * * *"
-    - cron: "0 0-23 * * *"
-    - cron: "30 0-23 * * *"
+    # OPTIMISATION MINUTES (plan gratuit = 2000 min/mois) : finies les attentes
+    # de 20 min DANS le run. Mode publish_at : le pregen upload en PRIVATE
+    # avec publishAt=H:00 -> YouTube bascule en PUBLIC lui-meme a l'heure
+    # exacte (plus fiable qu'un cron retarde). Aucune minute perdue en sleep.
+    # pregen : H-20 (crons :40 des heures 11 et 19) -> scrape + rendu + upload
+    #          private+publishAt -> le run SE TERMINA avant H:00.
+    # main   : H+10 (crons :10 heures 12 et 20) -> filet de securite : si le
+    #          pregen a echoue, il refait TOUT le pipeline (horizon 75 min) ;
+    #          sinon no-op ~1 min (deja servi).
+    # Les contrats prives perimes sont de toute facon secourus au debut de
+    # chaque run (rescue flip integre a vf_schedule).
+    # Ajouter une fenetre = ajouter l'heure dans post_hours_utc (viralforge.toml)
+    # + un cron :40/:10 correspondant. Cout ~500-700 min Actions/mois par
+    # video quotidienne ajoutee.
+    - cron: "40 11,19 * * *"
+    - cron: "10 12,20 * * *"
   workflow_dispatch: {}
 
 # Le run commite l'etat (data/) a la fin -> droit d'ecriture requis.
@@ -47,8 +52,9 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    # pregen (H-20) + attente de l'heure + upload + verification.
-    timeout-minutes: 110
+    # pregen (H-20) + upload publishAt (fini l'attente de 20 min) ; le main
+    # peut refaire le pipeline complet en cas d'echec du pregen.
+    timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@v4
@@ -176,12 +182,13 @@ jobs:
       - name: Installer les dependances Python
         if: steps.gate.outputs.go == 'yes'
         run: |
-          pip install --no-cache-dir -r requirements.txt
+          # cache pip active sur setup-python (fini le re-telechargement)
+          pip install -r requirements.txt
           # plugin PO-token pour yt-dlp (clients android / tv_simply)
-          pip install --no-cache-dir bgutil-ytdlp-pot-provider
+          pip install bgutil-ytdlp-pot-provider
           # NIGHTLY yt-dlp : les contournements YouTube changent chaque
           # semaine (issue #17389 : tv_downgraded UNPLAYABLE, web SABR-only).
-          pip install --no-cache-dir --force-reinstall "yt-dlp[default] @ https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt-dlp.tar.gz"
+          pip install --force-reinstall "yt-dlp[default] @ https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt-dlp.tar.gz"
           python -m yt_dlp --version
 
       # Runtime JS requis par la nightly yt-dlp pour resoudre le challenge
@@ -195,11 +202,27 @@ jobs:
 
       # Fournisseur PO Token (bgutil, mode script) : tokens d'attestation
       # indispensables aux clients lecteur sur IP datacenter (GVS/Player).
+      # CACHE : la construction (git clone + npm ci + tsc, ~2-4 min) n'est
+      # refaite QUE si le cache ne contient pas deja un build complet.
+      - name: Restaurer le cache du fournisseur PO Token (bgutil)
+        if: steps.gate.outputs.go == 'yes'
+        uses: actions/cache@v4
+        with:
+          path: bgutil-pot
+          key: bgutil-pot-v1-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            bgutil-pot-v1-${{ runner.os }}-
+
       - name: Construire le fournisseur PO Token (bgutil)
         if: steps.gate.outputs.go == 'yes'
         run: |
-          git clone --depth 1 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git bgutil-pot
-          cd bgutil-pot/server && npm ci --silent && npx tsc
+          if [ -d bgutil-pot/server/build ] || [ -d bgutil-pot/server/dist ]; then
+            echo "bgutil deja construit (cache restaure)"
+          else
+            rm -rf bgutil-pot
+            git clone --depth 1 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git bgutil-pot
+            cd bgutil-pot/server && npm ci --silent && npx tsc
+          fi
           echo "VF_POT_SERVER_HOME=$GITHUB_WORKSPACE/bgutil-pot/server" >> "$GITHUB_ENV"
 
       # Cookies YouTube OPTIONNELS (secret YT_COOKIES_B64 en base64, export
@@ -283,7 +306,21 @@ jobs:
           VF_GEO_CHECK: strict
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            python vf_schedule.py --now
+            # Dispatch manuel : publication IMMEDIATE directement public
+            # (force le mode direct pour ce run ; les crons utilisent
+            # publish_at pour economiser les minutes de CI).
+            python - <<'PY'
+          import sys
+          import vf_config, vf_schedule
+          cfg = vf_config.load_config()
+          cfg["publish"]["scheduling"] = "direct"
+          res = vf_schedule.run_window_once(cfg=cfg, force_now=True)
+          print(res)
+          ok = res.get("ok", False) or res.get("reason") in (
+              "too_early", "already_served", "pending_mismatch",
+              "outside_horizon", "quota", "quota_spread")
+          sys.exit(0 if ok else 1)
+          PY
           else
             python vf_schedule.py
           fi
