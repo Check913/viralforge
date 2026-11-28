@@ -183,17 +183,22 @@ def send_failure_alert(subject, detail, token=None, chat=None):
     return {"ok": n > 0, "messages": n}
 
 
-def fallback_from_state(root=None):
+def fallback_from_state(root=None, ignore_pending=False, note=""):
     """Paquet de publication manuelle de la DERNIERE video produite.
     Sources : data/pending_publish.json (contrat, prioritaire) sinon
     data/last_production.json (dernier produit). Video retrouvee via le
-    chemin du contrat, sinon la plus recente de output/**/final_short.mp4."""
+    chemin du contrat, sinon la plus recente de output/**/final_short.mp4.
+    ignore_pending=True : utilise UNIQUEMENT la derniere production
+    (mode /generate : un contrat de publication en cours ne doit PAS
+    polluer les metadata de la video generee sur demande)."""
     root = Path(root) if root else Path(__file__).resolve().parent
     data_dir = root / "data"
     pending = {}
     produced = {}
     for name, store in (("pending_publish.json", pending),
                         ("last_production.json", produced)):
+        if ignore_pending and name != "last_production.json":
+            continue
         try:
             store.update(json.loads(
                 (data_dir / name).read_text(encoding="utf-8")))
@@ -215,9 +220,9 @@ def fallback_from_state(root=None):
         # que l'exploitant sache ce qui devait etre publie et quand.
         n = _send_text(os.environ.get("VF_TG_TOKEN", ""),
                        os.environ.get("VF_TG_CHAT", ""),
-                       _fmt_metadata(meta, "NOTE : fichier video introuvable "
-                                          "sur ce runner (job mort avant "
-                                          "production)."))
+                       _fmt_metadata(meta, note or ("NOTE : fichier video "
+                                          "introuvable sur ce runner (job "
+                                          "mort avant production).")))
         return {"ok": n > 0, "video_sent": False,
                 "reason": "video introuvable, metadata seule envoyee"}
 
@@ -232,12 +237,21 @@ def main(argv=None):
     subject = "cycle echoue"
     if alert and len(argv) > 1:
         subject = argv[argv.index("--alert") + 1]
+    note = ""
+    if "--note" in argv:
+        i = argv.index("--note")
+        if i + 1 < len(argv):
+            note = argv[i + 1]
     try:
         if alert:
             rep = send_failure_alert(subject, "Voir les logs GitHub Actions "
                                               "du depot viralforge.")
+        elif "--produced-only" in argv:
+            # Mode /generate : uniquement la DERNIERE production, sans le
+            # contrat de publication en cours (aucun melange de metadata).
+            rep = fallback_from_state(ignore_pending=True, note=note)
         else:
-            rep = fallback_from_state()
+            rep = fallback_from_state(note=note)
         print(json.dumps(rep, ensure_ascii=False, indent=1))
     except Exception:
         print("fallback Telegram en echec (non bloquant):\n"
