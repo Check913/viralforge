@@ -536,17 +536,23 @@ def _llm_request(prompt, image_path=None):
     errors = []
     if not LLM_STATE.get("gemini_dead") and C.gemini_key():
         try:
-            return _gemini_request(prompt, image_b64)
+            data = _gemini_request(prompt, image_b64)
+            C.log("[llm] served by: gemini")
+            return data
         except Exception as exc:  # noqa: BLE001
             errors.append("gemini: %s" % str(exc)[:180])
     if not LLM_STATE.get("openai_dead") and os.environ.get("OPENAI_API_KEY"):
         try:
-            return _openai_request(prompt, image_b64)
+            data = _openai_request(prompt, image_b64)
+            C.log("[llm] served by: openai")
+            return data
         except Exception as exc:  # noqa: BLE001
             errors.append("openai: %s" % str(exc)[:180])
     if _local_alive():
         try:
-            return _local_generate(prompt, image_b64)
+            data = _local_generate(prompt, image_b64)
+            C.log("[llm] served by: local Ollama")
+            return data
         except Exception as exc:  # noqa: BLE001
             errors.append("local: %s" % str(exc)[:180])
     if errors:
