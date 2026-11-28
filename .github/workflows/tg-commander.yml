@@ -13,7 +13,12 @@ name: tg-commander
 on:
   schedule:
     - cron: "*/5 * * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      force_generate:
+        description: "Forcer une generation SANS publication (sans commande Telegram)"
+        type: boolean
+        default: false
 
 concurrency:
   group: tg-commander
@@ -62,20 +67,20 @@ jobs:
 
       # --- pipeline complet SEULEMENT si une commande /generate attend ---
       - uses: actions/setup-python@v5
-        if: steps.poll.outputs.generate == 'yes'
+        if: steps.poll.outputs.generate == 'yes' || inputs.force_generate == true
         with:
           python-version: "3.12"
           cache: pip
 
       - name: Installer ffmpeg + polices
-        if: steps.poll.outputs.generate == 'yes'
+        if: steps.poll.outputs.generate == 'yes' || inputs.force_generate == true
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fontconfig fonts-liberation
           fc-cache -f
 
       - name: Installer les dependances Python
-        if: steps.poll.outputs.generate == 'yes'
+        if: steps.poll.outputs.generate == 'yes' || inputs.force_generate == true
         run: |
           pip install -r requirements.txt
           pip install bgutil-ytdlp-pot-provider
@@ -83,13 +88,13 @@ jobs:
           python -m yt_dlp --version
 
       - name: Installer Deno (runtime JS pour le challenge n de yt-dlp)
-        if: steps.poll.outputs.generate == 'yes'
+        if: steps.poll.outputs.generate == 'yes' || inputs.force_generate == true
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
 
       - name: Restaurer le cache du fournisseur PO Token (bgutil)
-        if: steps.poll.outputs.generate == 'yes'
+        if: steps.poll.outputs.generate == 'yes' || inputs.force_generate == true
         uses: actions/cache@v4
         with:
           path: bgutil-pot
@@ -98,7 +103,7 @@ jobs:
             bgutil-pot-v1-${{ runner.os }}-
 
       - name: Construire le fournisseur PO Token (bgutil)
-        if: steps.poll.outputs.generate == 'yes'
+        if: steps.poll.outputs.generate == 'yes' || inputs.force_generate == true
         run: |
           if [ -d bgutil-pot/server/build ] || [ -d bgutil-pot/server/dist ]; then
             echo "bgutil deja construit (cache restaure)"
@@ -110,7 +115,7 @@ jobs:
           echo "VF_POT_SERVER_HOME=$GITHUB_WORKSPACE/bgutil-pot/server" >> "$GITHUB_ENV"
 
       - name: Restaurer les cookies YouTube (optionnel)
-        if: steps.poll.outputs.generate == 'yes'
+        if: steps.poll.outputs.generate == 'yes' || inputs.force_generate == true
         env:
           YT_COOKIES_B64: ${{ secrets.YT_COOKIES_B64 }}
         run: |
@@ -124,14 +129,14 @@ jobs:
       # GENERATION SANS PUBLICATION : --publish defer = production + package
       # uniquement. Aucune API d'upload, aucun quota, aucune fenetre servee.
       - name: Generer la video demandee (SANS publication)
-        if: steps.poll.outputs.generate == 'yes'
+        if: steps.poll.outputs.generate == 'yes' || inputs.force_generate == true
         env:
           PYTHONIOENCODING: utf-8
           PYTHONUNBUFFERED: "1"
         run: python bot.py --auto --out output --publish defer
 
       - name: "Envoyer la video par Telegram (publication : NON)"
-        if: steps.poll.outputs.generate == 'yes'
+        if: steps.poll.outputs.generate == 'yes' || inputs.force_generate == true
         env:
           VF_TG_TOKEN: ${{ secrets.VF_TG_TOKEN }}
           VF_TG_CHAT: ${{ secrets.VF_TG_CHAT }}
@@ -140,7 +145,7 @@ jobs:
           python vf_tg_manual.py --produced-only --note "GENERE SUR DEMANDE via /generate — NON publie sur la chaine (aucune trace sur YouTube)."
 
       - name: Alerte si la generation a echoue
-        if: failure() && steps.poll.outputs.generate == 'yes'
+        if: failure()
         env:
           VF_TG_TOKEN: ${{ secrets.VF_TG_TOKEN }}
           VF_TG_CHAT: ${{ secrets.VF_TG_CHAT }}
