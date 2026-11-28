@@ -456,7 +456,14 @@ def commentary(moment, clip_dur, api="auto"):
             C.log("LLM commentary failed (%s) - using grounded heuristic script" % exc)
             if api == "llm":
                 raise
-    return heuristic_commentary(moment, clip_dur)
+    script = heuristic_commentary(moment, clip_dur)
+    if not script.strip():
+        # Fail FAST with a clear reason instead of sending an empty script to
+        # edge-tts, which burned 5 retries per attempt on CI run 46197495183.
+        raise RuntimeError(
+            "empty commentary script (LLM failed and the moment carries no "
+            "transcript text)")
+    return script
 
 
 # ---------------------------------------------------------------- quality gate

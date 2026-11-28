@@ -582,7 +582,19 @@ def llm_analyze(transcript, video_dur, min_s, max_s, frame_grid=None, top_n=5):
             mm = _clamp({"start": float(m["start"]), "end": float(m["end"])}, min_s, max_s, video_dur)
             mm["reason"] = str(m.get("reason", ""))[:400]
             mm["hook"] = str(m.get("hook", ""))[:200]
-            mm["text"] = ""
+            # GROUND the moment text from the transcript segments covered by
+            # the window: the LLM returns timings (+reason/hook) but never the
+            # verbatim text. Without this, moment["text"] was "" -> the
+            # commentary prompt had no content (generic/empty LLM commentary)
+            # and the heuristic fallback script was empty -> 5 useless TTS
+            # retries -> the whole attempt failed (observed on CI run
+            # 46197495183, attempts 1 and 2).
+            mm["text"] = " ".join(
+                str(s.get("text", "")).strip()
+                for s in transcript["segments"]
+                if float(s.get("start", 0.0)) < mm["end"] - 0.01
+                and float(s.get("end", 0.0)) > mm["start"] + 0.01
+            ).strip()
             mm["sentence_start"] = True
             mm["sentence_end"] = True
             mm["score"] = 100.0 - 5.0 * len(moments)
