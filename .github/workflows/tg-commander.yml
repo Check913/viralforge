@@ -128,11 +128,21 @@ jobs:
 
       # GENERATION SANS PUBLICATION : --publish defer = production + package
       # uniquement. Aucune API d'upload, aucun quota, aucune fenetre servee.
+      # Fallback LLM local sur le runner : Ollama + modele open weights si la
+      # cle Gemini manque/est rejetee/quota mort. continue-on-error : jamais
+      # rouge a cause du secours (retombee sur l'heuristique).
+      - name: Fallback LLM local (Ollama, open weights)
+        if: steps.poll.outputs.generate == 'yes' || inputs.force_generate == true
+        continue-on-error: true
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama pull gemma3:4b
       - name: Generer la video demandee (SANS publication)
         if: steps.poll.outputs.generate == 'yes' || inputs.force_generate == true
         env:
           PYTHONIOENCODING: utf-8
           PYTHONUNBUFFERED: "1"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python bot.py --auto --out output --publish defer
 
       - name: "Envoyer la video par Telegram (publication : NON)"

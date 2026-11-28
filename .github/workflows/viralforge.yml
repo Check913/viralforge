@@ -300,12 +300,25 @@ jobs:
       # Sortie 0 sans publication (already_served, too_early, quota,
       # quota_spread, pending_mismatch, outside_horizon) : job vert.
       # Echec reel -> exit 1 -> job rouge.
+      # Fallback LLM local sur le runner (demande utilisateur) : Ollama +
+      # modele open weights. Secours si la cle Gemini manque/est rejetee ou
+      # si le quota Gemini meurt en pleine production. Execute seulement
+      # quand la fenetre est servee (les crons skips ne paient rien).
+      # continue-on-error : une installation ratee retombe sur l'heuristique
+      # (jamais rouge a cause du secours).
+      - name: Fallback LLM local (Ollama, open weights)
+        if: steps.gate.outputs.go == 'yes'
+        continue-on-error: true
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama pull gemma3:4b
       - name: Produire et publier (direct public)
         if: steps.gate.outputs.go == 'yes'
         env:
           PYTHONIOENCODING: utf-8
           PYTHONUNBUFFERED: "1"
           VF_GEO_CHECK: strict
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             # Dispatch manuel : publication IMMEDIATE directement public

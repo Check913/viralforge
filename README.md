@@ -195,6 +195,11 @@ Un provider qui échoue de façon fatale (clé rejetée, quota épuisé 429) est
 **écarté pour tout le reste du run** et la chaîne passe automatiquement au
 suivant — un quota Gemini brûlé ne dégrade plus la production.
 
+Le CI GitHub Actions fait pareil : le workflow installe Ollama + `gemma3:4b`
+sur le runner US (seulement quand une fenêtre est réellement servie, jamais
+quand elle est skipée) et injecte `GEMINI_API_KEY` depuis les secrets du
+repo — le packaging LLM et son secours local sont donc actifs en production.
+
 Config (`viralforge.toml`, section `[llm]`) : `local_enabled`,
 `local_base_url`, `local_model` (`gemma3:4b` par défaut), `local_timeout_s`,
 `local_keep_alive` (`30m` : le modèle reste chargé en RAM entre les appels
