@@ -133,6 +133,45 @@ def ffprobe(path):
     return info
 
 
+_KEY_CACHE = {"value": None}
+
+
+def gemini_key():
+    """Resolve the Gemini API key: key file FIRST, then env.
+
+    Rationale: the host once carried a stale system-wide GEMINI_API_KEY
+    ('AIz...' key rejected as API_KEY_INVALID) while the known-good 'AQ.' key
+    lived only in a file - env must never shadow a known-good file key.
+    Candidates: <project>/gemini_key.txt, C:/temp/viralforge/gemini_key.txt,
+    ~/.viralforge/gemini_key.txt. Never logs or returns partial key material.
+    """
+    if _KEY_CACHE["value"] is not None:
+        return _KEY_CACHE["value"]
+    import os
+    cands = [Path(__file__).resolve().parent / "gemini_key.txt",
+             Path("C:/temp/viralforge/gemini_key.txt"),
+             Path.home() / ".viralforge" / "gemini_key.txt"]
+    for cand in cands:
+        try:
+            txt = cand.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        key = ""
+        for line in txt.splitlines():
+            line = line.strip().strip('"').strip("'")
+            if not line or line.startswith("#"):
+                continue
+            if "=" in line and line.split("=", 1)[0].strip().upper().startswith("GEMINI"):
+                line = line.split("=", 1)[1].strip().strip('"').strip("'")
+            key = line
+            break
+        if key:
+            _KEY_CACHE["value"] = key
+            return key
+    _KEY_CACHE["value"] = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or ""
+    return _KEY_CACHE["value"]
+
+
 def ffprobe_streams(path):
     """Raw ffprobe stream list ([] on ANY failure) - for per-stream checks."""
     code, out = run(

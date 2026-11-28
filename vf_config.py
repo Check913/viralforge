@@ -2,7 +2,8 @@
 
 The committed viralforge.toml contains NO secrets: YouTube OAuth files are
 pointed to by path (local machine) or injected as CI secrets. API keys stay
-in environment variables (GEMINI_API_KEY / OPENAI_API_KEY).
+in environment variables or in a git-ignored gemini_key.txt (file wins over
+a stale env key). A local open-source model (Ollama) is the last fallback.
 """
 import os
 from pathlib import Path
@@ -168,6 +169,18 @@ DEFAULTS = {
     "thumbnail": {
         "enabled": True,               # auto thumbnail (best frame + hook)
     },
+    "llm": {
+        # Providers for moment analysis + packaging, in order:
+        # Gemini (key) -> OpenAI (key) -> LOCAL open-source model (Ollama).
+        # A provider that dies (invalid key / quota exhausted) is skipped for
+        # the rest of the run; the next one takes over automatically.
+        "local_enabled": True,
+        "local_base_url": "http://127.0.0.1:11434",   # Ollama default
+        "local_model": "gemma3:4b",   # open weights, multimodal, runs on CPU
+        "local_timeout_s": 300,
+        "local_keep_alive": "30m",    # keep the model warm between calls
+        "local_num_predict": 900,     # cap thinking-models that never stop
+    },
     "paths": {
         "output_root": "output",
         "data_dir": "data",
@@ -221,6 +234,22 @@ def load_config(root=None):
         try:
             cfg["schedule"]["post_hours_utc"] = [
                 int(h) for h in os.environ["VF_POST_HOURS"].split(",")]
+        except ValueError:
+            pass
+    if os.environ.get("VF_LOCAL_LLM_URL"):
+        cfg["llm"]["local_base_url"] = os.environ["VF_LOCAL_LLM_URL"]
+    if os.environ.get("VF_LOCAL_LLM_MODEL"):
+        cfg["llm"]["local_model"] = os.environ["VF_LOCAL_LLM_MODEL"]
+    if os.environ.get("VF_LOCAL_LLM_DISABLE"):
+        cfg["llm"]["local_enabled"] = False
+    if os.environ.get("VF_LOCAL_LLM_TIMEOUT_S"):
+        try:
+            cfg["llm"]["local_timeout_s"] = int(os.environ["VF_LOCAL_LLM_TIMEOUT_S"])
+        except ValueError:
+            pass
+    if os.environ.get("VF_LOCAL_LLM_NUM_PREDICT"):
+        try:
+            cfg["llm"]["local_num_predict"] = int(os.environ["VF_LOCAL_LLM_NUM_PREDICT"])
         except ValueError:
             pass
     return cfg

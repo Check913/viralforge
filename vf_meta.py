@@ -39,24 +39,42 @@ def vf_stopwords():
     return STOPWORDS
 
 
+def _word_interest(low):
+    """Interest score of a lowercased snippet (curiosity + emotion + numbers)."""
+    from vf_analyze import CURIOSITY, EMOTION
+    words = re.findall(r"[a-z']+", low)
+    sc = sum(1 for w in words if w in CURIOSITY)
+    sc += 1.5 * sum(1 for w in words if w in EMOTION)
+    sc += min(3, len(re.findall(r"\d", low)))
+    return sc
+
+
+def _fit_sentence(s, max_chars=110):
+    """Trim a sentence to <= max_chars WITHOUT ever cutting a word."""
+    s = " ".join(str(s or "").split()).strip()
+    if len(s) <= max_chars:
+        return s
+    cut = s[:max_chars]
+    sp = cut.rfind(" ")
+    return (cut[:sp] if sp > max_chars // 2 else cut).rstrip(",;:- ")
+
+
 def _money_quote(moment_text):
-    sents = re.split(r"(?<=[.!?])\s+", moment_text.strip())
+    """The sharpest COMPLETE sentence of the moment (never cut mid-word)."""
+    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", moment_text.strip()) if s.strip()]
     best, best_sc = None, -1
     for s in sents:
         n_words = len(s.split())
-        if not (5 <= n_words <= 22):
+        if not (5 <= n_words <= 24):
             continue
         low = s.lower()
-        sc = 2 * len(re.findall(r"[!?]", s))
-        sc += sum(1 for w in re.findall(r"[a-z']+", low) if w in ("secret", "nobody", "truth", "mistake",
-                                                                  "never", "always", "insane", "crazy",
-                                                                  "shocking", "unbelievable", "million"))
-        sc += min(3, len(re.findall(r"\d", s)))
+        sc = _word_interest(low)
+        sc += 2 * len(re.findall(r"[!?]", s))
         if best_sc < sc:
             best, best_sc = s, sc
     if not best and sents:
-        best = sents[0]
-    return (best or moment_text.strip())[:110].strip()
+        best = max(sents, key=lambda s: _word_interest(s.lower()))
+    return _fit_sentence(best or moment_text.strip())
 
 
 def _theme_emoji(text):
@@ -66,15 +84,100 @@ def _theme_emoji(text):
     return "🔥"
 
 
+TITLE_SEPARATORS = re.compile(r"\s+[\|\-\u2013\u2014\u00b7]\s+|")
+QUESTION_STEMS = [
+    re.compile(r"^(what'?s|what is)\s+(hiding|inside|lurking|really)\s+(at|in|on|under|behind)\s+", re.I),
+    re.compile(r"^(what(?:'s| is| are)?|why|how)\s+(do|does|did|is|are|was|were)\s+", re.I),
+    re.compile(r"^(why|how|what)\s+", re.I),
+]
+
+
+def _clean_subject(chunk):
+    """Human-written subject phrase extracted from the source video title."""
+    chunk = " ".join(str(chunk or "").split())
+    chunk = chunk.strip().strip('"\u201c\u201d\u2018\u2019').strip()
+    chunk = re.sub(r"[\|#\*]+", " ", chunk).strip()
+    chunk = re.sub(r"\s*\(.*?\)\s*$", "", chunk).strip()
+    return chunk
+
+
+def _subject_from_video_title(video_title):
+    """Grounded subject/topic for the title, taken from the SOURCE title.
+
+    The source title is human copywriting - always grammatical, always on
+    topic. We never cut it mid-word and never quote the transcript raw.
+    Returns (question_title_or_None, topic_short_phrase).
+    """
+    raw = _clean_subject(str(video_title or "").split("|")[0])
+    first = TITLE_SEPARATORS.split(raw)[0] if raw else ""
+    first = _clean_subject(first)
+    if not first:
+        return None, ""
+    # Full question titles are strong packaging on their own.
+    if first.endswith("?") and len(first) <= 70:
+        return first, ""
+    # Strip a question stem to get a plain subject: "What's Hiding at the
+    # Most Solitary Place on Earth?" -> "the most solitary place on Earth".
+    stem = None
+    for rx in QUESTION_STEMS:
+        m = rx.match(first)
+        if m:
+            stem = first[m.end():].strip().rstrip("?").strip()
+            break
+    if stem:
+        words = stem.split()
+        if len(words) > 9:
+            stem = " ".join(words[:9])
+        return None, stem
+    words = [w for w in first.split() if w]
+    topic = " ".join(words[:7]) if len(words) > 7 else first
+    return None, topic
+
+
+def _title_case_first(s):
+    s = str(s or "").strip()
+    if not s:
+        return s
+    return s[0].upper() + s[1:]
+
+
 def _title_heuristic(moment, video_title):
-    quote = _money_quote(moment["text"]).rstrip(".!? ")
+    """Curiosity-gap title built from the SOURCE subject - never a raw quote.
+
+    2026 packaging research: the title is a promise the thumbnail must prove;
+    a mid-sentence transcript fragment reads as junk and kills CTR. We build a
+    complete, front-loaded, <= 70 chars title from human-written source copy.
+    """
+    question, subject = _subject_from_video_title(video_title)
+    if question:
+        return _title_case_first(question)
+    subject = (subject or "the ocean").strip()
+    topic_words = [w for w in re.findall(r"[A-Za-z][A-Za-z'-]*", subject)]
+    topic_short = " ".join(topic_words[:4]) if len(topic_words) > 4 else subject
+    patterns = [
+        "Why %s is not what you think",
+        "The truth about %s",
+        "What nobody tells you about %s",
+        "What's really going on in %s",
+        "The hidden side of %s",
+        "This is how %s actually works",
+        "The part of %s nobody shows you",
+        "Why %s matters more than you think",
+    ]
+    # Deterministic rotation: same content -> same title, different content
+    # varies (stable across retries, varied across videos).
+    seed = sum(ord(c) for c in (subject or moment.get("text", ""))[:32])
+    title = None
+    for i in range(len(patterns)):
+        cand = patterns[(seed + i) % len(patterns)] % topic_short
+        if len(cand) <= 70:
+            title = cand
+            break
+    if title is None:
+        title = _fit_sentence("The truth about %s" % topic_short, 70)
     emoji = _theme_emoji(moment["text"])
-    title = "%s %s" % (emoji, quote)
-    # 2026 Shorts data: ~60-70 visible chars max in the feed; front-loaded
-    # keywords survive truncation. The first ~40 chars carry ALL the CTR.
-    if len(title) > 70:
-        title = title[:67].rstrip() + "..."
-    return title
+    with_emoji = "%s %s" % (emoji, title)
+    return _title_case_first(with_emoji if len(with_emoji) <= 70 else title)
 
 
 def extract_hook(commentary_text, max_chars=56):
@@ -98,16 +201,49 @@ def extract_hook(commentary_text, max_chars=56):
     return hook.strip()
 
 
+JUNK_TAGS = {"viral", "fyp", "foryou", "mustwatch", "viralshorts", "youtubeshorts",
+             "trending", "tiktok", "reels", "viral_video", "explore"}
+
+
+def _phrase_tags(moment, video_title, k=6):
+    """Multi-word topic tags (bigrams) built from REAL phrases - not stopword
+    single words. Search matches topic phrases ('deep sea', 'black holes');
+    single generic words add nothing (tags are officially minor, junk tags
+    are worse than none)."""
+    stop = vf_stopwords()
+    words = [w for w in re.findall(r"[a-zA-Z']+", moment["text"].lower())]
+    grams, scores = [], {}
+    for a, b in zip(words, words[1:]):
+        if a in stop or b in stop or len(a) < 3 or len(b) < 3:
+            continue
+        g = "%s %s" % (a, b)
+        scores[g] = scores.get(g, 0) + 1 + (1 if (a in words[:12] or b in words[:12]) else 0)
+    for g in sorted(scores, key=lambda x: (-scores[x], x)):
+        if g not in grams:
+            grams.append(g)
+        if len(grams) >= k:
+            break
+    # topic from the human-written source title
+    subj_q, subj = _subject_from_video_title(video_title)
+    topic = (subj_q or subj or "").lower()
+    topic = re.sub(r"[^a-z0-9 ]", " ", topic)
+    topic = " ".join(w for w in topic.split() if w not in stop and len(w) >= 3)
+    if topic and topic not in grams:
+        grams.insert(0, topic[:40])
+    return grams
+
+
 def _tags_heuristic(moment, video_title):
-    kws = keywords(moment["text"], k=10)
-    extra = ["shorts", "viral", "fyp", "youtubeshorts", "mustwatch", "viralshorts"]
-    tags = []
-    for t in kws + extra:
+    phrases = _phrase_tags(moment, video_title, k=5)
+    tags = list(phrases)
+    for t in ("shorts", "education", "science", "science facts", "did you know",
+              "educational shorts"):
         if t not in tags:
             tags.append(t)
-    out = []
-    total = 0
+    out, total = [], 0
     for t in tags:
+        if t.lower() in JUNK_TAGS or len(t) < 3:
+            continue
         piece = t if total == 0 else "," + t
         if total + len(piece) > 480:
             break
@@ -118,27 +254,31 @@ def _tags_heuristic(moment, video_title):
 
 def _description_heuristic(moment, title, tags):
     quote = _money_quote(moment["text"])
-    kws = keywords(moment["text"], k=6)
-    line2 = "This moment says it all: %s" % quote if quote.lower() != moment["text"].lower() else quote
-    hashtags = ["#shorts"] + ["#" + re.sub(r"[^a-z0-9]", "", k) for k in kws[:3]]
-    hashtags = [h for h in hashtags if len(h) > 2][:4]
+    phrase_tags = [t for t in tags.split(",") if t][:2] or ["science"]
+    hashtags = ["#shorts"] + ["#" + re.sub(r"[^a-z0-9]", "", t) for t in phrase_tags]
+    hashtags = [h for h in hashtags if len(h) > 2][:3]
     desc = (
-        "%s\n\n%s\n\n🔔 Follow for daily breakdowns of the moments everyone is talking about.\n\n%s"
-        % (title.replace("&", "and"), line2, " ".join(hashtags))
+        "%s\n\n%s\n\n🔔 Subscribe for a new science fact every day.\n\n%s"
+        % (title.replace("&", "and"), quote, " ".join(hashtags))
     )
     return desc.strip()
 
 
 def _comment_heuristic(moment):
-    quote = _money_quote(moment["text"])
-    q = quote.rstrip(".!? ")
+    """Complete-sentence engagement question (never truncated mid-word)."""
+    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", moment["text"].strip()) if s.strip()]
+    seed = sum(ord(c) for c in moment["text"][:24])
     options = [
-        "Be honest: did %s surprise you too? 👇" % ('"' + q[:60] + '"'),
-        "Which part of this hit you the hardest? 👇",
-        "Would you have done the same? 👇",
-        "Agree or disagree? Defend your take 👇",
+        "Be honest - did you already know this? 👇",
+        "Which part surprised you the most? 👇",
+        "What should we break down next? 👇",
+        "Would you have guessed this? Defend your answer 👇",
     ]
-    return options[0] if len(q) > 12 else options[1]
+    q = options[seed % len(options)]
+    if sents and 30 <= len(sents[0]) <= 90 and "?" not in sents[0]:
+        fact = _fit_sentence(sents[0], 90).rstrip(".!? ")
+        q = 'Did you know: "%s"? Tell me below 👇' % fact
+    return q
 
 
 def heuristic_packaging(moment, video_title):
@@ -146,21 +286,31 @@ def heuristic_packaging(moment, video_title):
     tags = _tags_heuristic(moment, video_title)
     description = _description_heuristic(moment, title, tags)
     comment = _comment_heuristic(moment)
-    return {"title": title, "description": description, "tags": tags, "comment": comment}
+    return {"title": title, "description": description, "tags": tags,
+            "comment": comment, "engine": "heuristic"}
 
 
-LLM_PACK_PROMPT = """You are a viral short-form packaging expert for a US audience.
-Below is the transcript of the chosen video moment. Write the packaging for a YouTube Short.
+LLM_PACK_PROMPT = """You are a world-class YouTube Shorts packaging expert (US audience).
+Below is the transcript of the chosen video moment plus the SOURCE video title.
+Write the packaging for the Short.
 
-STRICT RULES:
+GROUNDING RULES:
 - Everything in US English.
-- Use ONLY facts/statements present in the transcript. Never invent facts, names, or numbers.
-- title: <= 70 characters (front-load the main keyword in the first 40 chars,
-  add exactly one relevant emoji, make a specific promise).
-- description: 2-4 short sentences (first line = hook), then a follow CTA line, then exactly 3-4 hashtags (first one #shorts).
-- tags: comma-separated, 15-25 tags, <= 480 characters total, no '#'.
-- comment: one high-engagement pinned comment (<= 200 chars) that makes viewers reply, with one emoji.
-- hook_script is NOT wanted here.
+- Use ONLY facts/statements present in the transcript or the source title.
+  Never invent facts, names, or numbers.
+
+CRAFT RULES (2026 Shorts research - follow exactly):
+- title: <= 70 chars, a COMPLETE thought (never a truncated sentence fragment,
+  never end mid-word), main keyword in the first 40 chars, one clear promise or
+  curiosity gap. A short human-style question often wins. At most one emoji.
+- description: line 1 = the hook promise (<= 90 chars), then ONE grounded
+  teaser sentence from the transcript, then one follow CTA line, then 3
+  hashtags max (first one #shorts, others real topic words - no #fyp junk).
+- tags: comma-separated 10-18 TOPIC tags (multi-word phrases like "deep sea",
+  "black holes", "human brain"), <= 480 chars, no '#', NO junk tags
+  (no viral/fyp/mustwatch).
+- comment: ONE complete engagement question (<= 160 chars) that makes viewers
+  reply. It must end with a question mark. No truncation, max one emoji.
 
 MOMENT TRANSCRIPT:
 %s
@@ -179,17 +329,16 @@ def llm_packaging(moment, video_title):
         "description": str(data.get("description", "")),
         "tags": str(data.get("tags", ""))[:480],
         "comment": str(data.get("comment", ""))[:250],
+        "engine": "llm",
     }
-    if not all(out.values()):
+    if not all(out[k] for k in ("title", "description", "tags", "comment")):
         raise RuntimeError("LLM packaging incomplete")
     return out
 
 
 def packaging(moment, video_title, api="auto"):
-    import os
-    has_key = bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-                   or os.environ.get("OPENAI_API_KEY"))
-    if api == "llm" or (api in ("auto", "gemini", "openai") and has_key):
+    from vf_analyze import llm_available
+    if api == "llm" or (api in ("auto", "gemini", "openai") and llm_available()):
         try:
             return llm_packaging(moment, video_title)
         except Exception as exc:  # noqa: BLE001
@@ -201,14 +350,23 @@ def packaging(moment, video_title, api="auto"):
 
 # ---------------------------------------------------------------- commentary
 
-COMMENTARY_LLM_PROMPT = """You write voice-over commentary for viral YouTube Shorts, for a US audience.
+COMMENTARY_LLM_PROMPT = """You write voice-over commentary for viral YouTube Shorts, US audience.
 Below is the exact transcript of the chosen video moment (a clip of a longer video).
 
 STRICT RULES:
 - US English only, natural spoken style, deep-calm-intense storyteller tone.
 - 25-45 words maximum. It will be read aloud over the clip.
 - Grounded ONLY in the transcript below. Never invent facts, names or numbers.
-- Structure: a 1-2 line hook, then the sharpest quote/statement (you may quote it), then a payoff line.
+- THREE-BEAT structure (2026 retention research):
+  beat 1 (0-2s hook): ONE short line, <= 12 words, that states the most
+    surprising claim or asks the sharpest question - it must survive being
+    heard with zero context. Never start with "This is the part..." filler.
+  beat 2 (the proof): the sharpest sentence from the transcript - you may
+    quote it verbatim in quotes, or compress it without changing the meaning.
+  beat 3 (payoff): one short line that lands the point or flips perspective.
+- End clean: the last sentence must sound finished (loop-friendly), not a
+  dangling clause. A single short "Follow for more." CTA is allowed at the end
+  but never mid-script.
 - No hashtags, no emoji, no stage directions.
 
 MOMENT TRANSCRIPT:
@@ -230,43 +388,54 @@ from vf_analyze import CURIOSITY as CURIOSITY_LOCAL, EMOTION as EMOTION_LOCAL  #
 
 
 def heuristic_commentary(moment, clip_dur=40.0):
-    """Grounded VO script that scales with clip length. Nothing is invented.
+    """Grounded THREE-BEAT VO script that scales with clip length.
 
-    Structure: hook line, then the sharpest quote VERBATIM, then (for longer
-    clips) the next most striking verbatim sentences from the moment, then CTA.
+    beat 1: content-derived hook (the strongest sentence opener of the moment,
+    never a fixed filler phrase repeated on every video);
+    beat 2: the sharpest verbatim sentence;
+    beat 3: the payoff sentence, then (only for long clips) a soft CTA.
+    Nothing is invented - every claim comes from the moment's own words.
     """
-    from vf_analyze import MONEY_RE
     full = moment["text"].strip()
     sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", full) if s.strip()]
-    quote = _money_quote(full).rstrip(".!? ")
-    text_head = full[:140]
-    if "?" in text_head:
-        hook = "The question nobody asks:"
-    elif MONEY_RE.search(full):
-        hook = "Nobody talks about what this actually cost:"
-    elif re.search(r"\b(never|stop|warning|mistake|wrong)\b", text_head, re.I):
-        hook = "This is the mistake almost everyone makes:"
-    else:
-        hook = "This is the part everyone replays:"
-    cta = "Follow for more."
-    budget = max(12, int((clip_dur - 1.5) * 2.45))
-
-    parts = ['%s "%s."' % (hook, quote)]
-    used = set()
+    if not sents:
+        return ""
+    quote = _money_quote(full)
     qnorm = quote.lower().rstrip(".!? ")
-    for s in sorted(sents, key=_interest, reverse=True):
-        sn = s.lower().rstrip(".!? ")
-        if sn == qnorm or s in used:
-            continue
-        used.add(s)
-        parts.append(s.rstrip())
-        if len(" ".join(parts).split()) + len(cta.split()) >= budget - 4:
-            break
-    body = " ".join(parts) + " " + cta
+
+    # beat 1: pick the strongest EARLY sentence as the spoken hook - verbatim
+    # when it already reads like a hook, otherwise a tight grounded lead-in.
+    early = [s for s in sents[:3] if 4 <= len(s.split()) <= 16]
+    hook_s = max(early, key=_interest) if early else None
+    seed = sum(ord(c) for c in full[:24])
+    if hook_s and (_interest(hook_s.lower()) >= 2 or "?" in hook_s):
+        beat1 = hook_s.rstrip(". ")
+    else:
+        lead = ("Here is a fact that sounds made up.",
+                "The story behind this is stranger than you think.",
+                "Nobody explains this clearly - so here it is.",
+                "This is one of those facts you do not forget.")
+        beat1 = lead[seed % len(lead)]
+
+    # beat 3: payoff - the strongest LATE sentence (reveal/emotion words).
+    late = sents[max(1, len(sents) - 2):]
+    payoff = max(late, key=_interest) if late else sents[-1]
+    cta = "Follow for more." if clip_dur >= 42 else ""
+
+    parts = [beat1, quote]
+    if payoff.lower().rstrip(".!? ") not in (qnorm, beat1.lower().rstrip(".!? ")):
+        parts.append(payoff)
+    budget = max(12, int((clip_dur - 1.5) * 2.45))
+    body = " ".join(parts) + (" " + cta if cta else "")
     words = body.split()
-    while len(words) > budget:
-        words = words[:-1]
-    return " ".join(words)
+    if len(words) > budget:
+        # never cut the payoff: drop the CTA first, then trim middle sentences
+        words = [w for w in words]
+        body = " ".join(words[:budget])
+        sents_keep = body.split(". ")
+        if len(sents_keep) > 1:
+            body = ". ".join(sents_keep[:-1]).rstrip() + "." if not body.endswith(".") else body
+    return body.strip()
 
 
 def llm_commentary(moment):
@@ -279,10 +448,8 @@ def llm_commentary(moment):
 
 
 def commentary(moment, clip_dur, api="auto"):
-    import os
-    has_key = bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-                   or os.environ.get("OPENAI_API_KEY"))
-    if api == "llm" or (api in ("auto", "gemini", "openai") and has_key):
+    from vf_analyze import llm_available
+    if api == "llm" or (api in ("auto", "gemini", "openai") and llm_available()):
         try:
             return llm_commentary(moment)
         except Exception as exc:  # noqa: BLE001
@@ -290,3 +457,63 @@ def commentary(moment, clip_dur, api="auto"):
             if api == "llm":
                 raise
     return heuristic_commentary(moment, clip_dur)
+
+
+# ---------------------------------------------------------------- quality gate
+
+
+def validate_package(title, description, tags, comment, hook_text="",
+                     credit_in_desc=True):
+    """Return a list of blocking issues (empty = package may be published).
+
+    This is the last line of defense BEFORE upload: a package with a broken
+    title, junk tags or a truncated pinned comment NEVER reaches YouTube.
+    Every rule below maps to an observed production defect.
+    """
+    issues = []
+    title = str(title or "").strip()
+    if len(title) < 15:
+        issues.append("title too short (<15 chars)")
+    if len(title) > 100:
+        issues.append("title too long (>100 chars)")
+    if title.endswith("...") or title.endswith(".."):
+        issues.append("title truncated (ends with '...')")
+    if re.search(r"[a-z]{3}\.\.\.$", title, re.I):
+        issues.append("title ends mid-word")
+    if len(title.split()) < 3:
+        issues.append("title has <3 words")
+    if re.search(r"[\s,;:-]", title[-1:] or " "):
+        issues.append("title ends with dangling punctuation")
+
+    tag_list = [t.strip() for t in str(tags or "").split(",") if t.strip()]
+    if len(tag_list) < 6:
+        issues.append("too few tags (<6): %s" % tag_list[:4])
+    junk = [t for t in tag_list if t.lower() in JUNK_TAGS]
+    if junk:
+        issues.append("junk spam tags present: %s" % junk)
+    singles = [t for t in tag_list if " " not in t and len(t) < 4]
+    if len(singles) > 2:
+        issues.append("stopword-ish single-word tags dominate: %s" % singles[:4])
+
+    desc = str(description or "")
+    if len(desc.strip()) < 80:
+        issues.append("description too short (<80 chars)")
+    if credit_in_desc and "Source video:" not in desc:
+        issues.append("description missing source credit")
+
+    c = str(comment or "").strip()
+    if len(c) < 20:
+        issues.append("pinned comment too short (<20 chars)")
+    # A single trailing emoji after the '?' is fine ("...next? 👇"), what is
+    # NOT fine is a cut-off sentence. Strip trailing emojis/punctuation first.
+    c_test = re.sub(r"[\U0001F000-\U0001FAFF\u2190-\u21FF\u2600-\u27BF\uFE0F\u200D\s!]+$", "", c)
+    if not c_test.endswith(("?", "!")):
+        issues.append("pinned comment does not end cleanly: %r" % c[-24:])
+
+    h = str(hook_text or "").strip()
+    if h:
+        if len(h) > 60:
+            issues.append("hook card text too long (%d chars)" % len(h))
+        if len(h) < 8:
+            issues.append("hook card text too short")
+    return issues

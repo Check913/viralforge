@@ -296,6 +296,7 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
     pack = M.packaging(moment, meta["title"], api="auto")
     title, desc = pack["title"], pack["description"]
     comment = pack["comment"]
+    C.log("Packaging engine: %s" % pack.get("engine", "heuristic"))
 
     # niche tags merge (education & science SEO)
     tags = [t.strip() for t in (pack.get("tags") or "").split(",") if t.strip()]
@@ -335,6 +336,16 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
                        % (meta["title"], meta["channel"]))
     desc = desc + "\n— %s" % channel_name
 
+    # QUALITY GATE (v3.1): a package with a broken title, junk tags or a
+    # truncated comment NEVER reaches YouTube - the run raises and auto_mode
+    # tries the NEXT ranked source instead of publishing junk.
+    gate_issues = M.validate_package(
+        title, desc, tags, comment, hook_text,
+        credit_in_desc=cfg["publish"].get("credit_source", True))
+    if gate_issues:
+        raise RuntimeError("package REJECTED by quality gate: %s" % "; ".join(gate_issues))
+    C.log("Quality gate PASSED (%s packaging)" % pack.get("engine", "heuristic"))
+
     final = ED.render_final(clip, music, voice_path, outdir / "final_short.mp4",
                             final_dur, layout=args.layout, fps=args.fps,
                             orig_vol=args.original_volume, mus_vol=args.music_volume,
@@ -365,6 +376,7 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
         "video_path": str(Path(final).resolve()),
         "title": title, "description": desc,
         "tags": tags, "comment": comment,
+        "packaging_engine": pack.get("engine", "heuristic"),
         "caption_srt": str(srt_path),
         "source_url": meta["webpage_url"], "source_title": meta["title"],
         "source_channel": meta["channel"],

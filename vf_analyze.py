@@ -65,6 +65,19 @@ HOOK = {
     "everyone", "most", "people", "why", "how", "what", "secret", "mistake", "warning", "look",
     "watch", "hear", "this", "here",
 }
+SUPERLATIVE = {
+    "most", "only", "never", "always", "first", "last", "deepest", "biggest", "fastest",
+    "oldest", "largest", "smallest", "unique", "extreme", "extremes", "impossible",
+    "half", "twice", "double", "record", "records", "everything", "nothing", "entire",
+    "strange", "stranger", "weird", "weirdest", "insane", "wild", "surprising", "shocking",
+}
+# A window that OPENS with these words starts mid-thought - the viewer has no
+# context and the first-2s retention curve collapses. Avoid starting there.
+MID_THOUGHT_START = {
+    "while", "and", "but", "so", "because", "although", "though", "which", "that",
+    "when", "if", "as", "since", "then", "also", "even", "still", "just", "or",
+    "meanwhile", "plus", "once", "where", "who", "whose",
+}
 NUM_RE = re.compile(r"\b(?:\d[\d,.]*|\b(one|two|three|four|five|six|seven|eight|nine|ten|"
                     r"hundred|thousand|million|billion|trillion|dozen|half)\b)", re.IGNORECASE)
 
@@ -108,10 +121,6 @@ def score_window(sents, w_start, w_end, dur):
     for s in sents:
         text_words.extend(re.findall(r"[a-zA-Z']+", s["text"].lower()))
     n_words = len(text_words)
-    first3 = []
-    for s in sents:
-        for t in re.findall(r"[a-zA-Z']+", s["text"].lower()):
-            pass
     # words inside the first 3 seconds (approximation via sentence spans)
     early = [s for s in sents if s["start"] - w_start < 3.0]
     early_words = []
@@ -124,6 +133,11 @@ def score_window(sents, w_start, w_end, dur):
     if hook_hits:
         sc += 3.0 * min(6, hook_hits)
         reasons.append("hook words in first 3s: %d" % hook_hits)
+
+    sup_hits = _hits(text_words, SUPERLATIVE)
+    if sup_hits:
+        sc += 1.5 * min(6, sup_hits)
+        reasons.append("superlative/extreme words: %d" % sup_hits)
 
     cur_hits = _hits(text_words, CURIOSITY)
     emo_hits = _hits(text_words, EMOTION)
@@ -152,6 +166,21 @@ def score_window(sents, w_start, w_end, dur):
         sc += 3.0
         reasons.append("question tension")
 
+    # OPENING QUALITY: the first 2 seconds decide the swipe decision.
+    first_text = sents[0]["text"].strip()
+    first_low = first_text.lower()
+    first_word = re.findall(r"[a-zA-Z']+", first_low)
+    if first_word and first_word[0] in MID_THOUGHT_START:
+        sc -= 7.0
+        reasons.append("starts mid-thought (%s...)" % first_word[0])
+    if first_text.endswith("?"):
+        sc += 3.0
+        reasons.append("opens on a question (built-in hook)")
+    if sents and sents[0]["start"] - w_start > 1.2:
+        sc -= 4.0
+        reasons.append("dead air before the first word (%.1fs)"
+                       % (sents[0]["start"] - w_start))
+
     # payoff/reveal inside the final 30% of the window
     tail_start = w_start + 0.7 * dur
     tail_words = []
@@ -161,6 +190,15 @@ def score_window(sents, w_start, w_end, dur):
     if _hits(tail_words, REVEAL) or _hits(tail_words, EMOTION):
         sc += 6.0
         reasons.append("payoff lands at the end")
+
+    # PUNCHY ENDING: a short final beat with a reveal/emotion/number lands the
+    # loop - a long trailing clause sounds unfinished.
+    last = sents[-1]
+    last_words = re.findall(r"[a-zA-Z']+", last["text"].lower())
+    if len(last_words) <= 12 and (_hits(last_words, REVEAL) or _hits(last_words, EMOTION)
+                                  or re.search(r"\d", last["text"])):
+        sc += 3.0
+        reasons.append("punchy payoff ending")
 
     wpm = n_words * 60.0 / max(1.0, dur)
     if 120 <= wpm <= 210:
@@ -301,7 +339,8 @@ def extract_frame_grid(video, out_jpg, video_dur):
     return Path(out_jpg)
 
 
-GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+GEMINI_MODELS = ["gemini-2.5-flash", "gemini-flash-latest",
+                 "gemini-2.5-flash-lite", "gemini-2.0-flash"]
 OPENAI_MODELS = ["gpt-4o-mini", "gpt-4.1-mini"]
 
 
@@ -329,7 +368,8 @@ def _extract_json(text):
     return json.loads(m.group(0))
 
 
-LLM_STATE = {"disabled_reason": None}
+LLM_STATE = {"disabled_reason": None, "gemini_dead": None, "openai_dead": None,
+             "local_checked": False, "local_alive": False}
 
 
 def _disable_llm(reason):
@@ -338,73 +378,188 @@ def _disable_llm(reason):
         C.log("LLM disabled for the rest of this run: %s" % reason)
 
 
+def _provider_dead(state_key, reason):
+    """A provider that failed fatally is skipped for the REST of this run;
+    the chain falls through to the next provider (e.g. the local model)."""
+    if not LLM_STATE.get(state_key):
+        LLM_STATE[state_key] = reason
+        C.log("LLM provider '%s' skipped for the rest of this run: %s"
+              % (state_key.replace("_dead", ""), reason))
+
+
+def _llm_cfg():
+    import vf_config
+    try:
+        return (vf_config.load_config().get("llm") or {})
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _local_alive():
+    """True when a local Ollama/OpenAI-compatible server answers (cached)."""
+    if LLM_STATE["local_checked"]:
+        return LLM_STATE["local_alive"]
+    LLM_STATE["local_checked"] = True
+    if os.environ.get("VF_LOCAL_LLM_DISABLE"):
+        return False
+    cfg = _llm_cfg()
+    base = os.environ.get("VF_LOCAL_LLM_URL") \
+        or str(cfg.get("local_base_url") or "http://127.0.0.1:11434")
+    try:
+        with urllib.request.urlopen(base.rstrip("/") + "/api/tags", timeout=4) as resp:
+            LLM_STATE["local_alive"] = (resp.status == 200)
+    except Exception:  # noqa: BLE001
+        LLM_STATE["local_alive"] = False
+    return LLM_STATE["local_alive"]
+
+
+def _local_generate(prompt, image_b64=""):
+    """LOCAL open-source fallback (Ollama /api/chat, open-weights model).
+
+    Multimodal local models (gemma3, qwen2.5-vl, llava) also receive the frame
+    grid; a text-only model gets the prompt alone (the analyze prompt carries
+    the full transcript, so grounding still holds).
+    """
+    cfg = _llm_cfg()
+    base = os.environ.get("VF_LOCAL_LLM_URL") \
+        or str(cfg.get("local_base_url") or "http://127.0.0.1:11434")
+    model = os.environ.get("VF_LOCAL_LLM_MODEL") \
+        or str(cfg.get("local_model") or "gemma3:4b")
+    timeout = int(cfg.get("local_timeout_s") or 300)
+    payload = {"model": model, "stream": False,
+               "messages": [{"role": "user", "content": prompt}],
+               "options": {"temperature": 0.4},
+               # keep_alive: evite de recharger plusieurs Go depuis le disque
+               # entre deux appels espaces du meme run (analyse -> packaging
+               # -> commentaire) ; num_predict: plafonne les modeles thinking
+               # qui ruminent indefiniment sur CPU et feraient exploser le run.
+               "keep_alive": str(cfg.get("local_keep_alive") or "30m")}
+    try:
+        _np = int(cfg.get("local_num_predict") or 900)
+        if _np > 0:
+            payload["options"]["num_predict"] = _np
+    except (TypeError, ValueError):
+        pass
+    if image_b64:
+        payload["messages"][0]["images"] = [image_b64]
+    try:
+        data = _post_json(base.rstrip("/") + "/api/chat", payload, timeout=timeout)
+        return _extract_json(str(data["message"]["content"]))
+    except Exception as exc:  # noqa: BLE001
+        if image_b64:
+            payload["messages"][0].pop("images", None)
+            data = _post_json(base.rstrip("/") + "/api/chat", payload, timeout=timeout)
+            return _extract_json(str(data["message"]["content"]))
+        raise
+
+
+def _gemini_request(prompt, image_b64=""):
+    key = C.gemini_key()
+    parts = [{"text": prompt}]
+    if image_b64:
+        parts.append({"inlineData": {"mimeType": "image/jpeg", "data": image_b64}})
+    payload = {
+        "contents": [{"parts": parts}],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4},
+    }
+    # ?key= works for BOTH the classic AIza... keys and the new AQ... keys;
+    # the x-goog-api-key header is the other accepted shape (a raw Bearer
+    # header is NOT valid for API keys - verified live: 401).
+    auth_modes = [("key", {}), ("header", {"x-goog-api-key": key})]
+    last_err = None
+    for mode, extra_headers in auth_modes:
+        for model in GEMINI_MODELS:
+            url = ("https://generativelanguage.googleapis.com/v1beta/models/"
+                   + model + ":generateContent")
+            if mode == "key":
+                url += "?key=" + key
+            try:
+                data = _post_json(url, payload, headers=extra_headers)
+                text = data["candidates"][0]["content"]["parts"][0]["text"]
+                return _extract_json(text)
+            except Exception as exc:  # noqa: BLE001
+                s = str(exc)
+                if "API_KEY_INVALID" in s or "API key not valid" in s:
+                    _provider_dead("gemini_dead", "key rejected by the server")
+                    raise
+                if "RESOURCE_EXHAUSTED" in s or "quota" in s.lower() or "429" in s:
+                    _provider_dead("gemini_dead", "quota exhausted - falling back")
+                    raise
+                last_err = exc
+    raise last_err
+
+
+def _openai_request(prompt, image_b64=""):
+    key = os.environ.get("OPENAI_API_KEY")
+    content = [{"type": "text", "text": prompt}]
+    if image_b64:
+        content.append({"type": "image_url",
+                        "image_url": {"url": "data:image/jpeg;base64," + image_b64}})
+    last_err = None
+    for model in OPENAI_MODELS:
+        payload = {
+            "model": model,
+            "response_format": {"type": "json_object"},
+            "messages": [{"role": "user", "content": content}],
+        }
+        try:
+            data = _post_json(
+                "https://api.openai.com/v1/chat/completions", payload,
+                headers={"Authorization": "Bearer " + key},
+            )
+            return _extract_json(data["choices"][0]["message"]["content"])
+        except Exception as exc:  # noqa: BLE001
+            s = str(exc)
+            if "invalid_api_key" in s or "Incorrect API key" in s:
+                _provider_dead("openai_dead", "key rejected by the server")
+                raise
+            if "quota" in s.lower() or "429" in s:
+                _provider_dead("openai_dead", "quota exhausted - falling back")
+                raise
+            last_err = exc
+    raise last_err
+
+
 def _llm_request(prompt, image_path=None):
-    """Try Gemini first (if key), then OpenAI, with model fallbacks. Returns JSON dict."""
+    """Provider chain: Gemini (key) -> OpenAI (key) -> LOCAL open-source model.
+
+    A provider that fails fatally (invalid key / exhausted quota) is skipped
+    for the rest of the run and the next one takes over automatically, so a
+    burned Gemini free quota can no longer degrade the whole production.
+    """
     if LLM_STATE["disabled_reason"]:
         raise RuntimeError("LLM disabled (%s)" % LLM_STATE["disabled_reason"])
     image_b64 = ""
     if image_path:
         image_b64 = base64.b64encode(Path(image_path).read_bytes()).decode("ascii")
 
-    gemini_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-    if gemini_key:
-        parts = [{"text": prompt}]
-        if image_b64:
-            parts.append({"inlineData": {"mimeType": "image/jpeg", "data": image_b64}})
-        payload = {
-            "contents": [{"parts": parts}],
-            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.4},
-        }
-        # Every Gemini key is first tried with the classic ?key= URL parameter
-        # (works for AIza... keys AND new AQ... keys). If the service rejects
-        # that, we retry the same models as an OAuth2 access token via the
-        # Authorization: Bearer header.
-        auth_modes = [("key", {}), ("bearer", {"Authorization": "Bearer " + gemini_key})]
-        last_err = None
-        for mode, extra_headers in auth_modes:
-            for model in GEMINI_MODELS:
-                url = ("https://generativelanguage.googleapis.com/v1beta/models/"
-                       + model + ":generateContent")
-                if mode == "key":
-                    url += "?key=" + gemini_key
-                try:
-                    data = _post_json(url, payload, headers=extra_headers)
-                    text = data["candidates"][0]["content"]["parts"][0]["text"]
-                    return _extract_json(text)
-                except Exception as exc:  # noqa: BLE001
-                    if "API_KEY_INVALID" in str(exc) or "API key not valid" in str(exc):
-                        _disable_llm("GEMINI key rejected by the server")
-                        raise
-                    last_err = exc
-        raise last_err
+    errors = []
+    if not LLM_STATE.get("gemini_dead") and C.gemini_key():
+        try:
+            return _gemini_request(prompt, image_b64)
+        except Exception as exc:  # noqa: BLE001
+            errors.append("gemini: %s" % str(exc)[:180])
+    if not LLM_STATE.get("openai_dead") and os.environ.get("OPENAI_API_KEY"):
+        try:
+            return _openai_request(prompt, image_b64)
+        except Exception as exc:  # noqa: BLE001
+            errors.append("openai: %s" % str(exc)[:180])
+    if _local_alive():
+        try:
+            return _local_generate(prompt, image_b64)
+        except Exception as exc:  # noqa: BLE001
+            errors.append("local: %s" % str(exc)[:180])
+    if errors:
+        raise RuntimeError("all LLM providers failed -> " + " | ".join(errors))
+    raise RuntimeError("no LLM provider available "
+                       "(set GEMINI_API_KEY / OPENAI_API_KEY, or start Ollama)")
 
-    openai_key = os.environ.get("OPENAI_API_KEY")
-    if openai_key:
-        content = [{"type": "text", "text": prompt}]
-        if image_b64:
-            content.append({"type": "image_url",
-                            "image_url": {"url": "data:image/jpeg;base64," + image_b64}})
-        last_err = None
-        for model in OPENAI_MODELS:
-            payload = {
-                "model": model,
-                "response_format": {"type": "json_object"},
-                "messages": [{"role": "user", "content": content}],
-            }
-            try:
-                data = _post_json(
-                    "https://api.openai.com/v1/chat/completions", payload,
-                    headers={"Authorization": "Bearer " + openai_key},
-                )
-                return _extract_json(data["choices"][0]["message"]["content"])
-            except Exception as exc:  # noqa: BLE001
-                if "invalid_api_key" in str(exc) or "Incorrect API key" in str(exc):
-                    _disable_llm("OPENAI key rejected by the server")
-                    raise
-                last_err = exc
-        raise last_err
 
-    raise RuntimeError("no LLM API key found (set GEMINI_API_KEY or OPENAI_API_KEY)")
+def llm_available():
+    """True when ANY provider can serve requests right now."""
+    if C.gemini_key() or os.environ.get("OPENAI_API_KEY"):
+        return True
+    return _local_alive()
 
 
 def llm_analyze(transcript, video_dur, min_s, max_s, frame_grid=None, top_n=5):
@@ -440,9 +595,7 @@ def llm_analyze(transcript, video_dur, min_s, max_s, frame_grid=None, top_n=5):
 
 
 def analyze(transcript, video_dur, min_s, max_s, api="auto", frame_grid=None, top_n=5):
-    has_key = bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-                   or os.environ.get("OPENAI_API_KEY"))
-    use_llm = api == "llm" or (api in ("auto", "gemini", "openai") and has_key)
+    use_llm = api == "llm" or (api in ("auto", "gemini", "openai") and llm_available())
     if use_llm:
         try:
             return llm_analyze(transcript, video_dur, min_s, max_s, frame_grid=frame_grid, top_n=top_n)

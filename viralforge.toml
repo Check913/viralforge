@@ -104,3 +104,15 @@ original_volume = 0.0
 
 [thumbnail]
 enabled = true           # auto thumbnail: best frame + hook headline
+
+[llm]
+# Providers (ordre) : Gemini (cle) -> OpenAI (cle) -> modele open-source LOCAL.
+# Un provider mort (cle invalide / quota epuise) est ignore pour le reste du
+# run ; le suivant prend le relais automatiquement. Le fallback local
+# (Ollama) garantit un packaging LLM meme sans aucune cle API.
+local_enabled = true
+local_base_url = "http://127.0.0.1:11434"   # Ollama par defaut
+local_model = "gemma3:4b"                   # open weights, multimodal, CPU OK
+local_timeout_s = 300
+local_keep_alive = "30m"   # modele garde chaud entre les appels d'un meme run
+local_num_predict = 900    # plafond anti-rumination (modeles "thinking")

@@ -19,6 +19,8 @@ __pycache__/
 client_secret.json
 token.json
 *.json.enc
+gemini_key.txt
+.gemini_key.txt
 
 # local test scripts and logs
 *_test.log

@@ -17,7 +17,7 @@ Pipeline of guarantees (never leave anything to chance):
  8. burned-overlay check on EVERY downloaded video (post-download, in bot.py,
     no trusted bypass): any burned logo / burned-in subtitle = rejected;
  9. escalation ladder until at least one candidate exists:
-    popular-evergreen (all-time viewCount) -> popular-year -> fresh-month
+    popular-year (hot NOW) -> popular-evergreen (all-time) -> fresh-month
     -> relaxed views -> wide-relaxed -> web search (DuckDuckGo, YouTube-only).
 The winner's YouTube URL feeds the existing ViralForge pipeline unchanged.
 """
@@ -258,9 +258,10 @@ def _is_niche(meta, cfg=None):
 
 def _score(meta, cfg):
     """VIDEO-popularity-first score (channel-agnostic): the most viral video
-    in the niche wins, whatever the channel. Absolute views dominate (50),
-    then momentum / engagement / recency (15 each), shape and niche fit;
-    channel cleanliness is only a +3 tie-break, talking-head channels -25."""
+    in the niche wins, whatever the channel. Absolute views dominate (45),
+    then momentum (20), engagement / recency (15 each) + a 0-6 freshness
+    bonus for videos gaining views NOW, shape and niche fit; channel
+    cleanliness is only a +3 tie-break, talking-head channels -25."""
     views = float(meta.get("view_count") or 0)
     likes = float(meta.get("like_count") or 0)
     dur = float(meta.get("duration") or 0)
@@ -272,11 +273,13 @@ def _score(meta, cfg):
             age_days = max(0.25, (_utcnow() - d).total_seconds() / 86400)
         except ValueError:
             pass
-    s_pop = min(50.0, 50.0 * math.log10(views + 1.0) / 7.0)
+    s_pop = min(45.0, 45.0 * math.log10(views + 1.0) / 7.0)
     vpd = views / age_days
-    s_momentum = min(15.0, 15.0 * (math.log10(vpd + 1.0) / 5.0))
+    s_momentum = min(20.0, 20.0 * (math.log10(vpd + 1.0) / 5.0))
     s_engage = min(15.0, (likes / views * 400.0) if views else 0.0)
     s_recency = 15.0 * math.exp(-age_days / 45.0)
+    # v3.1 freshness bonus: what the audience is talking about NOW.
+    s_fresh_bonus = 6.0 if age_days <= 45 else (3.0 if age_days <= 365 else 0.0)
     s_rel = 10.0 if NICHE_MARKERS.search(meta.get("title") or "") else 0.0
     if 300 <= dur <= 2400:
         s_shape = 10.0
@@ -286,8 +289,8 @@ def _score(meta, cfg):
         s_shape = 0.0
     s_clean = 3.0 if _trusted(meta) else 0.0      # clean-source tie-break only
     s_avoid = -25.0 if _avoided(meta) else 0.0    # talking-head channels
-    return round(min(100.0, s_pop + s_momentum + s_engage + s_recency + s_rel
-                     + s_shape + s_clean + s_avoid), 1)
+    return round(min(100.0, s_pop + s_momentum + s_engage + s_recency + s_fresh_bonus
+                     + s_rel + s_shape + s_clean + s_avoid), 1)
 
 
 def _enrich(cands, cfg, min_views, min_dur, max_dur):
@@ -650,12 +653,13 @@ def discover(cfg=None, root=None, skip_ids=None):
 
     attempts = [
         # (label, recency_days, min_views, min_dur, max_dur)
-        # Popularity-first: the ALL-TIME most-viewed search comes FIRST -
-        # "the most popular video in the niche", whatever the channel. The
-        # fresh windows stay as fallbacks, never as the primary gate.
-        ("popular-evergreen", 3650, int(sc["min_views"]),
-         int(sc["min_duration"]), int(sc["max_duration"])),
+        # v3.1 MOMENTUM-FIRST: videos that are hot RIGHT NOW outrank all-time
+        # evergreen classics - proven current demand beats eternal classics
+        # (the audience moves on; a 7-year-old mega-hit is not "the most
+        # popular video of the moment"). Evergreen stays as the fallback.
         ("popular-year", 365, int(sc["min_views"]),
+         int(sc["min_duration"]), int(sc["max_duration"])),
+        ("popular-evergreen", 3650, int(sc["min_views"]),
          int(sc["min_duration"]), int(sc["max_duration"])),
         ("fresh-month", int(sc["recency_days"]), int(sc["min_views"]),
          int(sc["min_duration"]), int(sc["max_duration"])),
@@ -668,9 +672,9 @@ def discover(cfg=None, root=None, skip_ids=None):
     for attempt, (label, rec_days, min_views, min_dur, max_dur) in enumerate(attempts):
         sources = []
         queries = _pick_queries(cfg, attempt)
-        if attempt == 0:  # popularity-first: classic evergreen formulations first
-            queries = ["science full documentary", "space documentary full episode",
-                       "educational documentary full episode", "science documentary 1 hour"] + queries
+        if attempt == 0:  # momentum-first: current-year formulations first
+            queries = ["science documentary 2026", "space explained 2026",
+                       "science explained this year", "new science discovery"] + queries
         C.log("[scrape] stage %d/%d (%s): %d sources + %d rotating queries"
               % (attempt + 1, len(attempts), label, len(sources), len(queries)))
         for qi, q in enumerate(queries):

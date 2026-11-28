@@ -44,7 +44,7 @@ sources 100 % EN, audience ciblée US. Rien d'autre n'est jamais scrapé.
 | `vf_scrape.py` | Scraping « partout » multi-étages, scoring **popularité de la vidéo**, anti-réutilisation **permanente**, **détection stricte d'overlays** |
 | `vf_download.py` | Téléchargement full source (best ≤1080p) via yt-dlp |
 | `vf_transcribe.py` | Whisper (faster-whisper) sur audio 16 kHz, par chunks de 5 min |
-| `vf_analyze.py` | Choix du moment viral (LLM auto / heuristique) |
+| `vf_analyze.py` | Choix du moment viral — chaîne LLM Gemini → OpenAI → modèle open-source local (Ollama), heuristique en dernier recours |
 | `vf_tts.py` | Voix narration (edge-tts, voix US crédible) |
 | `vf_sync.py` | **v3 — synchro parfaite** : trim du silence de tête mesuré, mapping des WordBoundary TTS vers le clip, **QA en boucle fermée**, fallback alignement Whisper |
 | `vf_music.py` | Fond musical « Deep Storyteller » généré (aucune licence à gérer) |
@@ -171,6 +171,39 @@ run.bat rescue       -> watchdog local : flip des contrats privés périmés
 run.bat <url-youtube>-> pipeline manuel sur une URL précise
 ```
 
+## Moteurs LLM : Gemini → OpenAI → 100 % local (fallback ouvert)
+
+Le packaging (titre/description/tags/commentaire) et la détection du moment
+utilisent une **chaîne de providers** avec bascule automatique :
+
+1. **Gemini** — clé lue par `vf_common.gemini_key()` : d'abord le fichier
+   `gemini_key.txt` (racine du repo, **git-ignoré** ; une ligne
+   `GEMINI_API_KEY=...` fonctionne aussi), sinon la variable d'environnement
+   `GEMINI_API_KEY`. Le fichier **prime sur l'env** : une vieille clé env
+   périmée ne peut plus casser la production. Clés `AIza...` ET `AQ...`
+   acceptées (auth vérifiée en direct : `?key=` et `x-goog-api-key`).
+2. **OpenAI** — `OPENAI_API_KEY` (secours).
+3. **Modèle open-source local** — serveur Ollama sur
+   `http://127.0.0.1:11434` (aucune clé, aucun quota, aucune donnée envoyée) :
+
+```
+winget install Ollama.Ollama        # une fois
+ollama pull gemma3:4b               # open weights (~3.3 Go, multimodal)
+```
+
+Un provider qui échoue de façon fatale (clé rejetée, quota épuisé 429) est
+**écarté pour tout le reste du run** et la chaîne passe automatiquement au
+suivant — un quota Gemini brûlé ne dégrade plus la production.
+
+Config (`viralforge.toml`, section `[llm]`) : `local_enabled`,
+`local_base_url`, `local_model` (`gemma3:4b` par défaut), `local_timeout_s`,
+`local_keep_alive` (`30m` : le modèle reste chargé en RAM entre les appels
+d'un même run au lieu d'être rechargé du disque) et `local_num_predict`
+(`900` : plafonne les modèles « thinking » qui ruminent indéfiniment sur CPU).
+Overrides env : `VF_LOCAL_LLM_URL`, `VF_LOCAL_LLM_MODEL`,
+`VF_LOCAL_LLM_TIMEOUT_S`, `VF_LOCAL_LLM_NUM_PREDICT`,
+`VF_LOCAL_LLM_DISABLE=1`.
+
 ## Configuration
 
 Tout est dans `viralforge.toml` (commenté). Les valeurs par défaut du code
@@ -181,7 +214,8 @@ suffisent. Overrides utiles en CI : `VF_UPLOAD_PROXY` (proxy US),
 Aucun secret n'est versionné : `client_secret.json` / `token.json` sont
 détectés automatiquement (install AutoPipe locale, racine du repo, ou chemins
 de config) ; les clés LLM restent dans l'environnement
-(`GEMINI_API_KEY` / `OPENAI_API_KEY`).
+(`GEMINI_API_KEY` / `OPENAI_API_KEY`) ou dans `gemini_key.txt` git-ignoré
+(le fichier prime sur l'env — voir « Moteurs LLM » ci-dessus).
 
 ## Fichiers d'état (`data/`, commités par le CI)
 
