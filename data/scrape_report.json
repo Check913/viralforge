@@ -1,28 +1,16 @@
 {
-  "scraped_at": "2026-11-28T19:50:57.367322+00:00",
-  "elapsed_s": 597.2,
+  "scraped_at": "2026-11-28T20:23:13.009139+00:00",
+  "elapsed_s": 623.4,
   "niche": "Education & Science 🧪🧠 (Mind-Blowing Facts)",
   "language": "en",
-  "count": 2,
+  "count": 1,
   "ranked": [
-    {
-      "id": "BHEhxPuMmQI",
-      "url": "https://www.youtube.com/watch?v=BHEhxPuMmQI",
-      "title": "Physicist Brian Cox explains quantum physics in 22 minutes",
-      "channel": "Big Think",
-      "views": 4750040,
-      "likes": 68752,
-      "duration": 1338,
-      "upload_date": "20250403",
-      "score": 85.2,
-      "trusted_clean": false
-    },
     {
       "id": "46Xh7OFkkCE",
       "url": "https://www.youtube.com/watch?v=46Xh7OFkkCE",
       "title": "Animated Introduction to Cancer Biology (Full Documentary)",
       "channel": "CancerQuest-CJ",
-      "views": 1912595,
+      "views": 1912596,
       "likes": 13328,
       "duration": 727,
       "upload_date": "20131002",
