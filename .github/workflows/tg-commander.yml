@@ -151,3 +151,31 @@ jobs:
           VF_TG_CHAT: ${{ secrets.VF_TG_CHAT }}
           PYTHONIOENCODING: utf-8
         run: python vf_tg_manual.py --alert "La generation demandee via /generate a ECHOUE — aucun fichier produit (voir logs Actions tg-commander)."
+
+      # MEMOIRE ANTI-REUSE : la production enregistre la source utilisee dans
+      # data/used_videos.json. Sans ce commit, un run /generate oublie sa
+      # source -> le run suivant (generate OU publication) reprenait LA MEME
+      # video la plus populaire (bug constate 28/11 : BHEhxPuMmQI 3x).
+      - name: Commiter l'etat du bot (memoire anti-reuse)
+        if: always()
+        run: |
+          git config user.name "viralforge-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Etat inchange"
+          else
+            git commit -m "etat du bot (generate): $(date -u '+%Y-%m-%d %H:%M UTC')"
+          fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git pull --rebase --autostash -X theirs origin main \
+               && git push origin HEAD:main; then
+              ok=1; break
+            fi
+            echo "Race push (essai $i/5) -> nouvelle tentative"
+            sleep $((i * 5))
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo "WARN: push de l'etat echoue apres retries"
+          fi
