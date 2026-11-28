@@ -1,0 +1,148 @@
+# Commander Telegram de ViralForge : bouton /generate dans le menu du bot.
+#
+# Toutes les 5 min : capte les commandes Telegram (getUpdates). Depot PUBLIC
+# -> minutes gratuites. Quand /generate est recu du proprietaire :
+#   1. accuse reception envoye sur Telegram ;
+#   2. pipeline complet SANS AUCUNE publication (bot.py --auto --publish
+#      defer : pas d'upload YouTube, pas de quota API, aucune fenetre servee) ;
+#   3. la VIDEO produite + metadata complet partent sur Telegram (bot de
+#      secours) -> l'exploitant publie lui-meme dans YouTube Studio.
+# L'offset Telegram est persiste dans tg_state/ (commite, isole de data/).
+name: tg-commander
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: tg-commander
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Capte les commandes Telegram (getUpdates)
+        id: poll
+        env:
+          VF_TG_TOKEN: ${{ secrets.VF_TG_TOKEN }}
+          VF_TG_CHAT: ${{ secrets.VF_TG_CHAT }}
+          PYTHONIOENCODING: utf-8
+        run: python tg_poll.py
+
+      - name: Commiter l'offset Telegram
+        if: always()
+        run: |
+          git config user.name "viralforge-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p tg_state
+          git add -f tg_state 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Offset inchange"
+          else
+            git commit -m "tg offset $(date -u '+%Y-%m-%d %H:%M UTC')"
+          fi
+          ok=0
+          for i in 1 2 3; do
+            if git pull --rebase --autostash -X theirs origin main \
+               && git push origin HEAD:main; then
+              ok=1; break
+            fi
+            echo "Race push (essai $i/3) -> nouvelle tentative"
+            sleep $((i * 5))
+          done
+          if [ "$ok" -ne 1 ]; then echo "WARN: push offset rate (retente au prochain run)"; fi
+
+      # --- pipeline complet SEULEMENT si une commande /generate attend ---
+      - uses: actions/setup-python@v5
+        if: steps.poll.outputs.generate == 'yes'
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installer ffmpeg + polices
+        if: steps.poll.outputs.generate == 'yes'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fontconfig fonts-liberation
+          fc-cache -f
+
+      - name: Installer les dependances Python
+        if: steps.poll.outputs.generate == 'yes'
+        run: |
+          pip install -r requirements.txt
+          pip install bgutil-ytdlp-pot-provider
+          pip install --force-reinstall "yt-dlp[default] @ https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt-dlp.tar.gz"
+          python -m yt_dlp --version
+
+      - name: Installer Deno (runtime JS pour le challenge n de yt-dlp)
+        if: steps.poll.outputs.generate == 'yes'
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Restaurer le cache du fournisseur PO Token (bgutil)
+        if: steps.poll.outputs.generate == 'yes'
+        uses: actions/cache@v4
+        with:
+          path: bgutil-pot
+          key: bgutil-pot-v1-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            bgutil-pot-v1-${{ runner.os }}-
+
+      - name: Construire le fournisseur PO Token (bgutil)
+        if: steps.poll.outputs.generate == 'yes'
+        run: |
+          if [ -d bgutil-pot/server/build ] || [ -d bgutil-pot/server/dist ]; then
+            echo "bgutil deja construit (cache restaure)"
+          else
+            rm -rf bgutil-pot
+            git clone --depth 1 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git bgutil-pot
+            cd bgutil-pot/server && npm ci --silent && npx tsc
+          fi
+          echo "VF_POT_SERVER_HOME=$GITHUB_WORKSPACE/bgutil-pot/server" >> "$GITHUB_ENV"
+
+      - name: Restaurer les cookies YouTube (optionnel)
+        if: steps.poll.outputs.generate == 'yes'
+        env:
+          YT_COOKIES_B64: ${{ secrets.YT_COOKIES_B64 }}
+        run: |
+          if [ -n "$YT_COOKIES_B64" ]; then
+            echo "$YT_COOKIES_B64" | base64 -d > cookies.txt
+            echo "YT_COOKIES_FILE=$GITHUB_WORKSPACE/cookies.txt" >> "$GITHUB_ENV"
+          else
+            echo "Pas de secret YT_COOKIES_B64 -> mode anonyme (PO token + echelle de clients)"
+          fi
+
+      # GENERATION SANS PUBLICATION : --publish defer = production + package
+      # uniquement. Aucune API d'upload, aucun quota, aucune fenetre servee.
+      - name: Generer la video demandee (SANS publication)
+        if: steps.poll.outputs.generate == 'yes'
+        env:
+          PYTHONIOENCODING: utf-8
+          PYTHONUNBUFFERED: "1"
+        run: python bot.py --auto --out output --publish defer
+
+      - name: "Envoyer la video par Telegram (publication : NON)"
+        if: steps.poll.outputs.generate == 'yes'
+        env:
+          VF_TG_TOKEN: ${{ secrets.VF_TG_TOKEN }}
+          VF_TG_CHAT: ${{ secrets.VF_TG_CHAT }}
+          PYTHONIOENCODING: utf-8
+        run: |
+          python vf_tg_manual.py --produced-only --note "GENERE SUR DEMANDE via /generate — NON publie sur la chaine (aucune trace sur YouTube)."
+
+      - name: Alerte si la generation a echoue
+        if: failure() && steps.poll.outputs.generate == 'yes'
+        env:
+          VF_TG_TOKEN: ${{ secrets.VF_TG_TOKEN }}
+          VF_TG_CHAT: ${{ secrets.VF_TG_CHAT }}
+          PYTHONIOENCODING: utf-8
+        run: python vf_tg_manual.py --alert "La generation demandee via /generate a ECHOUE — aucun fichier produit (voir logs Actions tg-commander)."
