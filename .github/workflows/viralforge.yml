@@ -1,4 +1,5 @@
 # ViralForge 24/7 sur GitHub Actions - publication DIRECTEMENT PUBLIC.
+# (re-enregistrement des schedules : 2026-11-28 18:40 UTC, apres bascule public)
 #
 # UN job = UNE fenetre :
 #   H-20 (cron pregen) : le SCRAPE demarre tout de suite (pas d'attente de
