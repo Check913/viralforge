@@ -1,44 +1,20 @@
 {
-  "scraped_at": "2026-11-29T16:36:17.121466+00:00",
-  "elapsed_s": 571.3,
+  "scraped_at": "2026-11-29T17:00:46.850221+00:00",
+  "elapsed_s": 633.8,
   "niche": "Education & Science 🧪🧠 (Mind-Blowing Facts)",
   "language": "en",
-  "count": 3,
+  "count": 1,
   "ranked": [
-    {
-      "id": "AoyIj79D9o0",
-      "url": "https://www.youtube.com/watch?v=AoyIj79D9o0",
-      "title": "The biggest science breakthroughs of 2025",
-      "channel": "Science Magazine",
-      "views": 477687,
-      "likes": 6211,
-      "duration": 626,
-      "upload_date": "20260127",
-      "score": 77.5,
-      "trusted_clean": false
-    },
     {
       "id": "fgQLyqWaCbA",
       "url": "https://www.youtube.com/watch?v=fgQLyqWaCbA",
       "title": "Can Science Explain the Origin of Life?",
       "channel": "Stated Clearly",
-      "views": 1445984,
+      "views": 1445989,
       "likes": 24106,
       "duration": 431,
       "upload_date": "20140401",
       "score": 76.3,
-      "trusted_clean": false
-    },
-    {
-      "id": "kB0JA7jsqMw",
-      "url": "https://www.youtube.com/watch?v=kB0JA7jsqMw",
-      "title": "What is Environmental Science? Definition and Scope of the Field",
-      "channel": "Study.com",
-      "views": 503672,
-      "likes": 3457,
-      "duration": 246,
-      "upload_date": "20131231",
-      "score": 63.5,
       "trusted_clean": false
     }
   ]
