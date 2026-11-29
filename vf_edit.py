@@ -36,7 +36,48 @@ def cut_segment(src, start, dur, out_clip, has_audio=True):
     return out_clip
 
 
-def _video_chain(layout, fps, brand=None):
+# RETENTION EFFECTS (2026 Shorts research, distilled from top-performing
+# vertical videos): a slow punch-in zoom keeps a visual change on screen at
+# every frame, a saturation/contrast "color pop" makes the frame read in the
+# feed, and a soft vignette pulls the eye to the center. All applied BEFORE
+# the captions so text stays perfectly crisp. Defaults ON for EVERY video
+# (config [edit] can tune/disable - never regress silently).
+_DEFAULT_EFFECTS = {
+    "zoom": True,
+    "zoom_max": 1.08,        # max punch-in factor reached at the last frame
+    "saturation": 1.16,
+    "contrast": 1.05,
+    "vignette": True,
+}
+
+
+def _effects_chain(effects, fps, dur):
+    """Bounded ffmpeg filters for the retention effects ('' = no-op)."""
+    if not effects:
+        return ""
+    parts = []
+    if effects.get("zoom"):
+        zmax = min(max(float(effects.get("zoom_max", 1.08)), 1.0), 1.5)
+        frames = max(1, int(fps * float(dur)))
+        inc = (zmax - 1.0) / frames
+        # canonical video slow-zoom (d=1: one output frame per input frame,
+        # the zoom variable accumulates across frames); centered pivot
+        parts.append(
+            "zoompan=z='min(zoom+%.6f,%.4f)':x='iw/2-(iw/zoom/2)':"
+            "y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=%d"
+            % (inc, zmax, fps))
+    sat = float(effects.get("saturation", 0) or 0)
+    con = float(effects.get("contrast", 0) or 0)
+    if sat != 1.0 or con != 1.0:
+        parts.append("eq=saturation=%.3f:contrast=%.3f" % (sat, con))
+    if effects.get("vignette"):
+        parts.append("vignette=angle=PI/5")
+    if not parts:
+        return ""
+    return ",".join(parts) + ","
+
+
+def _video_chain(layout, fps, brand=None, effects=None, dur=0.0):
     """brand=None | (input_idx, x_expr, y_expr, fade_in_s, opacity)."""
     if layout == "crop":
         head = ("[0:v]crop='min(iw,ih*9/16)':'min(ih,iw*16/9)',scale=1080:1920")
@@ -50,10 +91,12 @@ def _video_chain(layout, fps, brand=None):
         head = ("[0:v]scale=108:192:force_original_aspect_ratio=increase,crop=108:192,"
                 "boxblur=8:1,eq=brightness=-0.05,scale=1080:1920[bg];"
                 "[0:v]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2[v1];[v1]")
-    tail = "ass=captions.ass:fontsdir=fonts,fps=%d,setsar=1,format=yuv420p[vout]" % fps
+    tail = _effects_chain(effects, fps, dur) + \
+        "ass=captions.ass:fontsdir=fonts,fps=%d,setsar=1,format=yuv420p[vout]" % fps
     if brand:
         idx, x, y, fade, opacity = brand
-        tail = ("ass=captions.ass:fontsdir=fonts,fps=%d,setsar=1[vcap];"
+        tail = (_effects_chain(effects, fps, dur) +
+                "ass=captions.ass:fontsdir=fonts,fps=%d,setsar=1[vcap];"
                 "[%d:v]format=rgba,fade=t=in:st=0.15:d=%.2f:alpha=1,"
                 "colorchannelmixer=aa=%.2f[brandwm];"
                 "[vcap][brandwm]overlay=x='%s':y=%s:format=auto,format=yuv420p[vout]"
@@ -128,7 +171,7 @@ def _audio_chain(audio_src, music_idx, voice_idx, dur, orig_vol, mus_vol,
 def render_final(clip, music, voice, out_mp4, dur, layout="blur", fps=30,
                  orig_vol=0.0, mus_vol=0.16, vo_delay=0.0, brand=None,
                  duck_original=True, mus_start=0.0, mus_fade_in=0.0,
-                 mus_fade_out=0.0):
+                 mus_fade_out=0.0, effects=None):
     """clip/music/voice/captions.ass/fonts must share the same cwd (relative paths).
 
     vo_delay: silence (seconds) prepended to the voice track. Must equal the
@@ -185,7 +228,9 @@ def render_final(clip, music, voice, out_mp4, dur, layout="blur", fps=30,
         brand_spec = (idx, bx, by, bfade, bop)
         idx += 1
 
-    graph = _video_chain(layout, fps, brand_spec) + ";\n" + _audio_chain(audio_src, music_idx, voice_idx, dur,
+    if effects is None:
+        effects = dict(_DEFAULT_EFFECTS)
+    graph = _video_chain(layout, fps, brand_spec, effects, dur) + ";\n" + _audio_chain(audio_src, music_idx, voice_idx, dur,
                                                                          orig_vol, mus_vol, vo_delay=vo_delay,
                                                                          duck_original=duck_original,
                                                                          mus_start=mus_start,

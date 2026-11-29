@@ -131,6 +131,16 @@ jobs:
       # Fallback LLM local sur le runner : Ollama + modele open weights si la
       # cle Gemini manque/est rejetee/quota mort. continue-on-error : jamais
       # rouge a cause du secours (retombee sur l'heuristique).
+      # LE CERVEAU (vf_learn) : apprend des top Shorts actuels de la niche et
+      # mesure nos propres videos publiees (zero quota API). Les lecons sont
+      # commitees avec data/ a la fin du job = memoire permanente.
+      # continue-on-error : le cerveau ne doit JAMAIS bloquer la production.
+      - name: Cerveau (apprendre des top Shorts + de nos videos)
+        if: steps.poll.outputs.generate == 'yes' || inputs.force_generate == true
+        continue-on-error: true
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python vf_learn.py
       - name: Fallback LLM local (Ollama, open weights)
         if: steps.poll.outputs.generate == 'yes' || inputs.force_generate == true
         continue-on-error: true

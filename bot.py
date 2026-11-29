@@ -20,6 +20,7 @@ English-only sources, US audience. See vf_scrape.py for the source filters
 """
 import argparse
 import json
+import os
 import shutil
 import sys
 import time
@@ -32,6 +33,7 @@ import vf_common as C
 import vf_config
 import vf_download as DL
 import vf_edit as ED
+import vf_learn as LE
 import vf_meta as M
 import vf_music as MU
 import vf_scrape as SC
@@ -395,13 +397,23 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
     # accepted it (a remembered-then-rejected title would block itself)
     US.remember_title(title, vf_config.ROOT)
 
+    # RETENTION EFFECTS (cfg [edit], defaults ON): punch-in zoom + color pop
+    # + vignette - the 2026 Shorts-retention playbook applied to EVERY video.
+    econf = cfg.get("edit", {}) or {}
     final = ED.render_final(clip, music, voice_path, outdir / "final_short.mp4",
                             final_dur, layout=args.layout, fps=args.fps,
                             orig_vol=args.original_volume, mus_vol=args.music_volume,
                             vo_delay=args.t0, brand=brand,
                             mus_start=music_start,
                             mus_fade_in=float(mconf.get("fade_in_s", 1.0)),
-                            mus_fade_out=float(mconf.get("fade_out_s", 2.0)))
+                            mus_fade_out=float(mconf.get("fade_out_s", 2.0)),
+                            effects={
+                                "zoom": bool(econf.get("zoom", True)),
+                                "zoom_max": float(econf.get("zoom_max", 1.08)),
+                                "saturation": float(econf.get("saturation", 1.16)),
+                                "contrast": float(econf.get("contrast", 1.05)),
+                                "vignette": bool(econf.get("vignette", True)),
+                            })
     C.log("Render OK: %s (%.1fs, voice %.1fs + %.2fs pad)"
           % (final, final_dur, voice_dur, end_pad))
 
@@ -463,6 +475,15 @@ def publish_now(production, cfg):
         caption_srt=production.get("caption_srt"),
         thumbnail_path=production.get("thumbnail") or None)
     ok = vf_upload.verify_public(vid, cfg)
+    # feed the brain: EVERY published video becomes a measurable experiment
+    # (idempotent, non-blocking - a bookkeeping failure can never lose a video)
+    if os.environ.get("VF_LEARN", "1") != "0":
+        try:
+            LE.record_upload(vid, production.get("title", ""),
+                             engine=production.get("packaging_engine"),
+                             duration=production.get("final_duration"))
+        except Exception as exc:  # noqa: BLE001
+            C.log("[learn] record_upload failed (non-blocking): %s" % str(exc)[:120])
     return {"youtube_id": vid, "verified_public": ok}
 
 
@@ -551,6 +572,17 @@ def main():
         args.fps = int(pl.get("fps", args.fps))
         args.music_volume = float(pl.get("music_volume", args.music_volume))
         args.original_volume = float(pl.get("original_volume", args.original_volume))
+
+    # THE BRAIN (vf_learn): before producing anything, harvest what the top
+    # Shorts of the niche do RIGHT NOW, measure our own published videos,
+    # derive evidence-based lessons, and inject them into EVERY LLM prompt.
+    # VF_LEARN=0 disables. Never blocks the pipeline.
+    if args.auto and os.environ.get("VF_LEARN", "1") != "0":
+        try:
+            LE.learn_cycle()
+            M.set_guidance(LE.guidance_text())
+        except Exception as exc:  # noqa: BLE001
+            C.log("[learn] cycle skipped (non-blocking): %s" % str(exc)[:140])
 
     if args.auto:
         if not args.url:

@@ -306,6 +306,18 @@ jobs:
       # quand la fenetre est servee (les crons skips ne paient rien).
       # continue-on-error : une installation ratee retombe sur l'heuristique
       # (jamais rouge a cause du secours).
+      # LE CERVEAU (vf_learn) : scraper les top Shorts actuels de la niche,
+      # mesurer NOS propres videos publiees (yt-dlp, zero quota API), deriver
+      # des lecons basees sur des preuves -> data/knowledge.json +
+      # data/lessons.json + data/performance.json (commit fin de job =
+      # memoire permanente, le bot ne repart jamais de zero).
+      # continue-on-error : le cerveau ne doit JAMAIS bloquer la production.
+      - name: Cerveau (apprendre des top Shorts + de nos videos)
+        if: steps.gate.outputs.go == 'yes'
+        continue-on-error: true
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python vf_learn.py
       - name: Fallback LLM local (Ollama, open weights)
         if: steps.gate.outputs.go == 'yes'
         continue-on-error: true

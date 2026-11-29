@@ -338,8 +338,28 @@ VIDEO TITLE: %s
 Return strict JSON: {"title":"...","description":"...","tags":"...","comment":"..."}"""
 
 
+# LEARNED GUIDANCE (vf_learn): what the scraped niche winners do + what OUR
+# own published videos measurably won with. Injected into EVERY LLM prompt so
+# every new video is produced by a bot that knows its own track record.
+_GUIDANCE = ""
+
+
+def set_guidance(text):
+    global _GUIDANCE
+    _GUIDANCE = str(text or "")[:1600]
+
+
+def _with_guidance(prompt):
+    if not _GUIDANCE:
+        return prompt
+    return (prompt + "\n\nLEARNED GUIDANCE (measured on top Shorts of this "
+            "niche and on OUR OWN published videos - follow it when it does "
+            "not conflict with the rules above):\n" + _GUIDANCE)
+
+
 def llm_packaging(moment, video_title):
-    prompt = LLM_PACK_PROMPT % (moment["text"][:6000], video_title)
+    prompt = _with_guidance(
+        LLM_PACK_PROMPT % (moment["text"][:6000], video_title))
     from vf_analyze import _llm_request
     data = _llm_request(prompt)
     out = {
@@ -471,7 +491,8 @@ def heuristic_commentary(moment, clip_dur=40.0):
 
 def llm_commentary(moment):
     from vf_analyze import _llm_request
-    data = _llm_request(COMMENTARY_LLM_PROMPT % moment["text"][:6000])
+    data = _llm_request(
+        _with_guidance(COMMENTARY_LLM_PROMPT % moment["text"][:6000]))
     text = str(data.get("commentary", "")).strip()
     if not text:
         raise RuntimeError("LLM commentary empty")

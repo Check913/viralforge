@@ -266,3 +266,31 @@ règles YouTube : vérifie les claim/Content ID, reste dans les limites de
 l'usage rationnel de ta juridiction et assume la responsabilité de tes
 publications. Utilise-le sur tes propres chaînes et avec les autorisations
 nécessaires.
+
+
+## Cerveau autonome (vf_learn) + effets de retention
+
+Le bot apprend tout seul, sans aucune intervention humaine :
+
+- **Harvest** : `vf_learn.py` scrape (yt-dlp, zero quota API) les top Shorts ACTUELS de
+  la niche (region US, anglais) et en distille les patterns gagnants (longueur de
+  titre medienne, taux d'emoji/questions/nombres, chaines qui gagnent en boucle)
+  -> `data/knowledge.json`.
+- **Mesure de nos propres videos** : chaque video publiee est enregistree
+  (`data/performance.json`, chemins scheduler ET publish direct, idempotent) et ses
+  vues/likes/commentaires remontes via yt-dlp metadata (ZERO quota YouTube API).
+- **Lecons basees sur des preuves** : comparees par groupe (titre question vs
+  declaratif, LLM vs heuristique, duree) uniquement avec >= 2 echantillons et un
+  ecart > 20 % -> `data/lessons.json`. Additives, jamais effacees = jamais de regression.
+- **Guidance injectee partout** : le texte appris est ajoute a CHAQUE prompt LLM
+  (packaging + commentary) -> chaque nouvelle video est produite par un bot qui sait
+  ce qui a deja marche (et ce qui a echoue).
+- **Effets de retention** (recherche 2026 sur les Shorts, appliques a TOUTES les
+  videos, config `[edit]`) : punch-in zoom lent (`zoompan`), color pop
+  (`eq=saturation=1.16:contrast=1.05`), vignette — appliques AVANT les sous-titres
+  pour un texte toujours net. Changeables dans `viralforge.toml`, jamais en silence.
+- Etape CI `Cerveau` (continue-on-error) dans `viralforge.yml` et `tg-commander.yml` ;
+  `data/knowledge.json`, `data/lessons.json`, `data/performance.json` sont committees
+  a la fin de chaque run = memoire PERMANENTE, le bot ne repart jamais de zero.
+- Garde de fraeicheur : le scraping ne se relance que si la connaissance a > 20 h ;
+  `VF_LEARN=0` desactive tout (tests), et aucun echec du cerveau ne bloque une production.

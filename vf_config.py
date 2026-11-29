@@ -190,6 +190,18 @@ DEFAULTS = {
         "request_pacing_s": 0.45,    # anti-ban pacing for ncs.io requests
         "yt_source_channels": ["https://www.youtube.com/@NoCopyrightSounds/videos"],
     },
+    "edit": {
+        # RETENTION EFFECTS applied to EVERY video (2026 Shorts research):
+        # slow punch-in zoom (a visual change on every frame), color pop
+        # (saturation/contrast lift so the frame reads in the feed) and a
+        # soft vignette (eye locked center-screen). Applied BEFORE captions
+        # so text stays crisp. Tunable/disable-able here - never silently.
+        "zoom": True,
+        "zoom_max": 1.08,          # punch-in factor reached at the last frame
+        "saturation": 1.16,
+        "contrast": 1.05,
+        "vignette": True,
+    },
     "thumbnail": {
         "enabled": True,               # auto thumbnail (best frame + hook)
     },
