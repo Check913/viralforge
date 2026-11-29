@@ -1,20 +1,20 @@
 {
-  "scraped_at": "2026-11-29T15:10:48.163039+00:00",
-  "elapsed_s": 585.4,
+  "scraped_at": "2026-11-29T16:36:17.121466+00:00",
+  "elapsed_s": 571.3,
   "niche": "Education & Science 🧪🧠 (Mind-Blowing Facts)",
   "language": "en",
-  "count": 4,
+  "count": 3,
   "ranked": [
     {
-      "id": "uZHRO7Bdmwg",
-      "url": "https://www.youtube.com/watch?v=uZHRO7Bdmwg",
-      "title": "Life’s Biggest Philosophical Questions Explained in 13 Minutes",
-      "channel": "Easily Explained",
-      "views": 879990,
-      "likes": 14198,
-      "duration": 794,
-      "upload_date": "20250208",
-      "score": 77.2,
+      "id": "AoyIj79D9o0",
+      "url": "https://www.youtube.com/watch?v=AoyIj79D9o0",
+      "title": "The biggest science breakthroughs of 2025",
+      "channel": "Science Magazine",
+      "views": 477687,
+      "likes": 6211,
+      "duration": 626,
+      "upload_date": "20260127",
+      "score": 77.5,
       "trusted_clean": false
     },
     {
@@ -22,7 +22,7 @@
       "url": "https://www.youtube.com/watch?v=fgQLyqWaCbA",
       "title": "Can Science Explain the Origin of Life?",
       "channel": "Stated Clearly",
-      "views": 1445979,
+      "views": 1445984,
       "likes": 24106,
       "duration": 431,
       "upload_date": "20140401",
@@ -30,27 +30,15 @@
       "trusted_clean": false
     },
     {
-      "id": "Otim2mDjsYM",
-      "url": "https://www.youtube.com/watch?v=Otim2mDjsYM",
-      "title": "Top 17 New Technology Trends That Will Define 2026",
-      "channel": "AI Uncovered",
-      "views": 865620,
-      "likes": 8744,
-      "duration": 729,
-      "upload_date": "20250730",
-      "score": 75.2,
-      "trusted_clean": false
-    },
-    {
-      "id": "7Vhu433hkys",
-      "url": "https://www.youtube.com/watch?v=7Vhu433hkys",
-      "title": "The most dangerous elements on the periodic table - Shannon Odell",
-      "channel": "TED-Ed",
-      "views": 1056368,
-      "likes": 20676,
-      "duration": 278,
-      "upload_date": "20240806",
-      "score": 74.9,
+      "id": "kB0JA7jsqMw",
+      "url": "https://www.youtube.com/watch?v=kB0JA7jsqMw",
+      "title": "What is Environmental Science? Definition and Scope of the Field",
+      "channel": "Study.com",
+      "views": 503672,
+      "likes": 3457,
+      "duration": 246,
+      "upload_date": "20131231",
+      "score": 63.5,
       "trusted_clean": false
     }
   ]
