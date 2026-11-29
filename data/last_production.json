@@ -1,13 +1,13 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/Otim2mDjsYM/final_short.mp4",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/fgQLyqWaCbA/final_short.mp4",
   "title": "💰 Why the ocean matters more than you think",
-  "description": "💰 Why the ocean matters more than you think\n\nBy 2026, there'll be over 30 billion IoT devices.\n\n🔔 Subscribe for a new science fact every day.\n\n#shorts #extendedreality #realityspaces\n\nSource video: \"Top 17 New Technology Trends That Will Define 2026\" (AI Uncovered) - watch the full video on YouTube.\n— WONDARIUM",
+  "description": "💰 Why the ocean matters more than you think\n\nBut how did those first reproducing creatures come about?\n\n🔔 Subscribe for a new science fact every day.\n\n#shorts #lifeforms #newtraits\n\nSource video: \"Can Science Explain the Origin of Life?\" (Stated Clearly) - watch the full video on YouTube.\n— WONDARIUM",
   "tags": [
-    "extended reality",
-    "reality spaces",
-    "around number",
-    "billion iot",
-    "bit literally",
+    "life forms",
+    "new traits",
+    "alive today",
+    "allowing relatively",
+    "appeared roughly",
     "shorts",
     "education",
     "science",
@@ -27,25 +27,25 @@
     "science explained",
     "education 2026"
   ],
-  "comment": "Be honest - did you already know this? 👇",
+  "comment": "Which part surprised you the most? 👇",
   "packaging_engine": "heuristic",
-  "caption_srt": "output/Otim2mDjsYM/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=Otim2mDjsYM",
-  "source_title": "Top 17 New Technology Trends That Will Define 2026",
-  "source_channel": "AI Uncovered",
+  "caption_srt": "output/fgQLyqWaCbA/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=fgQLyqWaCbA",
+  "source_title": "Can Science Explain the Origin of Life?",
+  "source_channel": "Stated Clearly",
   "channel": "WONDARIUM",
   "channel_handle": "@unspoken1cases",
   "moment": {
-    "start": 70.82,
-    "dur": 39.14
+    "start": 40.4,
+    "dur": 55.580000000000005
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/Otim2mDjsYM/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/fgQLyqWaCbA/thumb.png",
   "sync_report": {
     "engine": "edge-tts WordBoundary",
-    "leading_silence_shift": 0.124,
+    "leading_silence_shift": 0.041,
     "t0": 0.25,
-    "audio_end": 7.892,
-    "words": 17,
+    "audio_end": 8.119,
+    "words": 21,
     "qa": {
       "onsets": 17,
       "covered": 17,
@@ -56,26 +56,26 @@
     }
   },
   "music": {
-    "key": "ncs:royalty",
+    "key": "ncs:onandon",
     "source": "ncs",
-    "slug": "Royalty",
-    "title": "Royalty",
+    "slug": "onandon",
+    "title": "On & On (feat. Daniel Levi)",
     "artists": [
-      "Egzod",
-      "Maestro Chives",
-      "Neoni"
+      "Jéja",
+      "Daniel Levi",
+      "Cartoon"
     ],
-    "ncs_downloads": 800174,
-    "spotify_plays": 722975949,
-    "genre": "Trap",
-    "mood": "Mysterious",
-    "duration": 224.0,
-    "page_url": "https://ncs.io/Royalty",
-    "instrumental_url": "https://ncs.io/api/download/royalty?v=instrumental",
-    "file": "ncs_Royalty.inst.mp3",
+    "ncs_downloads": 701402,
+    "spotify_plays": 608759202,
+    "genre": "Dance-Pop",
+    "mood": "Floating",
+    "duration": 207.0,
+    "page_url": "https://ncs.io/onandon",
+    "instrumental_url": "",
+    "file": "ncs_onandon.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
-  "voice_duration": 7.892,
+  "voice_duration": 8.119,
   "final_duration": 24.0,
-  "created_at": "2026-11-29T14:21:33Z"
+  "created_at": "2026-11-29T15:14:47Z"
 }
