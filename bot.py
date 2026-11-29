@@ -400,6 +400,12 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
     # RETENTION EFFECTS (cfg [edit], defaults ON): punch-in zoom + color pop
     # + vignette - the 2026 Shorts-retention playbook applied to EVERY video.
     econf = cfg.get("edit", {}) or {}
+    # visible CI proof of exactly which retention effects this render uses
+    C.log("Effects: zoom=%s(zmax=%.2f) sat=%.2f con=%.2f vignette=%s"
+          % (bool(econf.get("zoom", True)), float(econf.get("zoom_max", 1.08)),
+             float(econf.get("saturation", 1.16)),
+             float(econf.get("contrast", 1.05)),
+             bool(econf.get("vignette", True))))
     final = ED.render_final(clip, music, voice_path, outdir / "final_short.mp4",
                             final_dur, layout=args.layout, fps=args.fps,
                             orig_vol=args.original_volume, mus_vol=args.music_volume,
@@ -580,7 +586,10 @@ def main():
     if args.auto and os.environ.get("VF_LEARN", "1") != "0":
         try:
             LE.learn_cycle()
-            M.set_guidance(LE.guidance_text())
+            guidance = LE.guidance_text()
+            M.set_guidance(guidance)
+            # visible CI proof that every prompt now carries the learned state
+            C.log("[learn] guidance injected (%d chars)" % len(guidance))
         except Exception as exc:  # noqa: BLE001
             C.log("[learn] cycle skipped (non-blocking): %s" % str(exc)[:140])
 
