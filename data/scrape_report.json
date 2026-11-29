@@ -1,20 +1,20 @@
 {
-  "scraped_at": "2026-11-29T17:00:46.850221+00:00",
-  "elapsed_s": 633.8,
+  "scraped_at": "2026-11-29T17:49:56.397324+00:00",
+  "elapsed_s": 632.9,
   "niche": "Education & Science 🧪🧠 (Mind-Blowing Facts)",
   "language": "en",
   "count": 1,
   "ranked": [
     {
-      "id": "fgQLyqWaCbA",
-      "url": "https://www.youtube.com/watch?v=fgQLyqWaCbA",
-      "title": "Can Science Explain the Origin of Life?",
-      "channel": "Stated Clearly",
-      "views": 1445989,
-      "likes": 24106,
-      "duration": 431,
-      "upload_date": "20140401",
-      "score": 76.3,
+      "id": "pSHVbLPWA28",
+      "url": "https://www.youtube.com/watch?v=pSHVbLPWA28",
+      "title": "How Big is The Universe?",
+      "channel": "Science Time",
+      "views": 15721149,
+      "likes": 170019,
+      "duration": 669,
+      "upload_date": "20240203",
+      "score": 86.1,
       "trusted_clean": false
     }
   ]
