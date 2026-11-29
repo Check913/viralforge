@@ -1,13 +1,13 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/KBIXQ-jG9wQ/final_short.mp4",
-  "title": "🔬 Why the ocean matters more than you think",
-  "description": "🔬 Why the ocean matters more than you think\n\nsatellites, AST has already made history with the first -ever space -based voice call and 5G connection from\n\n🔔 Subscribe for a new science fact every day.\n\n#shorts #basedvoice #everspace\n\nSource video: \"15 Technologies That Will Change The World\" (99Techspot) - watch the full video on YouTube.\n— WONDARIUM",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/fgQLyqWaCbA/final_short.mp4",
+  "title": "💰 Why the ocean matters more than you think",
+  "description": "💰 Why the ocean matters more than you think\n\nBut how did those first reproducing creatures come about?\n\n🔔 Subscribe for a new science fact every day.\n\n#shorts #lifeforms #newtraits\n\nSource video: \"Can Science Explain the Origin of Life?\" (Stated Clearly) - watch the full video on YouTube.\n— WONDARIUM",
   "tags": [
-    "based voice",
-    "ever space",
-    "ever stopping",
-    "heart rate",
-    "satellites ast",
+    "life forms",
+    "new traits",
+    "alive today",
+    "allowing relatively",
+    "appeared roughly",
     "shorts",
     "education",
     "science",
@@ -27,35 +27,35 @@
     "science explained",
     "education 2026"
   ],
-  "comment": "What should we break down next? 👇",
+  "comment": "Which part surprised you the most? 👇",
   "packaging_engine": "heuristic",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/KBIXQ-jG9wQ/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=KBIXQ-jG9wQ",
-  "source_title": "15 Technologies That Will Change The World",
-  "source_channel": "99Techspot",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/fgQLyqWaCbA/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=fgQLyqWaCbA",
+  "source_title": "Can Science Explain the Origin of Life?",
+  "source_channel": "Stated Clearly",
   "channel": "WONDARIUM",
   "channel_handle": "@unspoken1cases",
   "moment": {
-    "start": 735.0,
-    "dur": 58.0
+    "start": 40.4,
+    "dur": 55.580000000000005
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/KBIXQ-jG9wQ/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/fgQLyqWaCbA/thumb.png",
   "sync_report": {
     "engine": "edge-tts WordBoundary",
-    "leading_silence_shift": 0.118,
+    "leading_silence_shift": 0.041,
     "t0": 0.25,
-    "audio_end": 16.538,
-    "words": 36,
+    "audio_end": 8.119,
+    "words": 21,
     "qa": {
-      "onsets": 40,
-      "covered": 40,
+      "onsets": 17,
+      "covered": 17,
       "coverage": 1.0,
       "max_start_dev": 0.0,
       "tolerance": 0.35,
       "pass": true
     }
   },
-  "voice_duration": 16.538,
+  "voice_duration": 8.119,
   "final_duration": 24.0,
-  "created_at": "2026-11-29T11:38:25Z"
+  "created_at": "2026-11-29T12:06:13Z"
 }
