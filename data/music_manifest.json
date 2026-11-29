@@ -1,0 +1,406 @@
+{
+ "built_at": "2026-11-29T14:08:27Z",
+ "built_at_ts": 1795961307.1666238,
+ "notes": [],
+ "tracks": [
+  {
+   "key": "ncs:cradles",
+   "source": "ncs",
+   "slug": "Cradles",
+   "title": "Cradles",
+   "artists": [
+    "Sub Urban"
+   ],
+   "ncs_downloads": 280647,
+   "spotify_plays": 999611169,
+   "genre": "",
+   "mood": "",
+   "duration": 210.0,
+   "page_url": "https://ncs.io/Cradles",
+   "instrumental_url": "https://ncs.io/api/download/cradles?v=instrumental"
+  },
+  {
+   "key": "ncs:royalty",
+   "source": "ncs",
+   "slug": "Royalty",
+   "title": "Royalty",
+   "artists": [
+    "Egzod",
+    "Maestro Chives",
+    "Neoni"
+   ],
+   "ncs_downloads": 800174,
+   "spotify_plays": 722975949,
+   "genre": "Trap",
+   "mood": "Mysterious",
+   "duration": 224.0,
+   "page_url": "https://ncs.io/Royalty",
+   "instrumental_url": "https://ncs.io/api/download/royalty?v=instrumental"
+  },
+  {
+   "key": "ncs:onandon",
+   "source": "ncs",
+   "slug": "onandon",
+   "title": "On & On (feat. Daniel Levi)",
+   "artists": [
+    "Jéja",
+    "Daniel Levi",
+    "Cartoon"
+   ],
+   "ncs_downloads": 701402,
+   "spotify_plays": 608759202,
+   "genre": "Dance-Pop",
+   "mood": "Floating",
+   "duration": 207.0,
+   "page_url": "https://ncs.io/onandon",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:fearless2",
+   "source": "ncs",
+   "slug": "Fearless2",
+   "title": "Fearless Pt. II (feat. Chris Linton)",
+   "artists": [
+    "Lost Sky",
+    "Chris Linton"
+   ],
+   "ncs_downloads": 329931,
+   "spotify_plays": 353830317,
+   "genre": "Trap",
+   "mood": "Mysterious",
+   "duration": 194.0,
+   "page_url": "https://ncs.io/Fearless2",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:mortals",
+   "source": "ncs",
+   "slug": "mortals",
+   "title": "Mortals (feat. Laura Brehm)",
+   "artists": [
+    "Warriyo",
+    "Laura Brehm"
+   ],
+   "ncs_downloads": 672753,
+   "spotify_plays": 211351367,
+   "genre": "Trap",
+   "mood": "Sneaking",
+   "duration": 228.0,
+   "page_url": "https://ncs.io/mortals",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:skyhigh",
+   "source": "ncs",
+   "slug": "skyhigh",
+   "title": "Sky High",
+   "artists": [
+    "Elektronomia"
+   ],
+   "ncs_downloads": 380256,
+   "spotify_plays": 89490026,
+   "genre": "Melodic House",
+   "mood": "Suspense",
+   "duration": 236.0,
+   "page_url": "https://ncs.io/skyhigh",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:invincible",
+   "source": "ncs",
+   "slug": "invincible",
+   "title": "Invincible",
+   "artists": [
+    "DEAF KEV",
+    "angelrot"
+   ],
+   "ncs_downloads": 273664,
+   "spotify_plays": 130439184,
+   "genre": "Melodic Dubstep",
+   "mood": "Floating",
+   "duration": 273.0,
+   "page_url": "https://ncs.io/invincible",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:symbolism",
+   "source": "ncs",
+   "slug": "symbolism",
+   "title": "Symbolism",
+   "artists": [
+    "Electro-Light"
+   ],
+   "ncs_downloads": 170227,
+   "spotify_plays": 63440575,
+   "genre": "Trap",
+   "mood": "Floating",
+   "duration": 291.0,
+   "page_url": "https://ncs.io/symbolism",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:saygoodbye",
+   "source": "ncs",
+   "slug": "SayGoodbye",
+   "title": "Say Goodbye (feat. Marvin Divine)",
+   "artists": [
+    "Unknown Brain",
+    "Marvin Divine"
+   ],
+   "ncs_downloads": 183065,
+   "spotify_plays": 40737435,
+   "genre": "Future Trap",
+   "mood": "Heavy",
+   "duration": 230.0,
+   "page_url": "https://ncs.io/SayGoodbye",
+   "instrumental_url": "https://ncs.io/api/download/saygoodbye?v=instrumental"
+  },
+  {
+   "key": "ncs:weaknessprismo",
+   "source": "ncs",
+   "slug": "weaknessprismo",
+   "title": "Weakness",
+   "artists": [
+    "Prismo"
+   ],
+   "ncs_downloads": 25988,
+   "spotify_plays": 36245641,
+   "genre": "Future Bass",
+   "mood": "Elegant",
+   "duration": 198.0,
+   "page_url": "https://ncs.io/weaknessprismo",
+   "instrumental_url": "https://ncs.io/api/download/weaknessprismo?v=instrumental"
+  },
+  {
+   "key": "ncs:crossedtheline",
+   "source": "ncs",
+   "slug": "CrossedTheLine",
+   "title": "Crossed The Line",
+   "artists": [
+    "Vosai",
+    "Facading",
+    "Linn Sandin"
+   ],
+   "ncs_downloads": 22750,
+   "spotify_plays": 24890290,
+   "genre": "",
+   "mood": "",
+   "duration": 147.0,
+   "page_url": "https://ncs.io/CrossedTheLine",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:high2",
+   "source": "ncs",
+   "slug": "High2",
+   "title": "High (feat. Aleesia)",
+   "artists": [
+    "JPB",
+    "Aleesia"
+   ],
+   "ncs_downloads": 42623,
+   "spotify_plays": 16476964,
+   "genre": "Trap",
+   "mood": "Eccentric",
+   "duration": 149.0,
+   "page_url": "https://ncs.io/High2",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:popsicle",
+   "source": "ncs",
+   "slug": "Popsicle",
+   "title": "Popsicle",
+   "artists": [
+    "LFZ"
+   ],
+   "ncs_downloads": 46821,
+   "spotify_plays": 10173849,
+   "genre": "Melodic House",
+   "mood": "Glamorous",
+   "duration": 266.0,
+   "page_url": "https://ncs.io/Popsicle",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:badhabit",
+   "source": "ncs",
+   "slug": "badhabit",
+   "title": "Bad Habit (feat. Zaug)",
+   "artists": [
+    "Zaug",
+    "Jéja"
+   ],
+   "ncs_downloads": 19338,
+   "spotify_plays": 11250747,
+   "genre": "House",
+   "mood": "Happy",
+   "duration": 148.0,
+   "page_url": "https://ncs.io/badhabit",
+   "instrumental_url": "https://ncs.io/api/download/badhabit?v=instrumental"
+  },
+  {
+   "key": "ncs:maskedraver",
+   "source": "ncs",
+   "slug": "maskedraver",
+   "title": "Masked Raver",
+   "artists": [
+    "Vexento"
+   ],
+   "ncs_downloads": 9578,
+   "spotify_plays": 6605327,
+   "genre": "Melodic House",
+   "mood": "Floating",
+   "duration": 283.0,
+   "page_url": "https://ncs.io/maskedraver",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:miffycafe",
+   "source": "ncs",
+   "slug": "miffycafe",
+   "title": "miffy cafe",
+   "artists": [
+    "sakuracloud"
+   ],
+   "ncs_downloads": 18668,
+   "spotify_plays": 1610490,
+   "genre": "",
+   "mood": "",
+   "duration": 158.0,
+   "page_url": "https://ncs.io/miffycafe",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:deepinparis",
+   "source": "ncs",
+   "slug": "deepinparis",
+   "title": "Deep In Paris",
+   "artists": [
+    "LXNDER"
+   ],
+   "ncs_downloads": 3823,
+   "spotify_plays": 935794,
+   "genre": "House",
+   "mood": "Floating",
+   "duration": 190.0,
+   "page_url": "https://ncs.io/deepinparis",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:feeltherush",
+   "source": "ncs",
+   "slug": "feeltherush",
+   "title": "FEEL THE RUSH",
+   "artists": [
+    "tonytonychopper999"
+   ],
+   "ncs_downloads": 2348,
+   "spotify_plays": 157328,
+   "genre": "Complextro",
+   "mood": "Elegant",
+   "duration": 171.0,
+   "page_url": "https://ncs.io/feeltherush",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:allbefore",
+   "source": "ncs",
+   "slug": "allbefore",
+   "title": "ALL BEFORE",
+   "artists": [
+    "DJ PUMA"
+   ],
+   "ncs_downloads": 2322,
+   "spotify_plays": 62269,
+   "genre": "",
+   "mood": "",
+   "duration": 125.0,
+   "page_url": "https://ncs.io/allbefore",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:canthelpmyself",
+   "source": "ncs",
+   "slug": "canthelpmyself",
+   "title": "can't help myself",
+   "artists": [
+    "TWISTED",
+    "hxrtly"
+   ],
+   "ncs_downloads": 1231,
+   "spotify_plays": 0,
+   "genre": "",
+   "mood": "",
+   "duration": 122.0,
+   "page_url": "https://ncs.io/canthelpmyself",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:makememovefeatkarraalximoremix",
+   "source": "ncs",
+   "slug": "makememovefeatkarraalximoremix",
+   "title": "Make Me Move (feat. KARRA) (Alximo Remix)",
+   "artists": [
+    "Culture Code",
+    "KARRA",
+    "Alximo"
+   ],
+   "ncs_downloads": 1007,
+   "spotify_plays": 22088,
+   "genre": "Melodic Dubstep",
+   "mood": "Epic",
+   "duration": 140.0,
+   "page_url": "https://ncs.io/makememovefeatkarraalximoremix",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:letitgo",
+   "source": "ncs",
+   "slug": "letitgo",
+   "title": "Let It Go",
+   "artists": [
+    "SELECTA"
+   ],
+   "ncs_downloads": 555,
+   "spotify_plays": 0,
+   "genre": "",
+   "mood": "",
+   "duration": 283.0,
+   "page_url": "https://ncs.io/letitgo",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:permanente",
+   "source": "ncs",
+   "slug": "permanente",
+   "title": "Permanente",
+   "artists": [
+    "angelrot"
+   ],
+   "ncs_downloads": 228,
+   "spotify_plays": 0,
+   "genre": "House",
+   "mood": "Happy",
+   "duration": 163.0,
+   "page_url": "https://ncs.io/permanente",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:clubetiquette",
+   "source": "ncs",
+   "slug": "clubetiquette",
+   "title": "Club Etiquette",
+   "artists": [
+    "angelrot"
+   ],
+   "ncs_downloads": 75,
+   "spotify_plays": 0,
+   "genre": "House",
+   "mood": "Weird",
+   "duration": 130.0,
+   "page_url": "https://ncs.io/clubetiquette",
+   "instrumental_url": ""
+  }
+ ]
+}

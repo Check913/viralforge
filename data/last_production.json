@@ -1,13 +1,13 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/fgQLyqWaCbA/final_short.mp4",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/Otim2mDjsYM/final_short.mp4",
   "title": "💰 Why the ocean matters more than you think",
-  "description": "💰 Why the ocean matters more than you think\n\nBut how did those first reproducing creatures come about?\n\n🔔 Subscribe for a new science fact every day.\n\n#shorts #lifeforms #newtraits\n\nSource video: \"Can Science Explain the Origin of Life?\" (Stated Clearly) - watch the full video on YouTube.\n— WONDARIUM",
+  "description": "💰 Why the ocean matters more than you think\n\nBy 2026, there'll be over 30 billion IoT devices.\n\n🔔 Subscribe for a new science fact every day.\n\n#shorts #extendedreality #realityspaces\n\nSource video: \"Top 17 New Technology Trends That Will Define 2026\" (AI Uncovered) - watch the full video on YouTube.\n— WONDARIUM",
   "tags": [
-    "life forms",
-    "new traits",
-    "alive today",
-    "allowing relatively",
-    "appeared roughly",
+    "extended reality",
+    "reality spaces",
+    "around number",
+    "billion iot",
+    "bit literally",
     "shorts",
     "education",
     "science",
@@ -29,33 +29,53 @@
   ],
   "comment": "Be honest - did you already know this? 👇",
   "packaging_engine": "heuristic",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/fgQLyqWaCbA/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=fgQLyqWaCbA",
-  "source_title": "Can Science Explain the Origin of Life?",
-  "source_channel": "Stated Clearly",
+  "caption_srt": "output/Otim2mDjsYM/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=Otim2mDjsYM",
+  "source_title": "Top 17 New Technology Trends That Will Define 2026",
+  "source_channel": "AI Uncovered",
   "channel": "WONDARIUM",
   "channel_handle": "@unspoken1cases",
   "moment": {
-    "start": 40.4,
-    "dur": 55.54
+    "start": 70.82,
+    "dur": 39.14
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/fgQLyqWaCbA/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/Otim2mDjsYM/thumb.png",
   "sync_report": {
     "engine": "edge-tts WordBoundary",
-    "leading_silence_shift": 0.035,
+    "leading_silence_shift": 0.124,
     "t0": 0.25,
-    "audio_end": 6.901,
-    "words": 20,
+    "audio_end": 7.892,
+    "words": 17,
     "qa": {
-      "onsets": 18,
-      "covered": 18,
+      "onsets": 17,
+      "covered": 17,
       "coverage": 1.0,
       "max_start_dev": 0.0,
       "tolerance": 0.35,
       "pass": true
     }
   },
-  "voice_duration": 6.901,
+  "music": {
+    "key": "ncs:royalty",
+    "source": "ncs",
+    "slug": "Royalty",
+    "title": "Royalty",
+    "artists": [
+      "Egzod",
+      "Maestro Chives",
+      "Neoni"
+    ],
+    "ncs_downloads": 800174,
+    "spotify_plays": 722975949,
+    "genre": "Trap",
+    "mood": "Mysterious",
+    "duration": 224.0,
+    "page_url": "https://ncs.io/Royalty",
+    "instrumental_url": "https://ncs.io/api/download/royalty?v=instrumental",
+    "file": "ncs_Royalty.inst.mp3",
+    "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
+  },
+  "voice_duration": 7.892,
   "final_duration": 24.0,
-  "created_at": "2026-11-29T13:48:19Z"
+  "created_at": "2026-11-29T14:21:33Z"
 }
