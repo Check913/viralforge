@@ -139,7 +139,9 @@ DEFAULTS = {
         "voice": "en-US-AndrewMultilingualNeural",
         "rate": "-4%",
         "pitch": "-2Hz",               # slightly deep = credible science narrator
-        "music": "built",
+        # TRENDING by default: every production gets a real, popular
+        # background song (see [music]); built-in synth stays the fallback.
+        "music": "trending",
         "layout": "blur",
         "model": "small",
         "min_sec": 30.0,
@@ -163,8 +165,30 @@ DEFAULTS = {
         "hook_marginv": 880,
         "hook_max_chars": 56,
         "fps": 30,
-        "music_volume": 0.16,
+        # music louder than the old 0.16: the popular background song must be
+        # clearly FELT to captivate - the sidechain duck still keeps the voice
+        # the loudest element at all times (vf_edit).
+        "music_volume": 0.20,
         "original_volume": 0.0,
+    },
+    "music": {
+        # TRENDING BACKGROUND SONGS (user directive): every production gets a
+        # real popular track actually used across YouTube videos. Sources:
+        # ncs.io ranked popularity (Spotify plays + NCS downloads) -> NCS
+        # YouTube channel view ranking (yt-dlp fallback). The narration voice
+        # ALWAYS stays the loudest element (renderer sidechain ducking).
+        "max_tracks": 40,            # manifest size (popularity-ranked)
+        "manifest_max_age_days": 14, # rebuild cadence (CI commits it back)
+        "rotate_days": 21,           # no track repeats inside this window
+        "prefer_instrumental": True, # no vocal competition under the VO
+        "min_track_seconds": 65,     # must cover a full 58 s Short
+        "max_track_seconds": 420,
+        "start_mode": "auto",       # auto = measured music onset | random | start
+        "fade_in_s": 1.0,
+        "fade_out_s": 2.0,
+        "credit": True,              # attribution line in the description
+        "request_pacing_s": 0.45,    # anti-ban pacing for ncs.io requests
+        "yt_source_channels": ["https://www.youtube.com/@NoCopyrightSounds/videos"],
     },
     "thumbnail": {
         "enabled": True,               # auto thumbnail (best frame + hook)

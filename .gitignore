@@ -25,3 +25,6 @@ gemini_key.txt
 # local test scripts and logs
 *_test.log
 *.log
+
+# trending music cache (audio downloaded at runtime, never in git)
+assets/music_library/

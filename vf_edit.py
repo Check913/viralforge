@@ -62,7 +62,8 @@ def _video_chain(layout, fps, brand=None):
 
 
 def _audio_chain(audio_src, music_idx, voice_idx, dur, orig_vol, mus_vol,
-                 vo_delay=0.0, duck_original=True):
+                 vo_delay=0.0, duck_original=True, mus_start=0.0,
+                 mus_fade_in=0.0, mus_fade_out=0.0):
     """Professional recap mix: the TTS narration is the ONLY voice.
 
     - Music bed is side-chain ducked under the VO (pre-existing behaviour).
@@ -74,8 +75,23 @@ def _audio_chain(audio_src, music_idx, voice_idx, dur, orig_vol, mus_vol,
       loudnorm I=-16 LUFS, TP=-1.5 dBTP, LRA=11.
     """
     lines = []
-    lines.append("[%d:a]volume=%.3f,atrim=0:%.3f,apad=whole_dur=%.3f[mus];"
-                 % (music_idx, mus_vol, dur, dur))
+    # MUSIC BED: an optional start offset lets a real trending song begin at
+    # its measured music onset (no wasted silent intro) - the voice stays the
+    # loudest element via the sidechain duck below, the song only captivates.
+    mus_start = max(0.0, float(mus_start))
+    mus_end = mus_start + float(dur)
+    mus_parts = ["atrim=%.3f:%.3f" % (mus_start, mus_end),
+                 "asetpts=PTS-STARTPTS",
+                 "volume=%.3f" % mus_vol]
+    if mus_fade_in and mus_fade_in > 0:
+        mus_parts.append("afade=t=in:st=0:d=%.2f" % min(mus_fade_in, dur))
+    if mus_fade_out and mus_fade_out > 0:
+        mus_parts.append("afade=t=out:st=%.3f:d=%.2f"
+                         % (max(0.0, dur - mus_fade_out), min(mus_fade_out, dur)))
+    mus_parts.append("apad=whole_dur=%.3f[mus]" % dur)
+    # the input label is concatenated DIRECTLY to the first filter (a comma
+    # between them would be an empty filter name -> "No such filter: ''")
+    lines.append("[%d:a]" % music_idx + ",".join(mus_parts) + ";")
     vo_ms = max(0, int(round(vo_delay * 1000)))
     delay_part = "adelay=%d|%d," % (vo_ms, vo_ms) if vo_ms > 0 else ""
     keep_original = orig_vol > 0.0
@@ -111,7 +127,8 @@ def _audio_chain(audio_src, music_idx, voice_idx, dur, orig_vol, mus_vol,
 
 def render_final(clip, music, voice, out_mp4, dur, layout="blur", fps=30,
                  orig_vol=0.0, mus_vol=0.16, vo_delay=0.0, brand=None,
-                 duck_original=True):
+                 duck_original=True, mus_start=0.0, mus_fade_in=0.0,
+                 mus_fade_out=0.0):
     """clip/music/voice/captions.ass/fonts must share the same cwd (relative paths).
 
     vo_delay: silence (seconds) prepended to the voice track. Must equal the
@@ -170,7 +187,10 @@ def render_final(clip, music, voice, out_mp4, dur, layout="blur", fps=30,
 
     graph = _video_chain(layout, fps, brand_spec) + ";\n" + _audio_chain(audio_src, music_idx, voice_idx, dur,
                                                                          orig_vol, mus_vol, vo_delay=vo_delay,
-                                                                         duck_original=duck_original)
+                                                                         duck_original=duck_original,
+                                                                         mus_start=mus_start,
+                                                                         mus_fade_in=mus_fade_in,
+                                                                         mus_fade_out=mus_fade_out)
     fc = Path(clip.parent) / "fc.txt"
     fc.write_text(graph, encoding="utf-8")
 

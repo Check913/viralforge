@@ -20,6 +20,7 @@ English-only sources, US audience. See vf_scrape.py for the source filters
 """
 import argparse
 import json
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -284,14 +285,39 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
         final_dur = moment["dur"]
     cap_words = S.words_to_clip_budget(cap_words, final_dur)
 
-    # documentary music bed (built-in 'Deep Storyteller', royalty-free)
-    if args.music == "built":
+    # BACKGROUND SONG (directive: EVERY video gets a real, POPULAR track -
+    # the kind actually used across YouTube - on top of the voice): source =
+    # ncs.io ranked popularity (Spotify plays + NCS downloads), NCS channel
+    # fallback, built-in synth last resort. The VOICE ALWAYS stays the
+    # loudest element: the renderer side-chain ducks the song under the VO,
+    # so the song only captivates and never competes.
+    music = None
+    music_start = 0.0
+    music_meta = None
+    mconf = cfg.get("music", {})
+    if args.music == "trending":
+        try:
+            import vf_trending_music as TM
+            picked = TM.get_music_for_run(cfg, vf_config.ROOT,
+                                          need_seconds=moment["dur"] + 1.0)
+            if picked:
+                local = outdir / ("music_track" + Path(picked["path"]).suffix)
+                shutil.copyfile(picked["path"], local)
+                music = str(local)
+                music_start = float(picked.get("start_offset") or 0.0)
+                music_meta = picked["meta"]
+                C.log("Trending music: %s (%s) | start@%.1fs"
+                      % (music_meta.get("title"), music_meta.get("key"),
+                         music_start))
+        except Exception as exc:  # noqa: BLE001
+            C.log("[music] trending KO (%s) -> built-in bed" % str(exc)[:160])
+            music = None
+    if music is None and (args.music == "trending" or args.music == "built"):
+        # built-in royalty-free synth bed (last resort, never fails)
         music = str(outdir / "music.wav")
         MU.generate(moment["dur"] + 2.0, music)
-    elif args.music and Path(args.music).exists():
+    elif music is None and args.music and Path(args.music).exists():
         music = args.music
-    else:
-        music = None
 
     pack = M.packaging(moment, meta["title"], api="auto")
     title, desc = pack["title"], pack["description"]
@@ -336,6 +362,12 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
                        % (meta["title"], meta["channel"]))
     desc = desc + "\n— %s" % channel_name
 
+    # MUSIC CREDIT (attribution hygiene for the trending background song)
+    if music_meta and cfg.get("music", {}).get("credit", True):
+        credit = (music_meta.get("credit") or "").strip()
+        if credit and credit not in desc:
+            desc = desc + "\n\n" + credit
+
     # QUALITY GATE (v3.1): a package with a broken title, junk tags or a
     # truncated comment NEVER reaches YouTube - the run raises and auto_mode
     # tries the NEXT ranked source instead of publishing junk.
@@ -349,7 +381,10 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
     final = ED.render_final(clip, music, voice_path, outdir / "final_short.mp4",
                             final_dur, layout=args.layout, fps=args.fps,
                             orig_vol=args.original_volume, mus_vol=args.music_volume,
-                            vo_delay=args.t0, brand=brand)
+                            vo_delay=args.t0, brand=brand,
+                            mus_start=music_start,
+                            mus_fade_in=float(mconf.get("fade_in_s", 1.0)),
+                            mus_fade_out=float(mconf.get("fade_out_s", 2.0)))
     C.log("Render OK: %s (%.1fs, voice %.1fs + %.2fs pad)"
           % (final, final_dur, voice_dur, end_pad))
 
@@ -384,6 +419,8 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
         "moment": {"start": moment["start"], "dur": moment["dur"]},
         "thumbnail": str(Path(thumbnail_path).resolve()) if thumbnail_path else "",
         "sync_report": sync_report,
+        "music": (music_meta if music_meta
+                  else {"source": "built-in synth", "title": "Deep Storyteller"}),
         "voice_duration": round(voice_dur, 3),
         "final_duration": round(final_dur, 3),
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -485,6 +522,7 @@ def main():
         args.voice = pl.get("voice", args.voice)
         args.rate = pl.get("rate", args.rate)
         args.pitch = pl.get("pitch", args.pitch)
+        args.music = pl.get("music", args.music)
         args.layout = pl.get("layout", args.layout)
         args.model = pl.get("model", args.model)
         args.min_sec = float(pl.get("min_sec", args.min_sec))

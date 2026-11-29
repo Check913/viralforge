@@ -99,8 +99,28 @@ hook_fontsize = 64
 hook_marginv = 880
 hook_max_chars = 56
 fps = 30
-music_volume = 0.16
+music_volume = 0.20    # le son de fond doit se sentir (captivation) sans jamais couvrir la voix
 original_volume = 0.0
+music = "trending"     # CHAQUE video recoit une chanson POPULAIRE reelle (voir [music])
+
+[music]
+# CHANSON DE FOND TENDANCE pour chaque production (directive utilisateur) :
+# source = classement POPULARITE reel de ncs.io (plays Spotify + downloads
+# NCS) -> fallback chaine YouTube NCS (classement par vues via yt-dlp).
+# La VOIX reste toujours l'element le plus fort : le mixeur side-chain duck
+# la chanson sous la narration, elle ne fait que captiver.
+max_tracks = 40
+manifest_max_age_days = 14
+rotate_days = 21         # pas de repetition de titre dans cette fenetre
+prefer_instrumental = true
+min_track_seconds = 65
+max_track_seconds = 420
+start_mode = "auto"      # depart sur l'onset musical mesure (pas d'intro muette)
+fade_in_s = 1.0
+fade_out_s = 2.0
+credit = true            # ligne de credit dans la description
+request_pacing_s = 0.45
+yt_source_channels = ["https://www.youtube.com/@NoCopyrightSounds/videos"]
 
 [thumbnail]
 enabled = true           # auto thumbnail: best frame + hook headline
