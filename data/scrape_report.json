@@ -1,16 +1,16 @@
 {
-  "scraped_at": "2026-11-29T03:11:23.808570+00:00",
-  "elapsed_s": 570.1,
+  "scraped_at": "2026-11-29T03:30:18.441244+00:00",
+  "elapsed_s": 628.9,
   "niche": "Education & Science 🧪🧠 (Mind-Blowing Facts)",
   "language": "en",
-  "count": 10,
+  "count": 4,
   "ranked": [
     {
       "id": "NR5pWBy-6Fk",
       "url": "https://www.youtube.com/watch?v=NR5pWBy-6Fk",
       "title": "The Insane Engineering of the M1 Abrams",
       "channel": "Real Engineering",
-      "views": 7671651,
+      "views": 7671656,
       "likes": 119539,
       "duration": 1559,
       "upload_date": "20230422",
@@ -18,75 +18,15 @@
       "trusted_clean": true
     },
     {
-      "id": "9DnnxvS6BBQ",
-      "url": "https://www.youtube.com/watch?v=9DnnxvS6BBQ",
-      "title": "How do Electron Microscopes Work? 🔬🛠🔬 Taking Pictures of Atoms",
-      "channel": "Branch Education",
-      "views": 4844508,
-      "likes": 80347,
-      "duration": 1194,
-      "upload_date": "20230925",
-      "score": 87.1,
-      "trusted_clean": true
-    },
-    {
-      "id": "fPjOWekzeGI",
-      "url": "https://www.youtube.com/watch?v=fPjOWekzeGI",
-      "title": "Сar anatomy: The Basics / How cars work? (3D animation)",
-      "channel": "CARinfo3d (En)",
-      "views": 4688992,
-      "likes": 111471,
-      "duration": 544,
-      "upload_date": "20221010",
-      "score": 86.4,
-      "trusted_clean": false
-    },
-    {
-      "id": "7iKebDDs2Pg",
-      "url": "https://www.youtube.com/watch?v=7iKebDDs2Pg",
-      "title": "Simple Explanation of the Most Notorious Experiment | Double Slit and Delayed Choice Quantum Eraser",
-      "channel": "Science Simplified 4 All",
-      "views": 2502197,
-      "likes": 51990,
-      "duration": 1652,
-      "upload_date": "20250410",
-      "score": 83.9,
-      "trusted_clean": false
-    },
-    {
-      "id": "HT7u2YwGSc4",
-      "url": "https://www.youtube.com/watch?v=HT7u2YwGSc4",
-      "title": "Buoyancy...!! Explained..!!",
-      "channel": "Theory Of Physics - Anubhav Shrivastava",
-      "views": 3261206,
-      "likes": 43559,
-      "duration": 528,
-      "upload_date": "20250726",
-      "score": 82.5,
-      "trusted_clean": false
-    },
-    {
       "id": "spymcHcV4Cs",
       "url": "https://www.youtube.com/watch?v=spymcHcV4Cs",
       "title": "The Most Disturbing Space Theories Explained",
       "channel": "Bluntly Explained",
-      "views": 1415931,
-      "likes": 12431,
+      "views": 1416043,
+      "likes": 12433,
       "duration": 500,
       "upload_date": "20260527",
       "score": 81.8,
-      "trusted_clean": false
-    },
-    {
-      "id": "3L6swo2VgEw",
-      "url": "https://www.youtube.com/watch?v=3L6swo2VgEw",
-      "title": "Why Uranium Is the Most Powerful Element on Earth",
-      "channel": "History of Simple Things",
-      "views": 2005590,
-      "likes": 15736,
-      "duration": 531,
-      "upload_date": "20251006",
-      "score": 78.4,
       "trusted_clean": false
     },
     {
@@ -94,7 +34,7 @@
       "url": "https://www.youtube.com/watch?v=yNSxow3W7ek",
       "title": "How Mazda Is Saving The Gasoline Engine - SkyActiv-X",
       "channel": "Engineering Explained",
-      "views": 1054994,
+      "views": 1054991,
       "likes": 24153,
       "duration": 826,
       "upload_date": "20180214",
@@ -106,23 +46,11 @@
       "url": "https://www.youtube.com/watch?v=fgQLyqWaCbA",
       "title": "Can Science Explain the Origin of Life?",
       "channel": "Stated Clearly",
-      "views": 1445958,
+      "views": 1445959,
       "likes": 24106,
       "duration": 431,
       "upload_date": "20140401",
       "score": 76.3,
-      "trusted_clean": false
-    },
-    {
-      "id": "KBIXQ-jG9wQ",
-      "url": "https://www.youtube.com/watch?v=KBIXQ-jG9wQ",
-      "title": "15 Technologies That Will Change The World",
-      "channel": "99Techspot",
-      "views": 1054284,
-      "likes": 7375,
-      "duration": 973,
-      "upload_date": "20250409",
-      "score": 74.5,
       "trusted_clean": false
     }
   ]
