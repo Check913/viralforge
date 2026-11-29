@@ -92,7 +92,10 @@ def _theme_emoji(text):
     return "🔥"
 
 
-TITLE_SEPARATORS = re.compile(r"\s+[\|\-\u2013\u2014\u00b7]\s+|")
+# ATTENTION: l'alternative vide ("|") rendait split()[0] TOUJOURS vide ->
+# sujet toujours "the ocean" -> le meme titre sur toutes les videos (bug
+# constate en prod). Le separateur doit avoir des espaces des deux cotes.
+TITLE_SEPARATORS = re.compile(r"\s+[\|\-\u2013\u2014\u00b7]\s+")
 QUESTION_STEMS = [
     re.compile(r"^(what'?s|what is)\s+(hiding|inside|lurking|really)\s+(at|in|on|under|behind)\s+", re.I),
     re.compile(r"^(what(?:'s| is| are)?|why|how)\s+(do|does|did|is|are|was|were)\s+", re.I),
@@ -183,6 +186,9 @@ def _title_heuristic(moment, video_title):
             break
     if title is None:
         title = _fit_sentence("The truth about %s" % topic_short, 70)
+    # "Why the Ocean Matters matters more than you think" -> collapse du mot
+    # duplique quand le sujet se termine par le meme mot que le pattern.
+    title = re.sub(r"\b(\w+)(\s+\1\b)+", r"\1", title, flags=re.I)
     emoji = _theme_emoji(moment["text"])
     with_emoji = "%s %s" % (emoji, title)
     return _title_case_first(with_emoji if len(with_emoji) <= 70 else title)

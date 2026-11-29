@@ -136,7 +136,22 @@ jobs:
         continue-on-error: true
         run: |
           curl -fsSL https://ollama.com/install.sh | sh
-          ollama pull gemma3:4b
+          # systemd n'existe pas sur les runners GitHub : le service installe
+          # par le script ne demarre JAMAIS (constate run 46283875323 : le
+          # serveur etait down, le pull echouait, packaging heuristique).
+          # -> demarrage manuel du serveur + pull avec verification.
+          nohup ollama serve >/tmp/ollama.log 2>&1 &
+          for i in $(seq 1 15); do
+            curl -sf http://127.0.0.1:11434/ >/dev/null 2>&1 && break
+            sleep 2
+          done
+          for i in 1 2 3; do
+            ollama pull gemma3:4b && break
+            echo "pull retry $i"; sleep 15
+          done
+          ollama list
+          ollama list | grep -q gemma3:4b \
+            || echo "WARN: gemma3:4b absent -> packaging heuristique ce run"
       - name: Generer la video demandee (SANS publication)
         if: steps.poll.outputs.generate == 'yes' || inputs.force_generate == true
         env:
