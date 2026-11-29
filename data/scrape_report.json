@@ -1,20 +1,20 @@
 {
-  "scraped_at": "2026-11-29T10:53:53.216012+00:00",
-  "elapsed_s": 603.9,
+  "scraped_at": "2026-11-29T11:32:53.558078+00:00",
+  "elapsed_s": 427.5,
   "niche": "Education & Science 🧪🧠 (Mind-Blowing Facts)",
   "language": "en",
   "count": 1,
   "ranked": [
     {
-      "id": "GimCcrwYxdE",
-      "url": "https://www.youtube.com/watch?v=GimCcrwYxdE",
-      "title": "The Insane Biology of: The Orca",
-      "channel": "Real Science",
-      "views": 8819452,
-      "likes": 179255,
-      "duration": 1554,
-      "upload_date": "20211218",
-      "score": 87.5,
+      "id": "KBIXQ-jG9wQ",
+      "url": "https://www.youtube.com/watch?v=KBIXQ-jG9wQ",
+      "title": "15 Technologies That Will Change The World",
+      "channel": "99Techspot",
+      "views": 1054614,
+      "likes": 7375,
+      "duration": 973,
+      "upload_date": "20250409",
+      "score": 74.5,
       "trusted_clean": false
     }
   ]
