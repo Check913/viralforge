@@ -112,6 +112,23 @@ aucune exception** (le contournement « chaîne de confiance » a été supprim�
   du classement est essayé automatiquement — le bot n'abandonne jamais ;
 - **rien ne doit prouver** la chaîne d'origine sur la vidéo finale.
 
+## Audience US 100/100 (chaque detail)
+
+- **Orthographe americaine forcee partout** (`vf_us.americanize`) : le script VO
+  (avant TTS), les captions karaoké, la hook card, le titre, la description, les
+  tags et le commentaire epingle sont normalises couleur->color, realise->realize,
+  whilst->while, metres->meters, maths->math... Une seule orthographe britannique
+  a l'ecran = signal non-US pour le viewer americain ; c'est structurellement
+  impossible desormais.
+- **Prompts LLM verrouilles US** : AMERICAN English only + unites imperiales
+  en priorite quand la source les donne (jamais de conversion inventee).
+- **Anti-doublon de titres structurel** (`data/used_titles.json`, commite par le
+  CI) : un titre deja publie ne peut JAMAIS revenir — regeneration LLM puis
+  suffixe thematique jusqu'a unicite ; la quality gate refuse tout doublon.
+- Upload en-US (`defaultLanguage` + `defaultAudioLanguage`), voix TTS en-US,
+  sources anglophones US-filtrees, publication aux heures de soirée US,
+  verrou geo US fail-closed avant chaque upload.
+
 ## Anti-réutilisation PERMANENTE
 
 `data/used_videos.json` : dès qu'une vidéo est choisie (ou rejetée pour
@@ -228,6 +245,8 @@ de config) ; les clés LLM restent dans l'environnement
 - `pending_publish.json` — contrat de la fenêtre en cours (vidéo + metadata)
 - `last_publish.json` — dernière publication réussie
 - `used_videos.json` — mémoire anti-réutilisation **permanente** des sources
+- `used_titles.json` — mémoire anti-doublon **permanente** des titres publiés
+  (titres normalisés sans emoji : « 💰 X » et « 🍽️ X » = le même titre)
 - `scrape_report.json` — détail du dernier scraping (top candidats + scores)
 - `channel_identity.json` — identité de chaîne résolue (watermark + signatures)
 - `last_production.json` — descriptif de la dernière vidéo produite

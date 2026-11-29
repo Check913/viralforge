@@ -39,6 +39,7 @@ import vf_sync as S
 import vf_thumbnail as TH
 import vf_transcribe as TR
 import vf_tts as TTS
+import vf_us as US
 
 
 def _srt_ts(t):
@@ -233,7 +234,10 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
                              % (clip_zones, meta.get("title", "")))
             raise RuntimeError("clip REJECTED by overlay re-check: %s" % clip_zones)
 
-    commentary = M.commentary(moment, moment["dur"], api="auto")
+    # US-100: the narration script (and everything derived from it - TTS
+    # voice text, karaoke captions, hook card) is normalized to American
+    # spelling BEFORE synthesis, so no British word can ever reach the video.
+    commentary = US.americanize(M.commentary(moment, moment["dur"], api="auto"))
     C.log("Commentary: %s" % commentary)
     # TTS.synth RETURNS word boundaries (a list) and writes the audio to
     # out_path: the renderer needs the PATH, never the list (the CI run
@@ -320,8 +324,17 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
         music = args.music
 
     pack = M.packaging(moment, meta["title"], api="auto")
-    title, desc = pack["title"], pack["description"]
-    comment = pack["comment"]
+    title = US.americanize(pack["title"])
+    desc = US.americanize(pack["description"])
+    comment = US.americanize(pack["comment"])
+    # STRUCTURAL ANTI-DOUBLE (user-reported: same title on two videos 1h
+    # apart): a used title can NEVER return - fresh packaging pass, then a
+    # clean topical suffix, until unique; every winner is remembered forever
+    # (data/used_titles.json, committed by the CI with the rest of data/).
+    title = US.unique_title(
+        title, vf_config.ROOT, remember=False,
+        regenerate=lambda: M.packaging(moment, meta["title"],
+                                       api="auto").get("title", ""))
     C.log("Packaging engine: %s" % pack.get("engine", "heuristic"))
 
     # niche tags merge (education & science SEO)
@@ -329,7 +342,7 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
     for t in cfg["niche"].get("extra_tags", []):
         if t.lower() not in [x.lower() for x in tags]:
             tags.append(t)
-    tags = tags[:25]
+    tags = [US.americanize(t) for t in tags[:25]]
 
     # branding BEFORE render (watermark composited over captions)
     identity = vf_brand.get_channel_identity(cfg, root=vf_config.ROOT)
@@ -373,10 +386,14 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
     # tries the NEXT ranked source instead of publishing junk.
     gate_issues = M.validate_package(
         title, desc, tags, comment, hook_text,
-        credit_in_desc=cfg["publish"].get("credit_source", True))
+        credit_in_desc=cfg["publish"].get("credit_source", True),
+        dup_titles=set(US.load_titles(vf_config.ROOT)))
     if gate_issues:
         raise RuntimeError("package REJECTED by quality gate: %s" % "; ".join(gate_issues))
     C.log("Quality gate PASSED (%s packaging)" % pack.get("engine", "heuristic"))
+    # the title is committed to the anti-double memory ONLY once the gate
+    # accepted it (a remembered-then-rejected title would block itself)
+    US.remember_title(title, vf_config.ROOT)
 
     final = ED.render_final(clip, music, voice_path, outdir / "final_short.mp4",
                             final_dur, layout=args.layout, fps=args.fps,

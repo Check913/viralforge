@@ -295,7 +295,11 @@ Below is the transcript of the chosen video moment plus the SOURCE video title.
 Write the packaging for the Short.
 
 GROUNDING RULES:
-- Everything in US English.
+- Everything in AMERICAN English for a 100% US audience: US spelling only
+  (color, realize, center, favorite, math, meter), US idiom. If the source
+  text carries British spellings (colour, realise, whilst, metre), rewrite
+  them American. If the transcript gives metric AND imperial values, prefer
+  the imperial figure - never invent or convert numbers yourself.
 - Use ONLY facts/statements present in the transcript or the source title.
   Never invent facts, names, or numbers.
 
@@ -338,14 +342,24 @@ def llm_packaging(moment, video_title):
 
 def packaging(moment, video_title, api="auto"):
     from vf_analyze import llm_available
+    pack = None
     if api == "llm" or (api in ("auto", "gemini", "openai") and llm_available()):
         try:
-            return llm_packaging(moment, video_title)
+            pack = llm_packaging(moment, video_title)
         except Exception as exc:  # noqa: BLE001
             C.log("LLM packaging failed (%s) - using heuristic packaging" % exc)
             if api == "llm":
                 raise
-    return heuristic_packaging(moment, video_title)
+    if pack is None:
+        pack = heuristic_packaging(moment, video_title)
+    # US-100 (vf_us): EVERY published string is American spelling - a single
+    # British word (colour/whilst/metres) on screen tells a US viewer the
+    # channel is not theirs.
+    import vf_us
+    for k in ("title", "description", "tags", "comment"):
+        if pack.get(k):
+            pack[k] = vf_us.americanize(pack[k])
+    return pack
 
 
 # ---------------------------------------------------------------- commentary
@@ -355,6 +369,9 @@ Below is the exact transcript of the chosen video moment (a clip of a longer vid
 
 STRICT RULES:
 - US English only, natural spoken style, deep-calm-intense storyteller tone.
+- AMERICAN English only: US spelling (color, realize, center, favorite) and
+  US phrasing - never a British spelling from the transcript (colour,
+  realise, whilst, metre).
 - 25-45 words maximum. It will be read aloud over the clip.
 - Grounded ONLY in the transcript below. Never invent facts, names or numbers.
 - THREE-BEAT structure (2026 retention research):
@@ -470,7 +487,7 @@ def commentary(moment, clip_dur, api="auto"):
 
 
 def validate_package(title, description, tags, comment, hook_text="",
-                     credit_in_desc=True):
+                     credit_in_desc=True, dup_titles=None):
     """Return a list of blocking issues (empty = package may be published).
 
     This is the last line of defense BEFORE upload: a package with a broken
@@ -479,6 +496,12 @@ def validate_package(title, description, tags, comment, hook_text="",
     """
     issues = []
     title = str(title or "").strip()
+    if dup_titles is not None:
+        # structural anti-double (user-reported: the SAME title shipped on two
+        # videos 1h apart): a used title can never pass the gate again.
+        import vf_us
+        if vf_us.norm_title(title) in {vf_us.norm_title(x) for x in dup_titles}:
+            issues.append("duplicate title already used on a previous video")
     if len(title) < 15:
         issues.append("title too short (<15 chars)")
     if len(title) > 100:
