@@ -9,17 +9,25 @@ import re
 
 import vf_common as C
 
+# Niche-first (Education & Science), tout avec bord de mot : un mot qui passe
+# ne doit jamais detourner l'emoji ("creatures" ne donne plus 🍽️, "certain"
+# ne donne plus 🤖, "billions of years" ne donne plus 💰).
 EMOJI_THEMES = [
-    (re.compile(r"\$\s?\d|million|billion|dollars|money|rich|wealth|salary|price|cost", re.I), "💰"),
-    (re.compile(r"\bbrain|mind|psycholog|memory|think|learn|habit", re.I), "🧠"),
-    (re.compile(r"\bscience|study|research|experiment|data|physics|space", re.I), "🔬"),
-    (re.compile(r"\bworkout|gym|health|diet|sleep|body|fitness", re.I), "💪"),
-    (re.compile(r"\bbusiness|startup|company|market|brand|customer", re.I), "📈"),
-    (re.compile(r"\btechnology|ai|robot|computer|software|internet", re.I), "🤖"),
-    (re.compile(r"\bsuccess|motivation|discipline|dream|goal|win|failure", re.I), "🔥"),
-    (re.compile(r"\bhistory|war|empire|ancient|century", re.I), "🏛️"),
-    (re.compile(r"\bfood|cook|recipe|eat|kitchen", re.I), "🍽️"),
-    (re.compile(r"\btravel|city|country|world|place", re.I), "🌍"),
+    (re.compile(r"\bocean\b|\bseas?\b|\bmarine\b|\bunderwater\b|\bcoral\b|\bwhales?\b|\bsharks?\b|\bdeep sea|\btides?\b", re.I), "🌊"),
+    (re.compile(r"\bspace\b|\bgalaxy|\bplanets?\b|\buniverse\b|\bcosmos\b|\bmars\b|\bmoon\b|\bsolar\b|\bcomets?\b|\bastroids?\b|\bblack hole", re.I), "🚀"),
+    (re.compile(r"\bmolecules?\b|\bchemistry\b|\bchemicals?\b|\batoms?\b|\breactions?\b|\bparticles?\b|\bquantum\b|\belectrons?\b", re.I), "🧪"),
+    (re.compile(r"\bdna\b|\bgenes?\b|\bgenetic\b|\bcells?\b|\bevolution\b|\bspecies\b|\borganisms?\b|\bcreatures?\b|\bextinct\b|\bdinosaurs?\b|\bproteins?\b", re.I), "🧬"),
+    (re.compile(r"\bbrain\b|\bminds?\b|\bpsycholog|\bmemory\b|\bmemories\b|\bneurons?\b|\bconscious", re.I), "🧠"),
+    (re.compile(r"\bearth\b|\bvolcanoes?\b|\bearthquakes?\b|\bclimate\b|\bweather\b|\bglaciers?\b|\bdeserts?\b|\bforests?\b", re.I), "🌋"),
+    (re.compile(r"\bhistory\b|\bwars?\b|\bempires?\b|\bancient\b|\bcenturies?\b|\bpyramids?\b|\barchaeolog", re.I), "🏛️"),
+    (re.compile(r"\bfood\b|\bcooking\b|\brecipes?\b|\bkitchen\b|\bdiets?\b", re.I), "🍽️"),
+    (re.compile(r"\bworkout\b|\bgym\b|\bhealth\b|\bsleep(ing)?\b|\bfitness\b|\bmuscles?\b", re.I), "💪"),
+    (re.compile(r"\bmoney\b|\bdollars?\b|\brich(es)?\b|\bwealth\b|\bsalary\b|\bprices?\b|\bcosts?\b|\bfinanc|\$\s?\d", re.I), "💰"),
+    (re.compile(r"\btechnology\b|\brobots?\b|\bcomputers?\b|\bsoftware\b|\binternet\b|\bai\b|\balgorithms?\b", re.I), "🤖"),
+    (re.compile(r"\bsuccess(ful)?\b|\bmotivation\b|\bdiscipline\b|\bdreams?\b|\bgoals?\b|\bfailure\b|\bhabits?\b", re.I), "🔥"),
+    (re.compile(r"\bbusinesses?\b|\bstartups?\b|\bcompan(y|ies)\b|\bmarkets?\b|\bbrands?\b|\bcustomers?\b", re.I), "📈"),
+    (re.compile(r"\btravel(ing|ler)?\b|\bcit(y|ies)\b|\bcountries\b|\bplaces?\b|\bmaps?\b", re.I), "🌍"),
+    (re.compile(r"\bscience\b|\bstud(y|ies)\b|\bresearch(ers?)?\b|\bexperiments?\b|\bfacts?\b|\bdiscover(y|ies)\b", re.I), "🔬"),
 ]
 
 
@@ -295,7 +303,7 @@ Below is the transcript of the chosen video moment plus the SOURCE video title.
 Write the packaging for the Short.
 
 GROUNDING RULES:
-- Everything in AMERICAN English for a 100% US audience: US spelling only
+- Everything in AMERICAN English for a 100%% US audience: US spelling only
   (color, realize, center, favorite, math, meter), US idiom. If the source
   text carries British spellings (colour, realise, whilst, metre), rewrite
   them American. If the transcript gives metric AND imperial values, prefer
