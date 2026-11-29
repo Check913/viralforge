@@ -1,20 +1,44 @@
 {
-  "scraped_at": "2026-11-29T11:59:07.746169+00:00",
-  "elapsed_s": 598.0,
+  "scraped_at": "2026-11-29T12:45:22.697955+00:00",
+  "elapsed_s": 613.6,
   "niche": "Education & Science 🧪🧠 (Mind-Blowing Facts)",
   "language": "en",
-  "count": 2,
+  "count": 5,
   "ranked": [
     {
-      "id": "EKrkhCErFgo",
-      "url": "https://www.youtube.com/watch?v=EKrkhCErFgo",
-      "title": "New Scientific Discoveries You might Have Missed",
-      "channel": "Sideprojects",
-      "views": 568373,
-      "likes": 14389,
-      "duration": 1034,
-      "upload_date": "20260507",
-      "score": 84.0,
+      "id": "HkyAt6gbgVc",
+      "url": "https://www.youtube.com/watch?v=HkyAt6gbgVc",
+      "title": "The 2026 Nobel Prize in Physics Explained | World Science Festival",
+      "channel": "World Science Festival",
+      "views": 504236,
+      "likes": 5042,
+      "duration": 305,
+      "upload_date": "20261007",
+      "score": 84.1,
+      "trusted_clean": false
+    },
+    {
+      "id": "AouW9_jyZck",
+      "url": "https://www.youtube.com/watch?v=AouW9_jyZck",
+      "title": "BMW's Hydrogen V12 Engine Is A Hilarious Engineering Stunt",
+      "channel": "Engineering Explained",
+      "views": 503957,
+      "likes": 18595,
+      "duration": 979,
+      "upload_date": "20221125",
+      "score": 81.6,
+      "trusted_clean": false
+    },
+    {
+      "id": "AoyIj79D9o0",
+      "url": "https://www.youtube.com/watch?v=AoyIj79D9o0",
+      "title": "The biggest science breakthroughs of 2025",
+      "channel": "Science Magazine",
+      "views": 477649,
+      "likes": 6211,
+      "duration": 626,
+      "upload_date": "20260127",
+      "score": 77.5,
       "trusted_clean": false
     },
     {
@@ -22,11 +46,23 @@
       "url": "https://www.youtube.com/watch?v=fgQLyqWaCbA",
       "title": "Can Science Explain the Origin of Life?",
       "channel": "Stated Clearly",
-      "views": 1445979,
+      "views": 1445980,
       "likes": 24106,
       "duration": 431,
       "upload_date": "20140401",
       "score": 76.3,
+      "trusted_clean": false
+    },
+    {
+      "id": "P2ouSN8zu1s",
+      "url": "https://www.youtube.com/watch?v=P2ouSN8zu1s",
+      "title": "Sigmund Freud: Exploring the Unconscious | Historical Documentary | Lucasfilm",
+      "channel": "Lucasfilm",
+      "views": 486994,
+      "likes": null,
+      "duration": 1316,
+      "upload_date": "20250423",
+      "score": 68.2,
       "trusted_clean": false
     }
   ]
