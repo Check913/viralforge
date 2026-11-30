@@ -1,20 +1,56 @@
 {
-  "scraped_at": "2026-11-29T17:49:56.397324+00:00",
-  "elapsed_s": 632.9,
+  "scraped_at": "2026-11-30T00:22:47.556558+00:00",
+  "elapsed_s": 634.6,
   "niche": "Education & Science 🧪🧠 (Mind-Blowing Facts)",
   "language": "en",
-  "count": 1,
+  "count": 4,
   "ranked": [
     {
-      "id": "pSHVbLPWA28",
-      "url": "https://www.youtube.com/watch?v=pSHVbLPWA28",
-      "title": "How Big is The Universe?",
-      "channel": "Science Time",
-      "views": 15721149,
-      "likes": 170019,
-      "duration": 669,
-      "upload_date": "20240203",
-      "score": 86.1,
+      "id": "sQUILVdbo4Y",
+      "url": "https://www.youtube.com/watch?v=sQUILVdbo4Y",
+      "title": "We Mapped the Invisible Universe. Something Doesn’t Add Up.",
+      "channel": "PBS Space Time",
+      "views": 655653,
+      "likes": 12545,
+      "duration": 1170,
+      "upload_date": "20261124",
+      "score": 100.0,
+      "trusted_clean": false
+    },
+    {
+      "id": "AouW9_jyZck",
+      "url": "https://www.youtube.com/watch?v=AouW9_jyZck",
+      "title": "BMW's Hydrogen V12 Engine Is A Hilarious Engineering Stunt",
+      "channel": "Engineering Explained",
+      "views": 503977,
+      "likes": 18596,
+      "duration": 979,
+      "upload_date": "20221125",
+      "score": 81.6,
+      "trusted_clean": false
+    },
+    {
+      "id": "WPA-KpldDVc",
+      "url": "https://www.youtube.com/watch?v=WPA-KpldDVc",
+      "title": "The Science of El Niño Explained: Ocean Dynamics & Global Weather Impacts",
+      "channel": "Met Office - UK Weather",
+      "views": 3383662,
+      "likes": 25906,
+      "duration": 266,
+      "upload_date": "20141210",
+      "score": 72.6,
+      "trusted_clean": false
+    },
+    {
+      "id": "kB0JA7jsqMw",
+      "url": "https://www.youtube.com/watch?v=kB0JA7jsqMw",
+      "title": "What is Environmental Science? Definition and Scope of the Field",
+      "channel": "Study.com",
+      "views": 503723,
+      "likes": 3457,
+      "duration": 246,
+      "upload_date": "20131231",
+      "score": 63.5,
       "trusted_clean": false
     }
   ]
