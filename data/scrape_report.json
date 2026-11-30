@@ -1,20 +1,44 @@
 {
-  "scraped_at": "2026-11-30T03:11:45.427468+00:00",
-  "elapsed_s": 659.5,
+  "scraped_at": "2026-11-30T04:52:53.546078+00:00",
+  "elapsed_s": 635.9,
   "niche": "Education & Science 🧪🧠 (Mind-Blowing Facts)",
   "language": "en",
-  "count": 1,
+  "count": 3,
   "ranked": [
     {
-      "id": "64ZgzunmPOU",
-      "url": "https://www.youtube.com/watch?v=64ZgzunmPOU",
-      "title": "NASA Could Win The Space Race This Month",
-      "channel": "The Space Race",
-      "views": 777736,
-      "likes": 11321,
-      "duration": 768,
-      "upload_date": "20261107",
-      "score": 96.8,
+      "id": "x70VqMrXrbs",
+      "url": "https://www.youtube.com/watch?v=x70VqMrXrbs",
+      "title": "Car Engine Parts & Their Functions Explained in Details | The Engineers Post",
+      "channel": "The Engineers Post",
+      "views": 6550594,
+      "likes": 167627,
+      "duration": 947,
+      "upload_date": "20210417",
+      "score": 88.1,
+      "trusted_clean": false
+    },
+    {
+      "id": "pRFXSjkpKWA",
+      "url": "https://www.youtube.com/watch?v=pRFXSjkpKWA",
+      "title": "Brain 101 | National Geographic",
+      "channel": "National Geographic",
+      "views": 3282935,
+      "likes": 59173,
+      "duration": 239,
+      "upload_date": "20170824",
+      "score": 77.0,
+      "trusted_clean": false
+    },
+    {
+      "id": "kB0JA7jsqMw",
+      "url": "https://www.youtube.com/watch?v=kB0JA7jsqMw",
+      "title": "What is Environmental Science? Definition and Scope of the Field",
+      "channel": "Study.com",
+      "views": 503728,
+      "likes": 3457,
+      "duration": 246,
+      "upload_date": "20131231",
+      "score": 63.5,
       "trusted_clean": false
     }
   ]
