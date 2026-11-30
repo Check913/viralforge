@@ -1,23 +1,23 @@
 {
   "video_path": "/home/runner/work/viralforge/viralforge/output/64ZgzunmPOU/final_short.mp4",
-  "title": "NASA's Moon Secret: 2026 Lander!",
-  "description": "Uncover NASA's hidden plan to beat China to the moon's south pole! 🚀 This new lander, the Astrobotic Griffin 1, is set to claim the first American footprint. Learn what it is, how it's different, and why it's a game-changer. Click to find out more! #moonlanding #spaceexploration #NASA\n\nSource video: \"NASA Could Win The Space Race This Month\" (The Space Race) - watch the full video on YouTube.\n— WONDARIUM",
+  "title": "NASA's Moon Mission: HUGE Reveal!",
+  "description": "Uncover the secret mission set to land a massive machine on the moon – could it win the space race?  This lander can deliver over 500kg to the lunar south pole, bigger than Apollo!  Learn more and tell us your favorite part of this mission below. #moonmission #nasalander #spaceexploration\n\nSource video: \"NASA Could Win The Space Race This Month\" (The Space Race) - watch the full video on YouTube.\n— WONDARIUM",
   "tags": [
     "NASA",
-    "moon",
-    "south pole",
-    "Astrobotic Griffin 1",
-    "lander",
-    "space race",
-    "China",
     "moon landing",
-    "2026",
+    "lunar south pole",
+    "astrobotic griffin 1",
+    "space race",
+    "moon lander",
+    "lunar module",
+    "Apollo",
     "exploration",
-    "Artemis",
-    "Griffin 1",
     "space",
     "technology",
-    "lunar",
+    "landing platform",
+    "China",
+    "south pole",
+    "500 kilograms",
     "education",
     "science",
     "science shorts",
@@ -29,7 +29,7 @@
     "biology",
     "astronomy"
   ],
-  "comment": "What’s the most exciting part of NASA’s plan to explore the moon’s south pole?",
+  "comment": "What do you think is the most exciting part about this new moon mission? 🤔",
   "packaging_engine": "llm",
   "caption_srt": "/home/runner/work/viralforge/viralforge/output/64ZgzunmPOU/moment.srt",
   "source_url": "https://www.youtube.com/watch?v=64ZgzunmPOU",
@@ -38,19 +38,19 @@
   "channel": "WONDARIUM",
   "channel_handle": "@unspoken1cases",
   "moment": {
-    "start": 0.0,
-    "dur": 50.0
+    "start": 18.0,
+    "dur": 47.0
   },
   "thumbnail": "/home/runner/work/viralforge/viralforge/output/64ZgzunmPOU/thumb.png",
   "sync_report": {
     "engine": "edge-tts WordBoundary",
-    "leading_silence_shift": 0.032,
+    "leading_silence_shift": 0.029,
     "t0": 0.25,
-    "audio_end": 16.552,
-    "words": 44,
+    "audio_end": 14.611,
+    "words": 35,
     "qa": {
-      "onsets": 36,
-      "covered": 36,
+      "onsets": 25,
+      "covered": 25,
       "coverage": 1.0,
       "max_start_dev": 0.0,
       "tolerance": 0.35,
@@ -77,7 +77,7 @@
     "file": "ncs_CrossedTheLine.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
-  "voice_duration": 16.552,
+  "voice_duration": 14.611,
   "final_duration": 24.0,
-  "created_at": "2026-11-30T02:57:20Z"
+  "created_at": "2026-11-30T03:23:33Z"
 }

@@ -1,44 +1,20 @@
 {
-  "scraped_at": "2026-11-30T02:50:26.549292+00:00",
-  "elapsed_s": 551.8,
+  "scraped_at": "2026-11-30T03:11:45.427468+00:00",
+  "elapsed_s": 659.5,
   "niche": "Education & Science 🧪🧠 (Mind-Blowing Facts)",
   "language": "en",
-  "count": 3,
+  "count": 1,
   "ranked": [
     {
       "id": "64ZgzunmPOU",
       "url": "https://www.youtube.com/watch?v=64ZgzunmPOU",
       "title": "NASA Could Win The Space Race This Month",
       "channel": "The Space Race",
-      "views": 777651,
+      "views": 777736,
       "likes": 11321,
       "duration": 768,
       "upload_date": "20261107",
       "score": 96.8,
-      "trusted_clean": false
-    },
-    {
-      "id": "P2ouSN8zu1s",
-      "url": "https://www.youtube.com/watch?v=P2ouSN8zu1s",
-      "title": "Sigmund Freud: Exploring the Unconscious | Historical Documentary | Lucasfilm",
-      "channel": "Lucasfilm",
-      "views": 487565,
-      "likes": null,
-      "duration": 1316,
-      "upload_date": "20250423",
-      "score": 68.2,
-      "trusted_clean": false
-    },
-    {
-      "id": "kB0JA7jsqMw",
-      "url": "https://www.youtube.com/watch?v=kB0JA7jsqMw",
-      "title": "What is Environmental Science? Definition and Scope of the Field",
-      "channel": "Study.com",
-      "views": 503728,
-      "likes": 3457,
-      "duration": 246,
-      "upload_date": "20131231",
-      "score": 63.5,
       "trusted_clean": false
     }
   ]
