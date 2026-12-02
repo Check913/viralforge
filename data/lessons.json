@@ -1,6 +1,7 @@
 {
  "active": [
-  "Own videos tracked: 5 (measured: 4)."
+  "Measured on OUR videos: kind=question averages 62 views vs declarative=18 (n=3,2) -> prefer question.",
+  "Own videos tracked: 6 (measured: 5)."
  ],
  "history": [
   {
@@ -178,7 +179,21 @@
    "lessons": [
     "Own videos tracked: 5 (measured: 4)."
    ]
+  },
+  {
+   "ts": "2026-12-01T23:45:03Z",
+   "lessons": [
+    "Measured on OUR videos: kind=question averages 62 views vs declarative=18 (n=3,2) -> prefer question.",
+    "Own videos tracked: 6 (measured: 5)."
+   ]
+  },
+  {
+   "ts": "2026-12-01T23:46:00Z",
+   "lessons": [
+    "Measured on OUR videos: kind=question averages 62 views vs declarative=18 (n=3,2) -> prefer question.",
+    "Own videos tracked: 6 (measured: 5)."
+   ]
   }
  ],
- "ts": "2026-12-01T05:07:58Z"
+ "ts": "2026-12-01T23:46:00Z"
 }
