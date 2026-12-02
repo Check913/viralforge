@@ -567,7 +567,11 @@ def render_final_edit(src, shots, music, music_offset, out_mp4, fps=30,
     # with 'matches no streams')
     if brand:
         bpath, bx, by, bfade, bop = brand
-        bpath = Path(bpath).resolve()
+        # bot.py may pass a BARE 'brand.png' (generated in the out dir):
+        # anchor it to the out dir like every other final-pass input
+        # (CI run 46922590141: bare name resolved against the repo root).
+        _bp = Path(bpath)
+        bpath = (_bp if _bp.is_absolute() else out_mp4.parent / _bp).resolve()
         inputs += ["-loop", "1", "-t", "%.3f" % total, "-i", str(bpath)]
         fc.append("[2:v]format=rgba,colorchannelmixer=aa=%.2f,"
                   "fade=t=in:st=0:d=%.1f:alpha=1[br]" % (bop, bfade))
