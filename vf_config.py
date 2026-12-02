@@ -243,6 +243,11 @@ DEFAULTS = {
         # can take minutes per shot on 4K: opt-in only, auto-fallback to off
         # on per-part failure)
         "slowmo_mode": "off",
+        # PRO DIALOGUE SUBTITLES on the montage extract (2026-12 research):
+        # word-synced bold uppercase captions burned on feature/hook/peak
+        # shots; outro flash-cuts stay caption-free (too fast to read).
+        "dialogue_subs": True,
+        "dialogue_fontsize": 74,
     },
     "paths": {
         "output_root": "output",

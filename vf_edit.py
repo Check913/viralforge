@@ -473,6 +473,11 @@ def _shot_part(src, sh, idx, parts_dir, fps, grade):
     vf.append("eq=saturation=%.2f:contrast=%.2f" % (sat, con))
     if grade and grade.get("vignette", True):
         vf.append("vignette=PI/7")
+    if sh.get("flash"):
+        # RAPID-FIRE OUTRO signature (pro research <1 s cuts): a 0.10 s white
+        # flash-in lands AFTER the grade and BEFORE tpad - a white cloned
+        # tail would bloom across the cut into the next shot.
+        vf.append("fade=t=in:st=0:d=0.10:color=white")
     if idx == 0:
         vf.append("fade=t=in:st=0:d=0.20")
     # grid-fit can grow a shot's display by up to the snap tolerance; clone

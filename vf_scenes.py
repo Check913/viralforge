@@ -343,38 +343,48 @@ def rank_windows_llm(windows, movie_title):
 # ------------------------------------------------------------------ facade --
 
 # ------------------------------------------------------------------ montage --
-# MONTAGE MODE (quality overhaul): the reference shorts this engine imitates
-# (MONTAGEM-style movie edits, e.g. h1k5iG9UIHc - "No one can do it like he
-# does" Spiderman, 771k views) do NOT hold one continuous window: they cut
-# 20-46 DIFFERENT impact moments of the film into an accelerating arc, lock
-# the outro cuts ON the music grid, drop to black as section separator, and
-# end on a character/title card. Measured on the reference (output/
-# ref_analysis.json): 46 cuts / 60 s, pacing buckets 1.9s -> 0.74s, two
-# signature holds (~5 s), black gaps at 1.5 s and 45.2-45.7 s, saturation
-# collapsing to near-grayscale at the climax, typography moments mid-edit and
-# at 56 s, outro cuts beat-locked (<= 90 ms).
+# MONTAGE MODE (pro overhaul, 2026-12 research pass on top-performing movie
+# edits + review of run 46973847591): the professional structure is NOT a
+# uniform arc - it is THE DIALOGUE EXTRACT FIRST. One fast hook beat, then a
+# 2-shot CONTINUOUS scene extract carrying the memorable spoken line (word-
+# timed subtitles burned on), then an accelerating build into slow-mo peaks,
+# a black separator, and a RAPID-FIRE outro (cuts under 1 s, white flash per
+# cut, beat-locked) ending on the character/title card. The reference
+# analysis (output/ref_analysis.json) still drives the grade + grid lock.
 
 MONTAGE_ROLE_PLAN = [
-    # (role, count, display_seconds, speed) - feature/build displays vary
-    ("hook", 2, 2.10, 1.0),
-    ("feature", 1, 4.50, 1.0),
-    ("build", 7, 1.05, 1.0),        # accelerating inside the builder below
-    ("peak", 4, 2.20, 0.65),        # slow motion on the biggest impacts
-    ("outro", 6, 0.90, 1.0),        # beat-locked fast ending shots
+    # (role, count, display_seconds, speed) - feature/outro displays vary
+    # (2026 pro-edit research + run 46973847591 review): the Short is the
+    # DIALOGUE EXTRACT FIRST - one fast hook beat, then a 2-shot CONTINUOUS
+    # scene extract carrying the memorable spoken line (word-timed subtitles
+    # burned on), then the accelerating build, slow-mo peaks and a RAPID-FIRE
+    # outro (<1 s cuts, white flash each, beat-locked) ending on the card.
+    ("hook", 1, 1.60, 1.0),
+    ("feature", 2, 4.30, 1.0),      # continuous extract pair (see below)
+    ("build", 5, 1.05, 1.0),        # accelerating inside the builder below
+    ("peak", 3, 2.00, 0.65),        # slow motion on the biggest impacts
+    ("outro", 7, 0.75, 1.0),        # rapid-fire flash-cut ending shots
 ]
-_BUILD_DISPLAYS = [1.35, 1.25, 1.15, 1.05, 0.95, 0.85, 0.75]
+_FEATURE_DISPLAYS = [5.60, 3.00]  # dialogue moment + continuation
+_BUILD_DISPLAYS = [1.35, 1.25, 1.15, 1.05]
+_OUTRO_DISPLAYS = [0.90, 0.85, 0.80, 0.75, 0.70, 0.65, 0.60]
+_FEAT_MAX_GAP = 14.0              # feature pair: seconds apart in the film
 _BLACK_SEP = 0.35                 # the reference's section separator (cut to black)
 
 LLM_MONTAGE_PROMPT = """You are a film-edit director building a montage Short of the movie "%s" (US audience).
 Below are IMPACT CANDIDATES: moments where picture motion and/or sound spike (action beats, shouts, stings).
 Each line: INDEX | time-in-film | impact score | dialogue nearby.
 
-Pick the shots of the edit and assign each a ROLE, forming this story arc:
-- "hook": 2 shots that OPEN the edit - instantly readable, intriguing, zero context needed;
-- "feature": 1 shot carrying the most memorable dialogue/line - it will HOLD on screen ~4.5 seconds;
-- "build": 6-8 shots of rising energy (duels, chases, banter, reveals);
-- "peak": 3-4 biggest action impacts (they will run in SLOW MOTION);
-- "outro": 5-7 shots of the SAME character (face/mask/suit visible) for the ending sequence.
+Pick the shots of the edit and assign each a ROLE, forming this pro story arc:
+- "hook": 1 shot that OPENS the edit - instantly readable, intriguing, zero context needed;
+- "feature": 2 shots forming ONE CONTINUOUS dialogue extract (their source
+  moments must be near each other, <= 12 s apart): the FIRST carries the
+  most memorable spoken line (it holds ~5.6 s with subtitles burned on),
+  the SECOND continues the same scene (~3 s, the reaction/payoff);
+- "build": 4-5 shots of rising energy (duels, chases, banter, reveals);
+- "peak": 3 biggest action impacts (they will run in SLOW MOTION);
+- "outro": 6-7 rapid shots (< 1 s each, white-flash cuts) of the SAME
+  character (face/mask/suit visible) for the ending sequence.
 
 Use every candidate AT MOST once. Spread across the whole film (never cluster on one timestamp).
 Also return "card_name": the character name (or movie title) for the end card, UPPERCASE, <= 22 chars.
@@ -532,15 +542,24 @@ def _assign_roles(cands, movie_title):
         order = (["hook"] * plan_counts["hook"] + ["feature"]
                  + ["build"] * plan_counts["build"] + ["peak"] * plan_counts["peak"]
                  + ["outro"] * plan_counts["outro"])[:len(chosen)]
-        # the most dialogue-heavy chosen candidate becomes the feature: swap
-        # it into the feature slot (plan index = hook count) so every role
-        # stays aligned with its slot (an index-shift version once assigned
-        # 'feature' twice and left the arc without a build tail).
+        # the most dialogue-heavy chosen candidate becomes feature #1: swap
+        # it into the first feature slot (plan index = hook count). Feature
+        # #2 = the closest-in-time remaining candidate <= _FEAT_MAX_GAP
+        # seconds from feature #1 - a continuous scene continuation for the
+        # pro extract-first structure.
         feat_slot = plan_counts["hook"]
-        if len(chosen) > feat_slot:
+        if len(chosen) > feat_slot + 1:
             feat_j = max(range(len(chosen)),
                          key=lambda j: len(chosen[j].get("text") or ""))
             chosen[feat_slot], chosen[feat_j] = chosen[feat_j], chosen[feat_slot]
+            t1 = chosen[feat_slot]["t"]
+            pool = [j for j in range(len(chosen))
+                    if j not in (0, 1, feat_slot)
+                    and abs(chosen[j]["t"] - t1) <= _FEAT_MAX_GAP]
+            if pool:
+                j2 = min(pool, key=lambda j: abs(chosen[j]["t"] - t1))
+                tgt = feat_slot + 1
+                chosen[tgt], chosen[j2] = chosen[j2], chosen[tgt]
         picks = [{"i": idx_of[id(c)], "role": order[j]}
                  for j, c in enumerate(chosen)]
         C.log("[scenes] montage heuristic director: %d shots" % len(picks))
@@ -564,6 +583,36 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None):
             return [], None
         picks, card_name, shortlist = _assign_roles(cands, movie_title)
         dur = float(vinfo.get("duration") or 0.0)
+
+        # NORMALIZE the picks to the role plan: dedupe by index, then fill
+        # short roles greedily (best remaining score first) and sort picks
+        # into plan order so the zip below can never misalign a role. The
+        # old direct zip silently dropped plan slots when the LLM returned
+        # fewer picks (truncated arc) or duplicated one (index clash).
+        _counts = {r: n for r, n, _, _ in MONTAGE_ROLE_PLAN}
+        seen_i, norm = set(), []
+        for p in picks:
+            i = int(p.get("i"))
+            role = str(p.get("role") or "").lower()
+            if i in seen_i or i not in range(len(shortlist)) \
+                    or role not in _counts:
+                continue
+            seen_i.add(i)
+            norm.append({"i": i, "role": role})
+        for role in list(_counts):
+            while sum(1 for x in norm if x["role"] == role) < _counts[role]:
+                used_t = {shortlist[x["i"]]["t"] for x in norm}
+                cand = next((c for c in shortlist if c["t"] not in used_t),
+                            None)
+                if cand is None:
+                    break
+                norm.append({"i": shortlist.index(cand), "role": role})
+        role_rank = {r: k for k, (r, _, _, _) in enumerate(MONTAGE_ROLE_PLAN)}
+        norm.sort(key=lambda x: role_rank.get(x["role"], 99))
+        if len(norm) != len(picks):
+            C.log("[scenes] montage picks normalized: %d -> %d"
+                  % (len(picks), len(norm)))
+        picks = norm
 
         # ZERO-TOLERANCE overlay re-check on EVERY picked window: the
         # whole-source scan samples the full timeline sparsely (10 probes
@@ -592,19 +641,25 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None):
                   "single-window fallback" % len(picks))
             return [], None
 
-        # role -> display plan (build accelerates)
-        plan, bi = [], 0
-        for role, n, disp, speed in MONTAGE_ROLE_PLAN:
-            for _ in range(n):
-                d = disp
-                if role == "build" and bi < len(_BUILD_DISPLAYS):
-                    d = _BUILD_DISPLAYS[bi]
-                    bi += 1
-                plan.append((role, d, speed))
+        # role -> display plan (build accelerates, outro tightens,
+        # feature pair = long dialogue moment + shorter continuation)
+        plan = [(role, disp, speed)
+                for role, n, disp, speed in MONTAGE_ROLE_PLAN
+                for _ in range(n)]
+        bi = fi = oi = 0
 
         shots, allocated = [], []
         for p, (role, d, speed) in zip(picks, plan):
             c = shortlist[p["i"]]
+            if role == "build" and bi < len(_BUILD_DISPLAYS):
+                d = _BUILD_DISPLAYS[bi]
+                bi += 1
+            elif role == "feature" and fi < len(_FEATURE_DISPLAYS):
+                d = _FEATURE_DISPLAYS[fi]
+                fi += 1
+            elif role == "outro" and oi < len(_OUTRO_DISPLAYS):
+                d = _OUTRO_DISPLAYS[oi]
+                oi += 1
             span = d * speed
             s = max(0.5, c["t"] - 0.15)
             e = min(dur - 0.3, s + span)
@@ -630,6 +685,7 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None):
                 and not any(x["role"] in ("peak", "outro") for x in shots)
                 else 0.0,
                 "shake": role == "peak" or (role == "build" and len(shots) % 2 == 0),
+                "flash": role == "outro",
                 "zoom_dir": "in" if len(shots) % 2 == 0 else "out",
                 "text": c.get("text") or "",
             })

@@ -86,6 +86,69 @@ def clip_local_words(transcript, moment, t0=0.6):
     return [w for w in out if w["display"]]
 
 
+def montage_words(transcript, shots, boundaries=None):
+    """PRO DIALOGUE SUBTITLES for the montage timeline.
+
+    Maps transcript words onto the FINAL edit timeline (pro research 2026-12:
+    top movie edits carry burned word-synced captions on the spoken extract):
+    final_time = boundary(i) + lead_black + (word_t - src_start) / speed.
+    Only FEATURE/HOOK/PEAK shots carry dialogue (the <1 s flash outro is
+    too fast for captions and the black separators have no picture).
+    Returns CAP-ready [{display, start, end}] words (UPPERCASE, styled by
+    CAP.write_ass), clamped inside the montage total."""
+    b = list(boundaries or [])
+    if not b:
+        b, acc = [0.0], 0.0
+        for x in shots:
+            acc += float(x.get("lead_black") or 0.0) + float(x["display"])
+            b.append(round(acc, 3))
+    total = float(b[-1]) if len(b) > len(shots) else (
+        sum(float(x.get("lead_black") or 0.0) + float(x["display"])
+            for x in shots))
+    tw = (transcript or {}).get("words") or []
+    # A word can overlap TWO shots when their source spans touch (hook ->
+    # feature on a continuous extract): keep ONE caption per spoken word -
+    # the instance with the longest on-screen time - never a duplicate.
+    best = {}
+    for i, x in enumerate(shots):
+        if str(x.get("role") or "") not in ("feature", "hook", "peak"):
+            continue
+        speed = float(x.get("speed") or 1.0)
+        if speed < 0.05:
+            continue
+        base = float(b[i]) if i < len(b) else 0.0
+        base += float(x.get("lead_black") or 0.0)
+        s0, s1 = float(x["src_start"]), float(x["src_end"])
+        for k, w in enumerate(tw):
+            try:
+                ws, we = float(w["start"]), float(w["end"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if we <= s0 or ws >= s1:
+                continue
+            disp = str(w.get("word") or w.get("w") or "").strip()
+            if not disp:
+                continue
+            # boundary-safe clamp (grid snap may shrink a display)
+            cap_end = base + float(x["display"])
+            start = base + (ws - s0) / speed
+            end = base + (we - s0) / speed
+            start, end = max(start, base), min(end, cap_end)
+            if end - start < 0.10:
+                end = min(start + 0.10, cap_end)
+            if end <= start + 0.02 or start >= total:
+                continue
+            cand = {"display": disp.upper(),
+                    "start": round(start, 3), "end": round(end, 3)}
+            prev = best.get(k)
+            if prev is None or (cand["end"] - cand["start"]) \
+                    > (prev["end"] - prev["start"]):
+                best[k] = cand
+    out = sorted(best.values(), key=lambda c: (c["start"], c["end"]))
+    C.log("[captions] montage dialogue words: %d" % len(out))
+    return out
+
+
 def write_srt(words, path):
     """External English captions (.srt) for YouTube."""
     lines, i, group = [], 0, []
@@ -366,7 +429,14 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
         C.log("Hook card: %r" % hook_text)
 
     ass_path = outdir / "captions.ass"
-    CAP.write_ass(cap_words, str(ass_path), fontsize=args.font_size,
+    if montage_shots and montage_cap_words:
+        # PRO STYLE: the dialogue extract carries bold word-synced captions
+        # (larger than the default - the reference style is a big bold
+        # uppercase font); the hook card still rides on top.
+        cap_words = montage_cap_words
+    CAP.write_ass(cap_words, str(ass_path),
+                  fontsize=int(mv.get("dialogue_fontsize", 74))
+                  if (montage_shots and cap_words) else int(args.font_size),
                   marginv=args.marginv, highlight=args.highlight, pop=True,
                   hook=hook_text or None,
                   hook_until=float(cfg["pipeline"].get("hook_until", 2.2)),
@@ -641,6 +711,12 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
                 final_dur = float(new_total)
                 win["dur"] = final_dur
                 win["end"] = round(final_dur, 2)
+                # Keep the subtitle map on the POST-FIT timeline: fit_shots_
+                # to_grid rewrote the shot displays in place, so mmeta's
+                # boundaries/total are stale until refreshed here (the
+                # dialogue captions must follow the beat-locked cuts).
+                mmeta["boundaries"] = [round(float(t), 3) for t in snapped]
+                mmeta["total"] = round(final_dur, 2)
                 off, _off_err = BE.choose_offset(binfo["beats"], snapped)
                 music_offset = float(off or 0.0)
                 import numpy as np
@@ -675,6 +751,20 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
             sync_qa = {"free_running": True, "reason": "no stable tempo"}
     elif montage_shots:
         sync_qa = {"free_running": True, "reason": "no music"}
+
+    # MONTAGE DIALOGUE SUBTITLES (pro standard): word-timed captions on the
+    # spoken extract, mapped onto the FINAL (beat-locked) timeline - built
+    # AFTER the grid fit so every boundary change is reflected.
+    montage_cap_words = []
+    _subs_on = bool(mv.get("dialogue_subs", True))
+    if montage_shots and _subs_on:
+        try:
+            montage_cap_words = montage_words(transcript, montage_shots,
+                                              mmeta.get("boundaries"))
+        except Exception as exc:  # noqa: BLE001
+            C.log("[captions] montage dialogue words failed (%s) - hook only"
+                  % str(exc)[:120])
+            montage_cap_words = []
 
     # MOVIE PACKAGING (+ structural anti-double title, quality gate)
     pack = M.movie_packaging(movie.get("title") or "", win.get("text") or "",
