@@ -168,6 +168,436 @@ def _audio_chain(audio_src, music_idx, voice_idx, dur, orig_vol, mus_vol,
     return "\n".join(lines)
 
 
+def _movie_audio_chain(orig_idx, music_idx, dur, mus_vol,
+                       mus_start=0.0, mus_fade_in=0.0, mus_fade_out=0.0):
+    """Movie mix: the ORIGINAL movie audio IS the star (no TTS voice).
+
+    The music bed is side-chain ducked under the movie audio (it only fills
+    pauses and lifts the mood, it must never compete with the scene), then the
+    bus is loudness-normalized for Shorts (I=-14 LUFS, TP=-1.5 dBTP).
+    """
+    mus_start = max(0.0, float(mus_start))
+    mus_end = mus_start + float(dur)
+    mus_parts = ["atrim=%.3f:%.3f" % (mus_start, mus_end),
+                 "asetpts=PTS-STARTPTS",
+                 "volume=%.3f" % mus_vol]
+    if mus_fade_in and mus_fade_in > 0:
+        mus_parts.append("afade=t=in:st=0:d=%.2f" % min(mus_fade_in, dur))
+    if mus_fade_out and mus_fade_out > 0:
+        mus_parts.append("afade=t=out:st=%.3f:d=%.2f"
+                         % (max(0.0, dur - mus_fade_out), min(mus_fade_out, dur)))
+    mus_parts.append("apad=whole_dur=%.3f[mus]" % dur)
+    lines = ["[%d:a]" % music_idx + ",".join(mus_parts) + ";",
+             "[%d:a]asplit=2[o1][o2];" % orig_idx,
+             "[mus][o1]sidechaincompress=threshold=0.03:ratio=6:attack=20:"
+             "release=350:makeup=1[mduck];",
+             "[o2][mduck]amix=inputs=2:duration=longest:normalize=0,"
+             "loudnorm=I=-14:TP=-1.5:LRA=11[aout]"]
+    return "\n".join(lines)
+
+
+def render_final_movie(seg, music, out_mp4, dur, fps=30, cuts=None,
+                       layout="crop", mus_vol=0.11, mus_start=0.0,
+                       mus_fade_in=1.0, mus_fade_out=2.0, brand=None,
+                       effects=None):
+    """CINEMATIC MOVIE EDIT render (vf_scenes window -> Short).
+
+    One single ffmpeg pass, identity timeline preserved end-to-end:
+      1. the window is split at the measured cut points (trim = frame exact,
+         setpts restarts each segment so its zoompan `time` starts at 0);
+      2. every segment gets a ZOOM-PUNCH (impact pop that decays in DECAY s -
+         the velocity-edit feel) instead of one slow linear zoom;
+      3. concat = the timeline is EXACTLY the sum of the segment durations,
+         so captions burned afterwards (absolute times) can never drift;
+      4. cinematic grade (color pop + vignette) on the concatenated stream;
+      5. layout: 'crop' = full-bleed 9:16 center-crop (the movie-edit
+         aesthetic) or 'blur' = blurred-bars composite;
+      6. burned karaoke captions (captions.ass + fonts, same cwd contract as
+         render_final);
+      7. audio: original movie audio MAIN + ducked trending music bed.
+
+    cuts: relative punch times (seconds) INSIDE the window, from
+    vf_scenes.pick_cut_points. Points within 1.5 s of a neighbour are ignored.
+    """
+    seg = Path(seg)
+    info = C.ffprobe(seg)
+    if not info.get("has_video"):
+        raise RuntimeError(
+            "render REJECTED: %s has NO video stream" % seg)
+    cuts = sorted(float(t) for t in (cuts or [])
+                  if 1.0 < float(t) < dur - 1.0)
+    spaced = []
+    for t in cuts:
+        if not spaced or t - spaced[-1] >= 1.5:
+            spaced.append(t)
+    cuts = spaced
+    if effects is None:
+        effects = {"saturation": 1.14, "contrast": 1.06, "vignette": True}
+    sat = float(effects.get("saturation", 1.0) or 1.0)
+    con = float(effects.get("contrast", 1.0) or 1.0)
+
+    boundaries = [0.0] + cuts + [float(dur)]
+    inputs = ["-i", seg.name]
+    idx = 1
+    if music:
+        inputs += ["-i", Path(music).name]
+        music_idx = idx
+        idx += 1
+    else:
+        inputs += ["-f", "lavfi", "-t", "%.3f" % dur,
+                   "-i", "anullsrc=channel_layout=stereo:sample_rate=48000"]
+        music_idx = idx
+        idx += 1
+    brand_spec = None
+    if brand:
+        png_path, bx, by, bfade, bop = brand
+        # same time-bound trick as render_final: an unbounded -loop 1 PNG
+        # input makes the graph never EOF (encode runs forever).
+        inputs += ["-loop", "1", "-t", "%.3f" % dur, "-i", Path(png_path).name]
+        brand_spec = (idx, bx, by, bfade, bop)
+        idx += 1
+
+    # --- video: split -> punch -> concat -> grade -> layout -> captions ---
+    DECAY = 0.45            # punch decay seconds
+    PUNCH = 0.16            # zoom pop amplitude at each cut point
+    zexpr = ("zoompan=z='min(max(1.0+%.3f*(1-time/%.2f),1.0),1.5)':"
+             "x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+             "d=1:s=1080x1920:fps=%d" % (PUNCH, DECAY, fps))
+    nseg = len(boundaries) - 1
+    graph_parts = []
+    graph_parts.append("".join(
+        "[0:v]trim=start=%.3f:end=%.3f,setpts=PTS-STARTPTS[v%d];"
+        "[v%d]%s[p%d];" % (boundaries[i], boundaries[i + 1], i, i, zexpr, i)
+        for i in range(nseg)))
+    graph_parts.append("".join("[p%d]" % i for i in range(nseg)) +
+                       "concat=n=%d:v=1:a=0[zed];" % nseg)
+    grade = "eq=saturation=%.3f:contrast=%.3f" % (sat, con)
+    if effects.get("vignette"):
+        grade += ",vignette=angle=PI/5"
+    # NOTE: comp CONTINUES the [zg] chain (no leading label - a leading
+    # '[zed]' would give the crop/split filter a SECOND input label and fail
+    # with 'More input link labels specified for filter crop than it has
+    # inputs: 2 > 1').
+    if layout == "blur":
+        comp = ("split=2[zb][zf];"
+                "[zb]scale=108:192:force_original_aspect_ratio=increase,crop=108:192,"
+                "boxblur=8:1,eq=brightness=-0.05,scale=1080:1920[bg];"
+                "[zf]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2[zcmp];")
+    else:  # crop - full-bleed 9:16 center crop (movie-edit aesthetic)
+        comp = ("crop='min(iw,ih*9/16)':'min(ih,iw*16/9)',"
+                "scale=1080:1920[zcmp];")
+    graph_parts.append("[zed]%s[zg];" % grade)
+    graph_parts.append("[zg]" + comp)
+    tail = "[zcmp]ass=captions.ass:fontsdir=fonts,fps=%d,setsar=1,format=yuv420p" % fps
+    if brand_spec:
+        bidx, bx, by, bfade, bop = brand_spec
+        tail = ("[zcmp]ass=captions.ass:fontsdir=fonts,fps=%d,setsar=1[zcap];"
+                "[%d:v]format=rgba,fade=t=in:st=0.15:d=%.2f:alpha=1,"
+                "colorchannelmixer=aa=%.2f[brandwm];"
+                "[zcap][brandwm]overlay=x='%s':y=%s:format=auto,"
+                "format=yuv420p" % (fps, bidx, bfade, bop, bx, by))
+    graph_parts.append(tail + "[vout];")
+    graph = "\n".join(graph_parts) + "\n" + _movie_audio_chain(
+        0, music_idx, dur, mus_vol, mus_start=mus_start,
+        mus_fade_in=mus_fade_in, mus_fade_out=mus_fade_out)
+    fc = Path(seg.parent) / "fc_movie.txt"
+    fc.write_text(graph, encoding="utf-8")
+    cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"] + inputs + [
+        "-filter_complex_script", fc.name,
+        "-map", "[vout]", "-map", "[aout]",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+        "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+        "-movflags", "+faststart", "-r", str(fps), "-t", "%.3f" % dur,
+        Path(out_mp4).name,
+    ]
+    C.must_run(cmd, cwd=str(seg.parent), capture=True, timeout=3600)
+    # ffmpeg ran with cwd=seg.parent and the OUTPUT BASENAME, so the real
+    # file lives in seg.parent regardless of how out_mp4 was spelled
+    # (a relative probe from the caller's cwd reported no-video and false-
+    # rejected a SUCCESSFUL render - local smoke test 2026-12-02).
+    out_real = Path(seg.parent) / Path(out_mp4).name
+    info = C.ffprobe(out_real)
+    if not info.get("has_video"):
+        raise RuntimeError("render_final_movie produced NO video stream")
+    return out_mp4
+
+
+# ------------------------------------------------------------- montage mode --
+# MONTAGE RENDERER (quality overhaul): beat-locked multi-shot edit modeled on
+# measured MONTAGEM-style reference shorts (output/ref_analysis.json): 20+
+# different film moments, accelerating arc, slow-motion peaks, BLACK section
+# separators (the reference uses cut-to-black, never white flashes), impact
+# shake, color grade, a zooming end card, and music as the CARRIER (sidechain
+# ducked under the original movie audio, loudness-normalized to -14 LUFS).
+
+V_W, V_H = 1080, 1920
+
+
+def _bold_font(fonts_dir):
+    """Best bold font file in fonts_dir (Montserrat Bold preferred)."""
+    import glob
+    d = str(fonts_dir)
+    cands = sorted(glob.glob(d + "/*.ttf") + glob.glob(d + "/*.otf"))
+    if not cands:
+        return None
+    for c in cands:
+        if "bold" in c.lower() or "black" in c.lower():
+            return c
+    return cands[0]
+
+
+def render_outro_card(text, out_png, fonts_dir, accent="#00A8E8"):
+    """End card: black bg, glow-pulsing UPPERCASE title, accent bar.
+    The reference shorts end on exactly this kind of character/title card."""
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    W, H = V_W, V_H
+    img = Image.new("RGB", (W, H), (8, 8, 10))
+    ttf = _bold_font(fonts_dir)
+    lines, fsize = [], 200
+    text = (text or "THE EDIT").upper().strip()
+    if ttf:
+        while fsize >= 90:
+            font = ImageFont.truetype(ttf, fsize)
+            dummy = ImageDraw.Draw(img)
+            lines = _wrap_upper(dummy, text, font, int(W * 0.88))
+            if len(lines) <= 4:
+                break
+            fsize -= 14
+        font = ImageFont.truetype(ttf, fsize)
+    else:
+        font = ImageFont.load_default()
+        lines = _wrap_upper(ImageDraw.Draw(img), text, font, int(W * 0.88))
+    dummy = ImageDraw.Draw(img)
+    heights = []
+    widths = []
+    for ln in lines:
+        b = dummy.textbbox((0, 0), ln, font=font)
+        widths.append(b[2] - b[0])
+        heights.append(b[3] - b[1])
+    line_h = max(heights) if heights else fsize
+    gap = int(fsize * 0.18)
+    block_h = len(lines) * line_h + (len(lines) - 1) * gap
+    y0 = (H - block_h) // 2 - int(H * 0.03)
+
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    for i, ln in enumerate(lines):
+        b = gd.textbbox((0, 0), ln, font=font)
+        x = (W - (b[2] - b[0])) // 2 - b[0]
+        y = y0 + i * (line_h + gap) - b[1]
+        gd.text((x, y), ln, font=font, fill=accent + "aa")
+    glow = glow.filter(ImageFilter.GaussianBlur(22))
+    img.paste(Image.alpha_composite(img.convert("RGBA"), glow).convert("RGB"),
+              (0, 0))
+    d = ImageDraw.Draw(img)
+    for i, ln in enumerate(lines):
+        b = d.textbbox((0, 0), ln, font=font)
+        x = (W - (b[2] - b[0])) // 2 - b[0]
+        y = y0 + i * (line_h + gap) - b[1]
+        d.text((x, y), ln, font=font, fill=(245, 245, 248))
+    # accent bar above the block
+    bar_w = 240
+    d.rectangle([(W - bar_w) // 2, y0 - 90, (W + bar_w) // 2, y0 - 74],
+                fill=accent)
+    img.save(str(out_png), quality=95)
+    return out_png
+
+
+def _wrap_upper(draw, text, font, max_w):
+    words = text.split()
+    lines, cur = [], ""
+    for w in words:
+        cand = (cur + " " + w).strip()
+        b = draw.textbbox((0, 0), cand, font=font)
+        if b[2] - b[0] > max_w and cur:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = cand
+    if cur:
+        lines.append(cur)
+    return lines or [text]
+
+
+def _shot_part(src, sh, idx, parts_dir, fps, grade):
+    """One montage shot -> uniform part (1080x1920/30fps h264+aac).
+    Speed ramp (minterpolate blend on slow-mo), zoompan zoom in/out,
+    decaying impact shake, color grade, exact display duration audio."""
+    speed = float(sh.get("speed") or 1.0)
+    disp = float(sh["display"])
+    span = float(sh["src_end"]) - float(sh["src_start"])
+    frames = max(2, int(disp * fps))
+    zdir = sh.get("zoom_dir") or "in"
+    if zdir == "in":
+        zexpr = "min(1.0+%.7f*on,1.12)" % (0.12 / frames)
+    else:
+        zexpr = "max(1.12-%.7f*on,1.0)" % (0.12 / frames)
+    vf = ["crop=w='trunc(ih*9/16/2)*2':h='ih'",
+          "scale=1350:2400:flags=lanczos",
+          "zoompan=z='%s':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=%dx%d:fps=%d"
+          % (zexpr, V_W, V_H, fps)]
+    if sh.get("shake"):
+        vf.append("crop=%d:%d:x='8+8*sin(2*PI*9*t)*exp(-5*t)':y='6+6*sin(2*PI*13*t+1.3)*exp(-5*t)'"
+                  % (V_W - 16, V_H - 16))
+        vf.append("scale=%d:%d" % (V_W, V_H))
+    sat = float(grade.get("saturation", 1.15)) if grade else 1.15
+    con = float(grade.get("contrast", 1.06)) if grade else 1.06
+    # REFERENCE SIGNATURE (measured on h1k5iG9UIHc): the climax/outro sections
+    # collapse to near-B&W (mean saturation 0.133 -> 0.017) while the intro
+    # stays colorful. The PEAK shots therefore get a desaturated "monument"
+    # grade; every other role keeps the cinematic grade.
+    if str(sh.get("role") or "") == "peak":
+        sat = float(grade.get("peak_saturation", 0.18)) if grade else 0.18
+        con = min(1.10, con + 0.04)      # crush the contrast a touch harder
+    vf.append("eq=saturation=%.2f:contrast=%.2f" % (sat, con))
+    if grade and grade.get("vignette", True):
+        vf.append("vignette=PI/7")
+    if idx == 0:
+        vf.append("fade=t=in:st=0:d=0.20")
+    # grid-fit can grow a shot's display by up to the snap tolerance; clone
+    # the last frame so the video stream always covers the audio duration
+    # (the concat demuxer misaligns parts with mismatched A/V lengths).
+    vf.append("tpad=stop_mode=clone:stop_duration=1.5")
+    chain = ["setpts=PTS/%.4f" % speed] if abs(speed - 1.0) > 0.01 else []
+    if speed < 0.95:
+        chain.append("minterpolate=fps=%d:mi_mode=blend" % fps)
+    af = []
+    if abs(speed - 1.0) > 0.01:
+        af.append("atempo=%.4f" % speed)
+    af += ["aresample=48000", "atrim=0:%.3f" % disp,
+           "apad=whole_dur=%.3f" % disp, "volume=0.92"]
+    out = parts_dir / ("shot_%02d.mp4" % idx)
+    cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+           "-ss", "%.3f" % sh["src_start"], "-i", str(src),
+           "-t", "%.3f" % span,
+           "-vf", ",".join(chain + vf),
+           "-af", ",".join(af),
+           "-r", str(fps), "-c:v", "libx264", "-preset", "veryfast",
+           "-crf", "17", "-pix_fmt", "yuv420p",
+           "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
+           "-t", "%.3f" % disp, str(out)]
+    C.must_run(cmd, capture=True, timeout=900)
+    return out
+
+
+def _black_part(seconds, idx, parts_dir, fps):
+    out = parts_dir / ("black_%02d.mp4" % idx)
+    cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+           "-f", "lavfi", "-i", "color=c=black:s=%dx%d:r=%d"
+           % (V_W, V_H, fps),
+           "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+           "-t", "%.3f" % seconds,
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "17",
+           "-pix_fmt", "yuv420p", "-r", str(fps),
+           "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
+           "-shortest", str(out)]
+    C.must_run(cmd, capture=True, timeout=600)
+    return out
+
+
+def _card_part(card_png, seconds, idx, parts_dir, fps):
+    out = parts_dir / ("card_%02d.mp4" % idx)
+    vf = ("scale=1350:2400:flags=lanczos,"
+          "zoompan=z='min(1.0+0.00045*on,1.06)':x='iw/2-(iw/zoom/2)':"
+          "y='ih/2-(ih/zoom/2)':d=1:s=%dx%d:fps=%d,"
+          "fade=t=out:st=%.2f:d=0.45" % (V_W, V_H, fps, max(0.1, seconds - 0.5)))
+    cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+           "-loop", "1", "-i", str(card_png),
+           "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+           "-vf", vf, "-t", "%.3f" % seconds,
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "17",
+           "-pix_fmt", "yuv420p", "-r", str(fps),
+           "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
+           "-shortest", str(out)]
+    C.must_run(cmd, capture=True, timeout=900)
+    return out
+
+
+def render_final_edit(src, shots, music, music_offset, out_mp4, fps=30,
+                      brand=None, ass_path=None, card_png=None,
+                      card_seconds=3.0, grade=None):
+    """Assemble the montage: per-shot parts -> concat copy -> final pass with
+    ducked music, brand watermark, hook captions and the end card.
+    Returns out_mp4. Raises on any part failure (fail-closed, like the rest
+    of the pipeline)."""
+    out_mp4 = Path(out_mp4)
+    parts_dir = out_mp4.parent / "parts"
+    parts_dir.mkdir(exist_ok=True)
+    part_files = []
+    for i, sh in enumerate(shots):
+        if float(sh.get("lead_black") or 0.0) > 0.01:
+            part_files.append(_black_part(float(sh["lead_black"]), i,
+                                          parts_dir, fps))
+        part_files.append(_shot_part(src, sh, i, parts_dir, fps, grade))
+    if card_png and Path(card_png).exists():
+        part_files.append(_card_part(card_png, card_seconds,
+                                     len(shots), parts_dir, fps))
+    if not part_files:
+        raise RuntimeError("montage: no parts rendered")
+
+    # the concat demuxer resolves relative entries against the LIST file's
+    # own directory - keep the list INSIDE parts_dir (a parent-dir list once
+    # pointed at non-existent bare names).
+    lst = parts_dir / "list.txt"
+    lst.write_text("".join("file '%s'\n" % p.name for p in part_files),
+                   encoding="utf-8")
+    montage = out_mp4.parent / "montage_raw.mp4"
+    C.must_run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                "-f", "concat", "-safe", "0", "-i", str(lst),
+                "-c", "copy", str(montage)], capture=True, timeout=600)
+
+    total = sum(float(s.get("lead_black") or 0.0) + float(s["display"])
+                for s in shots) + (card_seconds if card_png else 0.0)
+    fc = []
+    inputs = ["-i", str(montage),
+              "-ss", "%.3f" % (music_offset or 0.0), "-i", str(music)]
+    # BRAND INPUT (the watermark chain references [2:v] only when the PNG is
+    # actually added as input 2 - a filter referencing a missing input dies
+    # with 'matches no streams')
+    if brand:
+        bpath, bx, by, bfade, bop = brand
+        inputs += ["-loop", "1", "-t", "%.3f" % total, "-i", str(bpath)]
+        fc.append("[2:v]format=rgba,colorchannelmixer=aa=%.2f,"
+                  "fade=t=in:st=0:d=%.1f:alpha=1[br]" % (bop, bfade))
+        fc.append("[0:v][br]overlay=x='%s':y=%s:eof_action=pass[v0]"
+                  % (bx, by))
+        v_in = "[v0]"
+    else:
+        v_in = "[0:v]"
+    if ass_path and Path(ass_path).exists():
+        ass_p = Path(ass_path)
+        # ffmpeg runs with cwd=out dir (same contract as render_final_movie):
+        # captions.ass, brand.png and fontsdir=fonts all resolve there.
+        if ass_p.resolve().parent != out_mp4.parent.resolve():
+            import shutil
+            shutil.copyfile(ass_p, out_mp4.parent / ass_p.name)
+        fc.append("%sass=%s:fontsdir=fonts[v]" % (v_in, ass_p.name))
+        v_in = "[v]"
+    if v_in == "[0:v]":
+        map_v = "0:v"
+    else:
+        map_v = v_in
+    # audio: music (offset into the track) sidechain-ducked by movie audio
+    fc.append("[1:a]aresample=48000,volume=0.85[mm]")
+    fc.append("[0:a]asplit[ma][msc]")
+    fc.append("[msc]volume=0.95[msc2]")
+    fc.append("[mm][msc2]sidechaincompress=threshold=0.012:ratio=9:"
+              "attack=6:release=280:makeup=1.0[duck]")
+    fc.append("[ma]volume=0.95[ma2]")
+    fc.append("[ma2][duck]amix=inputs=2:duration=first:normalize=0[mix]")
+    fc.append("[mix]loudnorm=I=-14:TP=-1.3:LRA=9,aresample=48000[aout]")
+    cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"] + inputs + [
+        "-filter_complex", ";".join(fc),
+        "-map", map_v, "-map", "[aout]",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+        "-pix_fmt", "yuv420p", "-r", str(fps),
+        "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+        "-movflags", "+faststart", "-t", "%.3f" % total, str(out_mp4)]
+    C.must_run(cmd, capture=True, timeout=1800, cwd=str(out_mp4.parent))
+    return out_mp4
+
+
 def render_final(clip, music, voice, out_mp4, dur, layout="blur", fps=30,
                  orig_vol=0.0, mus_vol=0.16, vo_delay=0.0, brand=None,
                  duck_original=True, mus_start=0.0, mus_fade_in=0.0,

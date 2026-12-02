@@ -7,6 +7,9 @@ niche_lock = true        # NICHE LOCK: ONLY this niche, keyword-strict,
                          # title-level match required, NO channel bypass
 language = "en"          # English-only sources, ALWAYS
 region = "US"
+# MOVIE PIVOT (user directive): the bot now edits the striking scene of THE
+# best trending US movie (no voice-over, original audio + ducked music).
+movie_mode = true
 
 [scrape]
 max_candidates = 64
@@ -136,3 +139,22 @@ local_model = "gemma3:4b"                   # open weights, multimodal, CPU OK
 local_timeout_s = 300
 local_keep_alive = "30m"   # modele garde chaud entre les appels d'un meme run
 local_num_predict = 900    # plafond anti-rumination (modeles "thinking")
+
+[movies]
+# MOVIE NICHE engine (see vf_scrape.discover_movies / vf_scenes / vf_edit.render_final_movie)
+per_run = 3               # trending-movie batch per discovery run
+window_len = 45.0         # scene window (the Short length)
+cut_points = 5            # zoom-punch cut points inside the window
+llm_arbiter = true        # LLM picks THE striking scene among finalists
+music_volume = 0.11       # ducked bed: the ORIGINAL movie audio is the star
+layout = "crop"           # full-bleed 9:16 (movie-edit aesthetic)
+montage = true            # v2 engine: beat-locked multi-shot arc + end card
+card_seconds = 3.0        # outro title card length
+grade_saturation = 1.15   # cinematic grade on every shot
+grade_contrast = 1.06
+peak_saturation = 0.18    # near-B&W climax grade (reference signature)
+min_source_duration = 90.0
+max_source_duration = 1200.0
+probe_max = 10
+max_source_decode_s = 1500.0
+scan_step_s = 4.0

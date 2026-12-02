@@ -217,6 +217,28 @@ DEFAULTS = {
         "local_keep_alive": "30m",    # keep the model warm between calls
         "local_num_predict": 900,     # cap thinking-models that never stop
     },
+    "movies": {
+        # MOVIE NICHE (user pivot): striking-scene edits of trending US movies.
+        # movie_mode itself lives in [niche]; everything engine-side is here.
+        "per_run": 3,               # trending-movie batch size per discovery
+        "window_len": 45.0,         # scene window seconds (Short length)
+        "cut_points": 5,            # zoom-punch cut points inside the window
+        "llm_arbiter": True,        # LLM picks THE striking scene among finalists
+        "music_volume": 0.11,       # ducked music bed (movie audio is the star)
+        "layout": "crop",           # full-bleed 9:16 (movie-edit aesthetic)
+        "min_source_duration": 90.0,
+        "max_source_duration": 1200.0,
+        "probe_max": 10,            # paced full-metadata probes per discovery
+        "max_source_decode_s": 1500.0,  # scene-scan decode cap
+        "scan_step_s": 4.0,         # window scan step
+        "montage": True,            # v2 engine: beat-locked multi-shot arc
+        "card_seconds": 3.0,        # outro title card length
+        "grade_saturation": 1.15,   # cinematic grade on every shot
+        "grade_contrast": 1.06,
+        # reference h1k5iG9UIHc signature: the climax collapses to near-B&W
+        # (measured saturation 0.133 -> 0.017) - PEAK shots get this grade
+        "peak_saturation": 0.18,
+    },
     "paths": {
         "output_root": "output",
         "data_dir": "data",

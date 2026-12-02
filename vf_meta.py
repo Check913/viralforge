@@ -582,3 +582,131 @@ def validate_package(title, description, tags, comment, hook_text="",
         if len(h) < 8:
             issues.append("hook card text too short")
     return issues
+
+
+# --------------------------------------------------------------- movie niche
+# MOVIE PACKAGING (user pivot: striking-scene edits of trending US movies).
+# Same contract as the education packaging (title/description/tags/comment)
+# plus "hook": the burned on-screen text of the first ~2 seconds.
+_MOVIE_FALLBACK_HOOKS = [
+    "THE SCENE EVERYONE IS TALKING ABOUT",
+    "THE MOMENT THAT BROKE THE INTERNET",
+    "NOBODY EXPECTED THIS SCENE",
+    "THE MOST ICONIC SCENE OF THE YEAR",
+    "THIS SCENE LIVES RENT-FREE",
+]
+_MOVIE_TAG_BASE = ["movie scene", "movie edit", "movie clip", "4k edit",
+                   "movie shorts", "iconic scene"]
+
+LLM_MOVIE_PACK_PROMPT = """You are a world-class YouTube Shorts packaging expert (US audience).
+Below is the transcript of the chosen SCENE of the trending movie "%s" (the edit runs %.0f seconds).
+Write the packaging for the Short.
+
+GROUNDING RULES:
+- US English only (color, realize, center, favorite). Grounded ONLY in the
+  scene transcript and the movie title. Never invent facts, names or numbers.
+
+CRAFT RULES (2026 Shorts research - follow exactly):
+- title: <= 70 chars, a COMPLETE thought (never truncated), the movie keyword
+  in the first 40 chars, one clear curiosity gap. At most one emoji.
+- description: line 1 = the hook promise (<= 90 chars), then ONE grounded
+  teaser from the scene, then one follow CTA line, then 3 hashtags max
+  (first one #shorts, others real topic words - no #fyp junk).
+- tags: comma-separated 8-14 TOPIC tags (multi-word phrases, MUST include the
+  movie title), <= 480 chars, no '#', no junk tags (no viral/fyp/mustwatch).
+- comment: ONE complete engagement question (<= 160 chars) that makes viewers
+  reply. It must end with a question mark. No truncation, max one emoji.
+- hook: the burned on-screen text of the first 2 seconds (<= 42 chars,
+  UPPERCASE, maximum punch, no quotes).
+
+SCENE TRANSCRIPT:
+%s
+
+MOVIE: %s
+
+Return strict JSON: {"title":"...","description":"...","tags":"...","comment":"...","hook":"..."}"""
+
+
+def _movie_hook_fallback(movie_title, scene_text):
+    """Scene-derived hook, deterministic rotation when the transcript is mute."""
+    h = ""
+    try:
+        h = (extract_hook(scene_text or "", max_chars=42) or "").strip()
+    except Exception:  # noqa: BLE001
+        h = ""
+    if h and len(h) >= 8 and not h.lower().startswith("this video"):
+        return h.upper()
+    import time as _time
+    day = int(_time.time() // 86400)
+    idx = (abs(hash(str(movie_title))) + day) % len(_MOVIE_FALLBACK_HOOKS)
+    return _MOVIE_FALLBACK_HOOKS[idx]
+
+
+def _movie_packaging_heuristic(movie_title, scene_text, dur):
+    movie_title = str(movie_title or "").strip() or "This Movie"
+    hook = _movie_hook_fallback(movie_title, scene_text)
+    hook = hook.rstrip("!?,.:; \"'").strip() or "THE SCENE EVERYONE IS TALKING ABOUT"
+    title = "%s | %s | 4K Edit" % (_fit_sentence(movie_title, 60), hook)
+    if len(title) > 100:
+        title = "%s | 4K Edit" % _fit_sentence(movie_title, 60)
+    title = title.rstrip("!?.,:;- ")
+    tags = [t for t in _MOVIE_TAG_BASE]
+    clean = re.sub(r"[^a-z0-9 ]+", " ", movie_title.lower()).strip()
+    clean = re.sub(r"\s+", " ", clean)
+    if len(clean) >= 6 and " " in clean:
+        tags.insert(0, clean)
+    tags = tags[:14]
+    description = (
+        "%s — the boldest moment of %s, cut in 4K for Shorts.\n\n"
+        "The scene fans keep replaying, in the sharpest cut. Watch till the "
+        "last second.\n\n#shorts #movie #edit" % (hook.title() if hook.isupper() else hook, movie_title))
+    if len(description.strip()) < 80:
+        description += "\n\nThe most talked-about scene of the moment, edited for Shorts."
+    comment = "Which moment hit harder - this scene or the sequel? 👇"
+    return {"title": title, "description": description, "tags": ", ".join(tags),
+            "comment": comment, "hook": hook, "engine": "heuristic"}
+
+
+def llm_movie_packaging(movie_title, scene_text, dur=45.0):
+    # 4 placeholders in the template: movie title, duration, transcript,
+    # movie title again (a wrong order once fed the %.0f slot a STRING ->
+    # 'must be real number, not str' -> silent heuristic fallback).
+    prompt = _with_guidance(LLM_MOVIE_PACK_PROMPT
+                            % (str(movie_title or ""), float(dur or 45.0),
+                               str(scene_text or "")[:6000],
+                               str(movie_title or "")))
+    from vf_analyze import _llm_request
+    data = _llm_request(prompt)
+    fallback_hook = _movie_hook_fallback(movie_title, scene_text)
+    out = {
+        "title": str(data.get("title", ""))[:100],
+        "description": str(data.get("description", "")),
+        "tags": str(data.get("tags", ""))[:480],
+        "comment": str(data.get("comment", ""))[:250],
+        "hook": (str(data.get("hook", "")).strip()[:42] or fallback_hook),
+        "engine": "llm",
+    }
+    if not all(out[k] for k in ("title", "description", "tags", "comment")):
+        raise RuntimeError("LLM movie packaging incomplete")
+    return out
+
+
+def movie_packaging(movie_title, scene_text, dur=45.0, api="auto"):
+    """Packaging for the MOVIE niche (heuristic + LLM variant)."""
+    pack = None
+    from vf_analyze import llm_available
+    if api == "llm" or (api in ("auto", "gemini", "openai") and llm_available()):
+        try:
+            pack = llm_movie_packaging(movie_title, scene_text, dur)
+        except Exception as exc:  # noqa: BLE001
+            C.log("LLM movie packaging failed (%s) - heuristic movie packaging"
+                  % str(exc)[:140])
+            if api == "llm":
+                raise
+    if pack is None:
+        pack = _movie_packaging_heuristic(movie_title, scene_text, dur)
+    import vf_us
+    for k in ("title", "description", "tags", "comment", "hook"):
+        if pack.get(k):
+            pack[k] = vf_us.americanize(pack[k])
+    return pack

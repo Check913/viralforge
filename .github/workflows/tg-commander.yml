@@ -30,7 +30,9 @@ permissions:
 jobs:
   poll:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # le montage complet (analyse de scenes + 19 rendus + passe finale)
+    # depasse les 45 min sur le runner a 4 coeurs -> 75 min de marge
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
 

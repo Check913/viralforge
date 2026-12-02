@@ -330,6 +330,120 @@ def _enrich(cands, cfg, min_views, min_dur, max_dur):
     return kept
 
 
+def _overlay_verdict(png_files):
+    """SHARED STRICT verdict over extracted 480px sample frames.
+
+    3x3 grid over the WHOLE frame + a full-width bottom strip. The per-pixel
+    rule flags pixels that are edge-like in the mean frame AND frozen across
+    ALL samples, so even a small burned logo is not diluted by the moving
+    footage around it. The bottom strip also rejects burned-in subtitles
+    whose TEXT changes over time by comparing each sampled frame's strip edge
+    density to the SAME frame's whole-frame density. No trusted bypass:
+    nothing may show which channel the footage came from. One rule set for
+    the whole-source scan AND the per-window montage re-check - no drift.
+    """
+    from PIL import Image
+    import numpy as np
+    frames = []
+    for f in png_files:
+        g = Image.open(str(f)).convert("L")
+        frames.append(np.asarray(g, dtype=np.float32))
+    stack = np.stack(frames)                       # (n, h, w)
+    h, w = stack.shape[1], stack.shape[2]
+    tstd = stack.std(axis=0)                       # temporal std per pixel
+    gy, gx = np.gradient(stack.mean(axis=0))
+    grad = np.sqrt(gx ** 2 + gy ** 2)              # spatial edges
+    tiles = {}
+    for iy in range(3):
+        for ix in range(3):
+            tiles["cell-%d%d" % (iy, ix)] = (
+                slice(int(h * iy / 3), int(h * (iy + 1) / 3)),
+                slice(int(w * ix / 3), int(w * (ix + 1) / 3)))
+    tiles["bottom-strip"] = (slice(int(h * 0.82), h), slice(0, w))
+    frame_edge = []
+    for fr in stack:
+        gyf, gxf = np.gradient(fr)
+        gf = np.sqrt(gxf ** 2 + gyf ** 2)
+        frame_edge.append(float((gf > 25.0).mean()))
+    flagged = []
+    for name, (sy, sx) in tiles.items():
+        zt, zg = tstd[sy, sx], grad[sy, sx]
+        # Per-pixel static edges: no tile-mean gate, so a small logo is
+        # NOT diluted by the moving pixels around it.
+        static_edges = float(((zg > 18.0) & (zt < 4.0)).mean())
+        if static_edges > 0.005:
+            flagged.append(name)
+            continue
+        if name == "bottom-strip":
+            # Adaptive relative rule: the strip must be much edgier than
+            # the SAME frame as a whole (grain alone cannot trigger it).
+            hits = 0
+            for idx, fr in enumerate(stack):
+                gyf, gxf = np.gradient(fr[sy, sx])
+                gf = np.sqrt(gxf ** 2 + gyf ** 2)
+                f_strip = float((gf > 25.0).mean())
+                if f_strip > 0.02 and f_strip > 2.5 * frame_edge[idx]:
+                    hits += 1
+            if hits >= 2:
+                flagged.append(name)
+    bad = bool(flagged)
+    return bad, flagged
+
+
+def check_overlay_window(src_path, t0, t1, sample_n=4):
+    """ZERO-TOLERANCE overlay check of ONE source window (montage shots).
+
+    The whole-source scan samples the FULL timeline sparsely (10 probes over
+    up to 20 minutes); a burned watermark can live ONLY inside one chosen
+    montage shot and survive it. Every candidate montage window is therefore
+    re-scanned on ITS OWN span with window-local dense sampling (no 2 s
+    floor - short shots get dense sampling). Same verdict logic
+    (_overlay_verdict) and the same FAIL-CLOSED semantics: any probe/extract
+    error or too few decodable frames REJECTS the window.
+    """
+    import tempfile
+    import shutil
+    try:
+        import numpy as np  # noqa: F401  (availability guard, like the source scan)
+    except ImportError:
+        C.log("[scrape] overlay window check unavailable (numpy missing) - NOT enforced")
+        return False, []
+    src = str(src_path)
+    tmp = Path(tempfile.mkdtemp(prefix="vf_overlay_win_"))
+    try:
+        dur = C.ffprobe(src)["duration"] or 0
+        if dur <= 0:
+            C.log("[scrape] overlay window FAIL-CLOSED: ffprobe failed on %s" % src)
+            return True, ["ffprobe-failed"]
+        a = max(0.0, float(t0))
+        b = min(float(t1), dur - 0.05)
+        if b - a < 0.35:
+            # A window too small to sample cannot be proven clean -> reject.
+            C.log("[scrape] overlay window FAIL-CLOSED: span %.2fs too small" % (b - a))
+            return True, ["window-too-small"]
+        step = min(2.0, (b - a) / (sample_n + 1))
+        for i in range(sample_n):
+            t = a + step * (i + 1)
+            cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                   "-ss", "%.3f" % t, "-i", src, "-frames:v", "1",
+                   "-vf", "scale=480:-2", str(tmp / ("f%02d.png" % i))]
+            code, _ = C.run(cmd, capture=True, timeout=60)
+            if code != 0:
+                C.log("[scrape] overlay window FAIL-CLOSED: extraction failed at %.2fs" % t)
+                return True, ["frame-extract-failed@%.2fs" % t]
+        files = sorted(tmp.glob("f*.png"))
+        if len(files) < 3:
+            C.log("[scrape] overlay window FAIL-CLOSED: only %d/%d frames"
+                  % (len(files), sample_n))
+            return True, ["insufficient-frames(%d/%d)" % (len(files), sample_n)]
+        return _overlay_verdict(files)
+    except Exception as exc:  # noqa: BLE001
+        C.log("[scrape] overlay window FAIL-CLOSED (%s)" % exc)
+        return True, ["overlay-check-error"]
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def check_burned_overlay(src_path, sample_n=10):
     """Detect burned logos / burned-in subtitles on a DOWNLOADED video.
 
@@ -376,58 +490,7 @@ def check_burned_overlay(src_path, sample_n=10):
             # exactly the truncated-mux case behind run 44710560465.
             C.log("[scrape] overlay check FAIL-CLOSED: only %d/10 sample frames" % len(files))
             return True, ["insufficient-frames(%d/10)" % len(files)]
-        frames = []
-        for f in files:
-            g = Image.open(f).convert("L")
-            frames.append(np.asarray(g, dtype=np.float32))
-        stack = np.stack(frames)                       # (n, h, w)
-        h, w = stack.shape[1], stack.shape[2]
-        tstd = stack.std(axis=0)                       # temporal std per pixel
-        gy, gx = np.gradient(stack.mean(axis=0))
-        grad = np.sqrt(gx ** 2 + gy ** 2)              # spatial edges
-        # STRICT verdict: 3x3 grid over the WHOLE frame + a full-width bottom
-        # strip. The per-pixel rule flags pixels that are edge-like in the
-        # mean frame AND frozen across ALL samples, so even a small burned
-        # logo is not diluted by the moving footage around it. The bottom
-        # strip also rejects burned-in subtitles whose TEXT changes over time
-        # by comparing each sampled frame's strip edge density to the SAME
-        # frame's whole-frame density. No trusted bypass: nothing may show
-        # which channel the footage came from.
-        tiles = {}
-        for iy in range(3):
-            for ix in range(3):
-                tiles["cell-%d%d" % (iy, ix)] = (
-                    slice(int(h * iy / 3), int(h * (iy + 1) / 3)),
-                    slice(int(w * ix / 3), int(w * (ix + 1) / 3)))
-        tiles["bottom-strip"] = (slice(int(h * 0.82), h), slice(0, w))
-        frame_edge = []
-        for fr in stack:
-            gyf, gxf = np.gradient(fr)
-            gf = np.sqrt(gxf ** 2 + gyf ** 2)
-            frame_edge.append(float((gf > 25.0).mean()))
-        flagged = []
-        for name, (sy, sx) in tiles.items():
-            zt, zg = tstd[sy, sx], grad[sy, sx]
-            # Per-pixel static edges: no tile-mean gate, so a small logo is
-            # NOT diluted by the moving pixels around it.
-            static_edges = float(((zg > 18.0) & (zt < 4.0)).mean())
-            if static_edges > 0.005:
-                flagged.append(name)
-                continue
-            if name == "bottom-strip":
-                # Adaptive relative rule: the strip must be much edgier than
-                # the SAME frame as a whole (grain alone cannot trigger it).
-                hits = 0
-                for idx, fr in enumerate(stack):
-                    gyf, gxf = np.gradient(fr[sy, sx])
-                    gf = np.sqrt(gxf ** 2 + gyf ** 2)
-                    f_strip = float((gf > 25.0).mean())
-                    if f_strip > 0.02 and f_strip > 2.5 * frame_edge[idx]:
-                        hits += 1
-                if hits >= 2:
-                    flagged.append(name)
-        bad = bool(flagged)
-        return bad, flagged
+        return _overlay_verdict(files)
     except Exception as exc:  # noqa: BLE001
         # FAIL-CLOSED: an analysis failure REJECTS the candidate instead of
         # silently passing it (bot safety > pipeline convenience).
@@ -822,3 +885,209 @@ def pick_best(cfg=None, root=None):
 def mark_bad(vid, cfg, root, note="burned overlay / unusable"):
     """Blacklist a candidate whose downloaded source proved unusable."""
     _mark_used(vid, cfg, root, note=note)
+
+
+# ---------------------------------------------------------------------------
+# MOVIE NICHE (user directive): the bot takes THE best trending US movie,
+# then THE most striking part of that film, and builds the edit on it.
+# Sources live on trusted clip channels; discovery is driven by the US
+# trending ranking (vf_movies), NOT by a fixed query bank.
+#
+# IMPORTANT: nothing is marked used at discovery/pick time - the caller marks
+# the source ONLY after a successful render (a failed attempt must not burn
+# a source or a trending movie; the SCENE memory in vf_scenes is the
+# granularity that matters).
+# ---------------------------------------------------------------------------
+MOVIE_TRUSTED_CHANNELS = [
+    "Movieclips", "JoBlo Movie Clips", "Rotten Tomatoes Coming Soon",
+    "TopMovieClips", "Fandango", "IGN", "Screen Rant", "Looper Clips",
+    "Warner Bros. Pictures", "Universal Pictures", "Sony Pictures",
+    "Marvel Entertainment", "Marvel Studios", "Paramount Pictures",
+    "20th Century Studios", "Walt Disney Studios", "Lionsgate Movies",
+    "Focus Features", "A24",
+]
+
+# viral EDIT channels are also acceptable sources (scene-quality footage)
+MOVIE_EDIT_CHANNELS = ["Legacy Edit", "edit", "4K Edit", "Cine_edit"]
+
+# obvious NON-clip results (video-essay/recap channels) - dropped BEFORE the
+# paced probing to save quota and time
+MOVIE_REJECT_TITLE = re.compile(
+    r"\b(theory|explained|recap|recaps|review|reaction|breakdown|"
+    r"ending explai|full movie|everything wrong|trivia|top \d+|"
+    r"ranked|tier list|watch along|commentary)\b", re.I)
+
+_MOVIE_KINDS = ["clip", "scene", "trailer", "edit"]  # = vf_movies.search_queries order
+_MOVIE_KIND_BONUS = {"clip": 9.0, "scene": 8.0, "trailer": 3.0, "edit": 5.0}
+
+
+def _movie_channel_ok(entry):
+    ch = _norm_channel(entry.get("channel") or entry.get("uploader") or "")
+    if not ch:
+        return False
+    for t in MOVIE_TRUSTED_CHANNELS:
+        tn = _norm_channel(t)
+        if tn and tn in ch:
+            return True
+    return False
+
+
+def _movie_name_key(title):
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", (title or "").lower())).strip()
+
+
+def _movie_title_hit(entry, movie_title):
+    """All significant words of the trending movie name appear in the title."""
+    words = [w for w in _movie_name_key(movie_title).split() if len(w) >= 3]
+    if not words:
+        return False
+    t = _movie_name_key(entry.get("title"))
+    return all(w in t for w in words[:4])
+
+
+def _movie_score(meta, movie_title, kind="clip"):
+    """Virality + scene-fit score for a movie source candidate."""
+    views = float(meta.get("view_count") or 0)
+    score = 8.0 * math.log10(max(views, 10.0))          # absolute reach
+    if _movie_channel_ok(meta):
+        score += 25.0                                    # trusted clip channel
+    if _movie_title_hit(meta, movie_title):
+        score += 20.0                                    # matches the trending movie
+    score += _MOVIE_KIND_BONUS.get(kind, 3.0)
+    dur = float(meta.get("duration") or 0)
+    if 180.0 <= dur <= 600.0:                            # clip-length sweet spot
+        score += 10.0
+    elif dur < 180.0:
+        score += 4.0                                     # trailer/short scene
+    try:
+        dt = datetime.strptime((meta.get("upload_date") or ""), "%Y%m%d")
+        age_days = max(0.0, (_utcnow() - dt.replace(tzinfo=timezone.utc)).total_seconds() / 86400.0)
+        if age_days <= 60.0:
+            score += 15.0                                # hot RIGHT NOW
+        elif age_days <= 365.0:
+            score += 8.0
+    except ValueError:
+        pass
+    eng = float(meta.get("like_count") or 0)
+    if views > 0:
+        score += min(6.0, 100.0 * eng / views)           # engagement bonus
+    return round(score, 1)
+
+
+def discover_movies(cfg=None, root=None, batch_n=None, limit_per_query=8,
+                    only_title=None):
+    """Movie-mode source discovery, driven by the US trending ranking.
+
+    For every movie of the rotating trending batch: trusted clip-channel
+    searches -> cheap prefilter (reject video-essays, keep trusted channels
+    and real title matches) -> paced full-metadata probing of the most
+    viewed subset -> English/duration/channel gates -> ranked best-first.
+
+    Returns (ranked, batch_movies). NEVER marks anything used.
+    """
+    cfg = cfg or vf_config.load_config()
+    root = Path(root) if root else vf_config.ROOT
+    mv = cfg.get("movies") or {}
+    if only_title:
+        batch = [{"title": only_title}]
+    else:
+        import vf_movies
+        trend = vf_movies.discover_cached()
+        if not trend:
+            raise RuntimeError(
+                "movie discovery: no US trending movies found (every signal failed)")
+        n = int(batch_n or mv.get("per_run", 3))
+        batch = vf_movies.next_batch(trend, n=n)
+    hist = _history(cfg, root)
+    used = set(hist.get("used", {}))
+    min_dur = float(mv.get("min_source_duration", 90))
+    max_dur = float(mv.get("max_source_duration", 1200))
+
+    raw = []
+    for movie in batch:
+        title = (movie.get("title") or "").strip()
+        if not title:
+            continue
+        for kind, q in zip(_MOVIE_KINDS, vf_movies.search_queries(title)):
+            entries = _flat_search(q, limit_per_query)
+            for e in entries:
+                vid = e.get("id")
+                if not vid or vid in used:
+                    continue
+                raw.append(dict(e, movie=title, kind=kind))
+            if kind in ("clip", "scene"):
+                time.sleep(0.5)                          # pacing
+    dedup = {}
+    for e in raw:
+        dedup.setdefault(e["id"], e)
+    C.log("[scrape] movie raw candidates: %d (batch=%s)"
+          % (len(dedup), [m.get("title") for m in batch]))
+
+    pre = []
+    for e in dedup.values():
+        t = e.get("title") or ""
+        if MOVIE_REJECT_TITLE.search(t):
+            continue
+        if _movie_channel_ok(e) or _movie_title_hit(e, e.get("movie")):
+            pre.append(e)
+    pre.sort(key=_views_of, reverse=True)
+    probe_n = int(mv.get("probe_max", 10))
+    ranked = []
+    for e in pre[:probe_n]:
+        meta = _probe_meta("https://www.youtube.com/watch?v=" + e["id"])
+        if not meta:
+            continue
+        dur = float(meta.get("duration") or 0)
+        if dur < min_dur or dur > max_dur:
+            continue
+        if not _is_english(meta, cfg):
+            continue
+        if _avoided(meta):
+            continue
+        if not _movie_channel_ok(meta) and not _movie_title_hit(meta, e.get("movie")):
+            continue
+        m = {
+            "id": e["id"],
+            "url": "https://www.youtube.com/watch?v=" + e["id"],
+            "title": meta.get("title") or e.get("title"),
+            "channel": meta.get("channel") or meta.get("uploader") or "",
+            "duration": dur,
+            "view_count": meta.get("view_count") or 0,
+            "upload_date": meta.get("upload_date") or "",
+            "movie": e.get("movie"),
+            "kind": e.get("kind"),
+        }
+        m["_score"] = _movie_score(meta, e.get("movie"), kind=e.get("kind") or "clip")
+        ranked.append(m)
+        time.sleep(0.6)                                  # paced probing
+    ranked.sort(key=lambda m: -m["_score"])
+    C.log("[scrape] movie ranking: %d valid source(s)" % len(ranked))
+    for i, m in enumerate(ranked[:5], start=1):
+        C.log("  #%02d %6.1f %-46s | %s | %.0fs | for '%s'"
+              % (i, m["_score"], (m.get("title") or "")[:46],
+                 m.get("channel"), m.get("duration") or 0, m.get("movie")))
+    return ranked, batch
+
+
+def pick_best_movie(cfg=None, root=None, skip_ids=None, only_title=None):
+    """Best movie source candidate or raise. Does NOT mark it used."""
+    ranked, _batch = discover_movies(cfg, root, only_title=only_title)
+    if skip_ids:
+        ranked = [r for r in ranked if r["id"] not in set(skip_ids)]
+    if not ranked:
+        raise RuntimeError(
+            "movie scrape exhausted: no valid clip source found for the "
+            "trending batch")
+    best = ranked[0]
+    C.log("[scrape] MOVIE WINNER (%.1f/100): %s | %s | %s views | movie '%s'"
+          % (best["_score"], best.get("title"), best.get("channel"),
+             format(int(float(best.get("view_count") or 0)), ","),
+             best.get("movie")))
+    return best, ranked
+
+
+def mark_used(vid, cfg=None, root=None, note="", channel=""):
+    """Public: mark a source used (ONLY on successful renders)."""
+    cfg = cfg or vf_config.load_config()
+    root = Path(root) if root else vf_config.ROOT
+    _mark_used(vid, cfg, root, note=note, channel=channel)

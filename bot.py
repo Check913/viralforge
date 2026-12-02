@@ -37,6 +37,7 @@ import vf_learn as LE
 import vf_meta as M
 import vf_music as MU
 import vf_scrape as SC
+import vf_scenes as SCN
 import vf_sync as S
 import vf_thumbnail as TH
 import vf_transcribe as TR
@@ -428,7 +429,16 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
     thumbnail_path = None
     if cfg.get("thumbnail", {}).get("enabled", True):
         try:
-            thumbnail_path = TH.render(clip, hook_text or title,
+            thumb_src = clip
+            if montage_shots:
+                # thumbnail from the HOOK shot (what the viewer sees first)
+                h0 = montage_shots[0]
+                thumb_src = ED.cut_segment(src, h0["src_start"],
+                                           min(4.0, float(h0["src_end"])
+                                               - float(h0["src_start"])),
+                                           outdir / "thumb_src.mp4",
+                                           has_audio=vinfo["has_audio"])
+            thumbnail_path = TH.render(thumb_src, hook_text or title,
                                        outdir / "thumb.png", brand_png=brand_png,
                                        fonts_dir=fonts_dir)
         except Exception as exc:  # noqa: BLE001
@@ -465,6 +475,421 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
     (vf_config.ROOT / "data" / "last_production.json").write_text(
         json.dumps(production, ensure_ascii=False, indent=2), encoding="utf-8")
     return production
+
+
+def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
+    """MOVIE NICHE pipeline: striking scene of a trending movie -> Short.
+
+    NO voice-over: the ORIGINAL movie audio is the star; a side-chain ducked
+    trending music bed only lifts the mood (never competes with the scene).
+    The scene is picked by vf_scenes (audio energy + cut density + dialogue
+    + LLM arbiter, anti-reuse memory), re-checked for burned overlays on the
+    cut clip, rendered with zoom-punch + cinematic grade (render_final_movie),
+    and the source + the scene are marked used ONLY after a successful render
+    (a failed attempt never burns a source or a scene).
+    """
+    outroot = Path(args.out)
+    outroot.mkdir(parents=True, exist_ok=True)
+    fonts_dir = vf_config.ROOT / cfg["paths"].get("fonts_dir", "fonts")
+    mv = cfg.get("movies") or {}
+
+    try:
+        meta = DL.probe(url)
+    except Exception as exc:  # noqa: BLE001
+        if not fallback_meta:
+            raise
+        C.log("[download] probe failed (%s) -> metadata fallback"
+              % str(exc).strip()[:160])
+        meta = {
+            "id": fallback_meta.get("id") or "video",
+            "title": fallback_meta.get("title") or "(untitled)",
+            "channel": fallback_meta.get("channel") or fallback_meta.get("uploader") or "",
+            "duration": float(fallback_meta.get("duration") or 0.0),
+            "webpage_url": fallback_meta.get("webpage_url") or url,
+            "upload_date": fallback_meta.get("upload_date") or "",
+        }
+    C.log("Source: %s | %s | %.0fs | %s" % (meta["title"], meta["channel"],
+                                            meta["duration"], meta["webpage_url"]))
+    slug = meta["id"]
+    outdir = outroot / slug
+    outdir.mkdir(parents=True, exist_ok=True)
+
+    src = outdir / "source.mp4"
+    if not src.exists():
+        C.log("Downloading (movie source, best <=720p)...")
+        src = DL.download(url, outdir)
+    vinfo = C.ffprobe(src)
+    win_len = float(mv.get("window_len", 45.0))
+    if vinfo["duration"] < win_len + 12.0:
+        _reject_source(src, "too short (%.0fs) for a %.0fs scene window"
+                       % (vinfo["duration"], win_len))
+    _validate_source(src, vinfo)
+
+    # OVERLAY GUARANTEE (EVERY video, no exception)
+    if cfg["scrape"].get("overlay_check", True):
+        C.log("Overlay check (every video, strict): sampling frames...")
+        bad, zones = SC.check_burned_overlay(src)
+        if bad:
+            SC.mark_bad(meta["id"], cfg, vf_config.ROOT,
+                        note="overlay check: %s | %s" % (zones, meta.get("title", "")))
+            raise RuntimeError("source REJECTED by overlay check: %s" % zones)
+
+    tpath = outdir / "transcript.json"
+    if tpath.exists():
+        transcript = json.loads(tpath.read_text(encoding="utf-8"))
+    else:
+        transcript = TR.transcribe(str(src), model_size=args.model)
+        TR.save(transcript, outdir)
+
+    # ---- MONTAGE ENGINE (beat-locked multi-scene arc, v2) ----
+    # The reference-edit analysis showed the viral format is NOT one long
+    # window: it is a shot arc (hook x2 -> feature -> accelerating build ->
+    # slow-mo peak -> black separators -> outro card) cut ON the music grid.
+    # Plan it FIRST; the single-window path below stays as the fallback.
+    card_sec = float(mv.get("card_seconds", 3.0))
+    montage_shots, mmeta = [], None
+    if bool(mv.get("montage", True)):
+        montage_shots, mmeta = SCN.pick_montage_shots(src, vinfo, transcript,
+                                                      cfg,
+                                                      movie.get("title") or "")
+
+    if montage_shots:
+        montage_text = " ".join(x.get("text") or ""
+                                for x in montage_shots)[:600]
+        win = {"start": 0.0, "end": round(float(mmeta["total"]), 2),
+               "dur": float(mmeta["total"]), "cuts": [], "score": 0.0,
+               "text": montage_text}
+        cap_words = []          # HOOK-ONLY captions (minimal, user preference)
+        final_dur = float(mmeta["total"])
+        clip = src              # montage cuts straight from the source
+        C.log("MONTAGE PLAN ACCEPTED: %d shots, %.1fs montage + %.1fs card"
+              % (len(montage_shots), final_dur, card_sec))
+    else:
+        wins = SCN.pick_striking_windows(src, vinfo, transcript, cfg,
+                                         movie.get("title") or "")
+        if not wins:
+            raise RuntimeError("source REJECTED: no striking scene found (%s)"
+                               % (movie.get("title") or ""))
+        win = wins[0]
+        C.log("SCENE [%.1fs -> %.1fs] (%.1fs) score=%.1f cuts=%s: %s"
+              % (win["start"], win["end"], win["dur"], win["score"],
+                 win.get("cuts"), (win.get("text") or "")[:90]))
+
+        clip = ED.cut_segment(src, win["start"], win["dur"], outdir / "clip.mp4",
+                              has_audio=vinfo["has_audio"])
+        # ZERO-TOLERANCE RE-CHECK on the CUT clip (fail-closed, same as education)
+        if cfg["scrape"].get("overlay_check", True):
+            bad_clip, clip_zones = SC.check_burned_overlay_clip(clip)
+            if bad_clip:
+                SC.mark_bad(meta["id"], cfg, vf_config.ROOT,
+                            note="clip overlay re-check: %s | %s"
+                                 % (clip_zones, meta.get("title", "")))
+                raise RuntimeError("clip REJECTED by overlay re-check: %s"
+                                   % clip_zones)
+
+        # Captions come from the REAL movie dialogue inside the scene (identity
+        # timeline: t0=0.0, the original audio is NOT delayed).
+        cap_words = clip_local_words(transcript, {"start": win["start"],
+                                                  "dur": win["dur"]}, t0=0.0)
+        final_dur = min(max(win["dur"], 20.0), args.max_sec)
+
+    # BACKGROUND SONG (same contract as education: trending -> built -> path).
+    # In movie mode the bed is DUCKED under the original audio (mus_vol low).
+    music = None
+    music_start = 0.0
+    music_meta = None
+    mconf = cfg.get("music", {})
+    if args.music == "trending":
+        try:
+            import vf_trending_music as TM
+            picked = TM.get_music_for_run(cfg, vf_config.ROOT,
+                                          need_seconds=(final_dur + card_sec + 1.0)
+                                          if montage_shots else (final_dur + 1.0))
+            if picked:
+                local = outdir / ("music_track" + Path(picked["path"]).suffix)
+                shutil.copyfile(picked["path"], local)
+                music = str(local)
+                music_start = float(picked.get("start_offset") or 0.0)
+                music_meta = picked["meta"]
+                C.log("Trending music: %s (%s) | start@%.1fs"
+                      % (music_meta.get("title"), music_meta.get("key"),
+                         music_start))
+        except Exception as exc:  # noqa: BLE001
+            C.log("[music] trending KO (%s) -> built-in bed" % str(exc)[:160])
+            music = None
+    if music is None and (args.music == "trending" or args.music == "built"):
+        music = str(outdir / "music.wav")
+        MU.generate(final_dur + card_sec + 2.0, music)
+    elif music is None and args.music and Path(args.music).exists():
+        music = args.music
+
+    if montage_shots and not music:
+        raise RuntimeError("MONTAGE requires a music bed (trending/built "
+                           "both unavailable)")
+
+    # ---- BEAT-LOCK ALIGNMENT (montage): snap shot boundaries onto the music
+    # grid, then choose the track offset so cuts LAND on beats. ----
+    music_offset = 0.0
+    sync_qa = {}
+    if montage_shots and music:
+        import vf_beats as BE
+        binfo = BE.analyze_track(music, max_seconds=150)
+        if binfo.get("lag"):
+            new_total, snapped, moved = SCN.fit_shots_to_grid(montage_shots,
+                                                              binfo["lag"])
+            if snapped:
+                final_dur = float(new_total)
+                win["dur"] = final_dur
+                win["end"] = round(final_dur, 2)
+                off, _off_err = BE.choose_offset(binfo["beats"], snapped)
+                music_offset = float(off or 0.0)
+                import numpy as np
+                beats = np.array(sorted(binfo["beats"]))
+                half = float(binfo["lag"]) / 2.0
+                nodes = np.concatenate([beats, beats + half])
+                d_half = [float(np.min(np.abs(nodes - (t + music_offset))))
+                          for t in snapped]
+                d_beat = [float(np.min(np.abs(beats - (t + music_offset))))
+                          for t in snapped]
+                sync_qa = {
+                    "bpm": round(float(binfo["bpm"]), 1),
+                    "lag_s": round(float(binfo["lag"]), 3),
+                    "offset_s": round(music_offset, 3),
+                    "boundaries_moved": int(moved),
+                    "n_cuts": len(snapped) - 1,
+                    "mean_err_halfbeat_ms": round(float(np.mean(d_half)) * 1000.0, 1),
+                    "pct_cuts_le80ms_halfbeat": round(
+                        float(np.mean([d <= 0.08 for d in d_half])) * 100.0, 1),
+                    "pct_cuts_le80ms_beat": round(
+                        float(np.mean([d <= 0.08 for d in d_beat])) * 100.0, 1),
+                    "free_running": False,
+                }
+                C.log("BEAT LOCK: offset %.2fs | err(half-beat) %.0fms | "
+                      "cuts<=80ms %.0f%% (full-beat %.0f%%)"
+                      % (music_offset, sync_qa["mean_err_halfbeat_ms"],
+                         sync_qa["pct_cuts_le80ms_halfbeat"],
+                         sync_qa["pct_cuts_le80ms_beat"]))
+            else:
+                sync_qa = {"free_running": True, "reason": "grid fit failed"}
+        else:
+            sync_qa = {"free_running": True, "reason": "no stable tempo"}
+    elif montage_shots:
+        sync_qa = {"free_running": True, "reason": "no music"}
+
+    # MOVIE PACKAGING (+ structural anti-double title, quality gate)
+    pack = M.movie_packaging(movie.get("title") or "", win.get("text") or "",
+                             final_dur)
+    title = US.americanize(pack["title"])
+    desc = US.americanize(pack["description"])
+    comment = US.americanize(pack["comment"])
+    hook_text = US.americanize(pack.get("hook")
+                               or M.extract_hook(title, 56))
+    title = US.unique_title(
+        title, vf_config.ROOT, remember=False,
+        regenerate=lambda: M.movie_packaging(movie.get("title") or "",
+                                             win.get("text") or "",
+                                             final_dur).get("title", ""))
+    C.log("Packaging engine: %s" % pack.get("engine", "heuristic"))
+    tags = [t.strip() for t in (pack.get("tags") or "").split(",") if t.strip()]
+    for t in (mv.get("extra_tags") or []):
+        if t.lower() not in [x.lower() for x in tags]:
+            tags.append(t)
+    tags = [US.americanize(t) for t in tags[:25]]
+
+    identity = vf_brand.get_channel_identity(cfg, root=vf_config.ROOT)
+    channel_name = identity["title"]
+    C.log("Branding: %s (source=%s)" % (channel_name, identity.get("source")))
+    brand_png = vf_brand.render_watermark(channel_name, outdir / "brand.png",
+                                          cfg["brand"], fonts_dir)
+    bx, by, bfade, bop = vf_brand.overlay_params(cfg["brand"])
+    brand = (brand_png.name, bx, by, bfade, bop)
+
+    if cfg["publish"].get("credit_source", True):
+        desc = desc + ("\n\nSource video: \"%s\" (%s) - watch the full video on YouTube."
+                       % (meta["title"], meta["channel"]))
+    desc = desc + "\n— %s" % channel_name
+    if music_meta and cfg.get("music", {}).get("credit", True):
+        credit = (music_meta.get("credit") or "").strip()
+        if credit and credit not in desc:
+            desc = desc + "\n\n" + credit
+
+    gate_issues = M.validate_package(
+        title, desc, tags, comment, hook_text,
+        credit_in_desc=cfg["publish"].get("credit_source", True),
+        dup_titles=set(US.load_titles(vf_config.ROOT)))
+    if gate_issues:
+        raise RuntimeError("package REJECTED by quality gate: %s" % "; ".join(gate_issues))
+    C.log("Quality gate PASSED (%s packaging)" % pack.get("engine", "heuristic"))
+    US.remember_title(title, vf_config.ROOT)
+
+    ass_path = outdir / "captions.ass"
+    CAP.write_ass(cap_words, str(ass_path), fontsize=args.font_size,
+                  marginv=args.marginv, highlight=args.highlight, pop=True,
+                  hook=hook_text or None,
+                  hook_until=float(cfg["pipeline"].get("hook_until", 2.2)),
+                  hook_fontsize=int(cfg["pipeline"].get("hook_fontsize", 64)),
+                  hook_marginv=int(cfg["pipeline"].get("hook_marginv", 880)))
+    # libass resolves fontsdir=fonts relative to ffmpeg's CWD (outdir): ship
+    # the repo fonts so Montserrat Bold is always the burned font.
+    if (vf_config.ROOT / "fonts").exists():
+        shutil.copytree(vf_config.ROOT / "fonts", outdir / "fonts",
+                        dirs_exist_ok=True)
+
+    total_dur = final_dur
+    if montage_shots:
+        card_png = ED.render_outro_card(mmeta["card_name"], outdir / "card.png",
+                                        fonts_dir)
+        grade = {"saturation": float(mv.get("grade_saturation", 1.15)),
+                 "contrast": float(mv.get("grade_contrast", 1.06)),
+                 "peak_saturation": float(mv.get("peak_saturation", 0.18)),
+                 "vignette": True}
+        final = ED.render_final_edit(src, montage_shots, music, music_offset,
+                                     outdir / "final_short.mp4", fps=args.fps,
+                                     brand=brand, ass_path=ass_path,
+                                     card_png=card_png, card_seconds=card_sec,
+                                     grade=grade)
+        total_dur = final_dur + card_sec
+        C.log("Render OK (MONTAGE): %s (%.1fs = %.1fs shots + %.1fs card, "
+              "beat offset %.2fs)"
+              % (final, total_dur, final_dur, card_sec, music_offset))
+    else:
+        C.log("Movie effects: punches=%s sat/contrast per render_final_movie, "
+              "layout=%s, music_vol=%.2f"
+              % (win.get("cuts"), mv.get("layout", "crop"),
+                 float(mv.get("music_volume", 0.11))))
+        final = ED.render_final_movie(clip, music, outdir / "final_short.mp4",
+                                      final_dur, fps=args.fps,
+                                      cuts=win.get("cuts") or [],
+                                      layout=str(mv.get("layout", "crop")),
+                                      mus_vol=float(mv.get("music_volume",
+                                                           args.music_volume)),
+                                      mus_start=music_start,
+                                      mus_fade_in=float(mconf.get("fade_in_s", 1.0)),
+                                      mus_fade_out=float(mconf.get("fade_out_s", 2.0)),
+                                      brand=brand)
+        C.log("Render OK: %s (%.1fs, original movie audio + ducked music)"
+              % (final, final_dur))
+
+    # MEMORY: ONLY after a successful render.
+    SC.mark_used(meta["id"], cfg, vf_config.ROOT, note=title,
+                 channel=meta.get("channel", ""))
+    if montage_shots:
+        for x in montage_shots:
+            SCN.mark_used(movie.get("title") or "", x["src_start"],
+                          x["src_end"], video_id=meta["id"])
+    else:
+        SCN.mark_used(movie.get("title") or "", win["start"], win["end"],
+                      video_id=meta["id"])
+
+    thumbnail_path = None
+    if cfg.get("thumbnail", {}).get("enabled", True):
+        try:
+            # MONTAGE: thumbnail from the HOOK shot (what the viewer sees
+            # first), never from the raw source head (studios logos/black).
+            thumb_src = clip
+            if montage_shots:
+                h0 = montage_shots[0]
+                thumb_src = ED.cut_segment(src, h0["src_start"],
+                                           min(1.5, float(h0.get("display",
+                                                                 1.0)) + 0.5),
+                                           outdir / "thumb_src.mp4",
+                                           has_audio=vinfo["has_audio"])
+            thumbnail_path = TH.render(thumb_src, hook_text or title,
+                                       outdir / "thumb.png", brand_png=brand_png,
+                                       fonts_dir=fonts_dir)
+        except Exception as exc:  # noqa: BLE001
+            C.log("[thumbnail] skipped (%s)" % exc)
+
+    srt_path = write_srt(cap_words, outdir / "moment.srt")
+    (outdir / "title.txt").write_text(title, encoding="utf-8")
+    (outdir / "description.txt").write_text(desc, encoding="utf-8")
+    (outdir / "tags.txt").write_text(",".join(tags), encoding="utf-8")
+    (outdir / "comment.txt").write_text(comment, encoding="utf-8")
+
+    vf_config.ROOT.joinpath("data").mkdir(exist_ok=True)
+    sync_report = ({"engine": "montage-beat-locked", "qa": sync_qa,
+                    "words": 0}
+                   if montage_shots else
+                   {"engine": "movie-original-audio", "qa": {},
+                    "words": len(cap_words)})
+    production = {
+        "video_path": str(Path(final).resolve()),
+        "title": title, "description": desc,
+        "tags": tags, "comment": comment,
+        "packaging_engine": pack.get("engine", "heuristic"),
+        "caption_srt": str(srt_path),
+        "source_url": meta["webpage_url"], "source_title": meta["title"],
+        "source_channel": meta["channel"],
+        "channel": channel_name, "channel_handle": identity.get("handle", ""),
+        "movie": movie.get("title") or "",
+        "scene": ({"engine": "montage", "n_shots": len(montage_shots),
+                   "roles": [x["role"] for x in montage_shots],
+                   "montage_total": round(final_dur, 2),
+                   "card": mmeta["card_name"], "card_seconds": card_sec}
+                  if montage_shots else
+                  {"start": win["start"], "end": win["end"],
+                   "dur": win["dur"], "cuts": win.get("cuts") or [],
+                   "score": win.get("score")}),
+        "moment": ({"start": 0.0, "dur": round(total_dur, 2)}
+                   if montage_shots else
+                   {"start": win["start"], "dur": win["dur"]}),
+        "thumbnail": str(Path(thumbnail_path).resolve()) if thumbnail_path else "",
+        "sync_report": sync_report,
+        "music": (music_meta if music_meta
+                  else {"source": "built-in synth", "title": "Deep Storyteller"}),
+        "voice_duration": 0.0,
+        "final_duration": round(total_dur, 3),
+        "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+    (outdir / "sync_report.json").write_text(
+        json.dumps(sync_report, ensure_ascii=False, indent=2), encoding="utf-8")
+    (vf_config.ROOT / "data" / "last_production.json").write_text(
+        json.dumps(production, ensure_ascii=False, indent=2), encoding="utf-8")
+    return production
+
+
+def auto_mode_movies(args, cfg):
+    """Movie niche auto run: THE best trending movie -> THE best source ->
+    THE most striking scene, with candidate retries (same guarantees as the
+    education auto_mode).
+    """
+    attempts, last_err, failed_ids = 0, None, set()
+    while attempts < 3:
+        attempts += 1
+        try:
+            best, ranked = SC.pick_best_movie(cfg, vf_config.ROOT,
+                                              skip_ids=failed_ids)
+            urls = [best] + [r for r in ranked[1:]
+                             if r.get("url") or r.get("id")]
+            for cand in urls:
+                vid = cand.get("id")
+                if vid and vid in failed_ids:
+                    continue
+                url = cand.get("url") or ("https://www.youtube.com/watch?v=" + vid)
+                try:
+                    production = run_pipeline_movie(url, args, cfg, cand,
+                                                    fallback_meta=cand)
+                except RuntimeError as exc:
+                    msg = str(exc)
+                    if "burned" in msg or "REJECTED" in msg:
+                        if vid:
+                            failed_ids.add(vid)
+                        C.log("candidate rejected (%s) -> next candidate" % msg[:120])
+                        continue
+                    raise
+                if args.publish == "yes" and cfg["publish"].get("enabled", True):
+                    production.update(publish_now(production, cfg))
+                elif args.publish == "defer":
+                    production["note"] = "deferred - the scheduler publishes at the window"
+                C.log("MOVIE AUTO RUN OK (attempt %d/3): %s"
+                      % (attempts, production["title"]))
+                return production
+            raise RuntimeError("all movie candidates exhausted")
+        except Exception as exc:  # noqa: BLE001
+            last_err = exc
+            C.log("MOVIE attempt %d/3 failed: %s" % (attempts, exc))
+            time.sleep(5)
+    raise last_err
 
 
 def publish_now(production, cfg):
@@ -557,6 +982,9 @@ def main():
     p.add_argument("--fps", type=int, default=30)
     p.add_argument("--music-volume", type=float, default=0.16)
     p.add_argument("--original-volume", type=float, default=0.0)
+    p.add_argument("--movie", default="",
+                   help="movie mode: edit the striking scene of this movie "
+                        "(manual URL runs) or restrict --auto to this title")
     args = p.parse_args()
 
     cfg = vf_config.load_config()
@@ -593,19 +1021,33 @@ def main():
         except Exception as exc:  # noqa: BLE001
             C.log("[learn] cycle skipped (non-blocking): %s" % str(exc)[:140])
 
+    def _finish(production):
+        if args.publish == "yes" and cfg["publish"].get("enabled", True):
+            production.update(publish_now(production, cfg))
+        elif args.publish == "defer":
+            production["note"] = "deferred - the scheduler publishes at the window"
+        return production
+
+    movie_mode = bool(cfg["niche"].get("movie_mode")) or bool(args.movie)
     if args.auto:
         if not args.url:
-            production = auto_mode(args, cfg)
+            if movie_mode:
+                production = auto_mode_movies(args, cfg)
+            else:
+                production = auto_mode(args, cfg)
+        elif args.movie:
+            production = _finish(run_pipeline_movie(args.url, args, cfg,
+                                                    {"title": args.movie}))
         else:
-            production = run_pipeline(args.url, args, cfg)
-            if args.publish == "yes" and cfg["publish"].get("enabled", True):
-                production.update(publish_now(production, cfg))
+            production = _finish(run_pipeline(args.url, args, cfg))
     else:
         if not args.url:
             p.error("provide a YouTube URL or use --auto")
-        production = run_pipeline(args.url, args, cfg)
-        if args.publish == "yes" and cfg["publish"].get("enabled", True):
-            production.update(publish_now(production, cfg))
+        if args.movie:
+            production = _finish(run_pipeline_movie(args.url, args, cfg,
+                                                    {"title": args.movie}))
+        else:
+            production = _finish(run_pipeline(args.url, args, cfg))
     C.log("DONE: %s" % json.dumps({k: production.get(k) for k in
                                    ("title", "youtube_id", "video_path")}, ensure_ascii=False))
     return 0
