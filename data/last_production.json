@@ -1,32 +1,30 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/c51ND9Hdbw0/final_short.mp4",
-  "title": "Toy Story 5 is changing Woody forever 🤠",
-  "description": "Woody meets the new toys and gets called old!\nWatch what happens when Bonnie's screen time ends and the new toys arrive in Toy Story 5.\nAre you ready to see Woody back on the big screen this June 19? Let us know below!\n#shorts #ToyStory5 #Woody\n\nSource video: \"Toy Story 5 | Official Trailer | In Theaters June 19\" (Pixar) - watch the full video on YouTube.\n— WONDARIUM",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/SCYT8vb2siQ/final_short.mp4",
+  "title": "Disclosure Day changes the entire world 🌍",
+  "description": "The terror campaign of lies has to end.\n\nWhat are you gonna do when secrets are stolen?\n\nLike and subscribe for more trailers!\n\n#shorts #DisclosureDay #movie\n\nSource video: \"Disclosure Day | Official Trailer\" (Universal Pictures) - watch the full video on YouTube.\n— WONDARIUM",
   "tags": [
-    "Toy Story 5",
-    "Toy Story 5 official trailer",
-    "Woody",
-    "Disney Pixar",
-    "animated movie",
-    "new toys",
+    "Disclosure Day",
+    "Disclosure Day trailer",
+    "official trailer",
     "movie trailer",
-    "family movie",
-    "Pixar Toy Story 5"
+    "sci fi movie",
+    "thriller movie",
+    "new movie",
+    "upcoming movie"
   ],
-  "comment": "Do you think Woody can survive against all these brand new technology toys? 🤔",
+  "comment": "What would you do if the entire world learned the ultimate secret?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/c51ND9Hdbw0/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=c51ND9Hdbw0",
-  "source_title": "Toy Story 5 | Official Trailer | In Theaters June 19",
-  "source_channel": "Pixar",
+  "caption_srt": "output/SCYT8vb2siQ/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=SCYT8vb2siQ",
+  "source_title": "Disclosure Day | Official Trailer",
+  "source_channel": "Universal Pictures",
   "channel": "WONDARIUM",
   "channel_handle": "@unspoken1cases",
-  "movie": "Toy Story 5 | Official Trailer | In Theaters June 19",
+  "movie": "Disclosure Day | Official Trailer",
   "scene": {
     "engine": "montage",
-    "n_shots": 19,
+    "n_shots": 10,
     "roles": [
-      "hook",
       "hook",
       "feature",
       "build",
@@ -34,38 +32,30 @@
       "build",
       "build",
       "build",
-      "build",
-      "build",
       "peak",
       "peak",
-      "peak",
-      "peak",
-      "outro",
-      "outro",
-      "outro",
-      "outro",
-      "outro"
+      "peak"
     ],
-    "montage_total": 30.0,
-    "card": "TOY STORY 5",
+    "montage_total": 19.35,
+    "card": "DISCLOSURE DAY",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 33.0
+    "dur": 22.35
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/c51ND9Hdbw0/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/SCYT8vb2siQ/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
       "bpm": 200.0,
       "lag_s": 0.3,
-      "offset_s": 0.0,
-      "boundaries_moved": 9,
-      "n_cuts": 19,
+      "offset_s": 2.25,
+      "boundaries_moved": 4,
+      "n_cuts": 10,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 70.0,
+      "pct_cuts_le80ms_beat": 63.6,
       "free_running": false
     },
     "words": 0
@@ -75,6 +65,6 @@
     "title": "Deep Storyteller"
   },
   "voice_duration": 0.0,
-  "final_duration": 33.0,
-  "created_at": "2026-12-02T22:09:51Z"
+  "final_duration": 22.35,
+  "created_at": "2026-12-02T22:24:27Z"
 }
