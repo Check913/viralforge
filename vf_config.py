@@ -238,6 +238,11 @@ DEFAULTS = {
         # reference h1k5iG9UIHc signature: the climax collapses to near-B&W
         # (measured saturation 0.133 -> 0.017) - PEAK shots get this grade
         "peak_saturation": 0.18,
+        # slow-mo retiming: "off" = setpts+fps dup/drop (CI-proven, zero
+        # timeout risk) | "blend" | "mci" (minterpolate - single-threaded,
+        # can take minutes per shot on 4K: opt-in only, auto-fallback to off
+        # on per-part failure)
+        "slowmo_mode": "off",
     },
     "paths": {
         "output_root": "output",

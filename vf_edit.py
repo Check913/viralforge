@@ -423,8 +423,8 @@ def _wrap_upper(draw, text, font, max_w):
 
 def _shot_part(src, sh, idx, parts_dir, fps, grade):
     """One montage shot -> uniform part (1080x1920/30fps h264+aac).
-    Speed ramp (minterpolate blend on slow-mo), zoompan zoom in/out,
-    decaying impact shake, color grade, exact display duration audio."""
+    Speed ramp (slowmo_mode: off=dup/drop | blend | mci), zoompan zoom
+    in/out, decaying impact shake, color grade, exact display duration."""
     speed = float(sh.get("speed") or 1.0)
     disp = float(sh["display"])
     span = float(sh["src_end"]) - float(sh["src_start"])
@@ -434,10 +434,29 @@ def _shot_part(src, sh, idx, parts_dir, fps, grade):
         zexpr = "min(1.0+%.7f*on,1.12)" % (0.12 / frames)
     else:
         zexpr = "max(1.12-%.7f*on,1.0)" % (0.12 / frames)
+    # GEOMETRY FIRST: crop+scale the raw decode to the output canvas BEFORE
+    # any retiming filter. minterpolate is single-threaded and notoriously
+    # slow (web research 2026-12: "1 frame per second" reports, 4K takes
+    # hours; it killed CI runs 46914580688 + 46946309626 on 4K trailers).
+    # Retiming on the 1350x2400 canvas keeps the tiny CI runner inside the
+    # per-part budget.
     vf = ["crop=w='trunc(ih*9/16/2)*2':h='ih'",
-          "scale=1350:2400:flags=lanczos",
-          "zoompan=z='%s':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=%dx%d:fps=%d"
-          % (zexpr, V_W, V_H, fps)]
+          "scale=1350:2400:flags=lanczos"]
+    if abs(speed - 1.0) > 0.01:
+        vf.append("setpts=PTS/%.4f" % speed)
+    if speed < 0.95:
+        mode = str((grade or {}).get("slowmo_mode") or "off").strip().lower()
+        if mode == "blend":
+            vf.append("minterpolate=fps=%d:mi_mode=blend" % fps)
+        elif mode == "mci":
+            vf.append("minterpolate=fps=%d:mi_mode=mci:mc_mode=aobmc:"
+                      "vsbmc=1:me=epzs" % fps)
+        else:
+            # DEFAULT (CI-proven, ffmpeg wiki standard): setpts + fps
+            # duplicate/drop. Mild judder at 0.65x, ZERO timeout risk.
+            vf.append("fps=%d" % fps)
+    vf.append("zoompan=z='%s':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=%dx%d:fps=%d"
+              % (zexpr, V_W, V_H, fps))
     if sh.get("shake"):
         vf.append("crop=%d:%d:x='8+8*sin(2*PI*9*t)*exp(-5*t)':y='6+6*sin(2*PI*13*t+1.3)*exp(-5*t)'"
                   % (V_W - 16, V_H - 16))
@@ -460,9 +479,6 @@ def _shot_part(src, sh, idx, parts_dir, fps, grade):
     # the last frame so the video stream always covers the audio duration
     # (the concat demuxer misaligns parts with mismatched A/V lengths).
     vf.append("tpad=stop_mode=clone:stop_duration=1.5")
-    chain = ["setpts=PTS/%.4f" % speed] if abs(speed - 1.0) > 0.01 else []
-    if speed < 0.95:
-        chain.append("minterpolate=fps=%d:mi_mode=blend" % fps)
     af = []
     if abs(speed - 1.0) > 0.01:
         af.append("atempo=%.4f" % speed)
@@ -476,13 +492,16 @@ def _shot_part(src, sh, idx, parts_dir, fps, grade):
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
            "-ss", "%.3f" % sh["src_start"], "-t", "%.3f" % span,
            "-i", str(src),
-           "-vf", ",".join(chain + vf),
+           "-vf", ",".join(vf),
            "-af", ",".join(af),
            "-r", str(fps), "-c:v", "libx264", "-preset", "veryfast",
            "-crf", "17", "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
            "-t", "%.3f" % disp, str(out)]
-    C.must_run(cmd, capture=True, timeout=900)
+    # 240 s per part (was 900): parts are seconds of work; anything longer
+    # means the optional interpolation filter wedged -> the caller falls
+    # back to the dup/drop chain instead of killing the whole run.
+    C.must_run(cmd, capture=True, timeout=240)
     return out
 
 
@@ -539,7 +558,19 @@ def render_final_edit(src, shots, music, music_offset, out_mp4, fps=30,
         if float(sh.get("lead_black") or 0.0) > 0.01:
             part_files.append(_black_part(float(sh["lead_black"]), i,
                                           parts_dir, fps))
-        part_files.append(_shot_part(src, sh, i, parts_dir, fps, grade))
+        _mode = str((grade or {}).get("slowmo_mode") or "off").strip().lower()
+        try:
+            part_files.append(_shot_part(src, sh, i, parts_dir, fps, grade))
+        except RuntimeError as exc:
+            if _mode in ("", "off") or "command failed (exit" not in str(exc):
+                raise
+            # Interpolation is an OPT-IN nicety, never a run-killer: re-render
+            # this one part without it and keep the pipeline alive.
+            C.log("[montage] part %d slowmo '%s' failed (%s) -> fallback dup/drop"
+                  % (i, _mode, str(exc)[:90]))
+            g2 = dict(grade or {})
+            g2["slowmo_mode"] = "off"
+            part_files.append(_shot_part(src, sh, i, parts_dir, fps, g2))
     if card_png and Path(card_png).exists():
         part_files.append(_card_part(card_png, card_seconds,
                                      len(shots), parts_dir, fps))

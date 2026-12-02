@@ -742,6 +742,7 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
         grade = {"saturation": float(mv.get("grade_saturation", 1.15)),
                  "contrast": float(mv.get("grade_contrast", 1.06)),
                  "peak_saturation": float(mv.get("peak_saturation", 0.18)),
+                 "slowmo_mode": str(mv.get("slowmo_mode", "off")),
                  "vignette": True}
         final = ED.render_final_edit(src, montage_shots, music, music_offset,
                                      outdir / "final_short.mp4", fps=args.fps,
