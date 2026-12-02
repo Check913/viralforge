@@ -98,6 +98,39 @@
      "Diljit Dosanjh"
     ]
    }
+  },
+  {
+   "ts": "2026-12-02T20:15:42Z",
+   "stats": {
+    "n": 79,
+    "title_len_median": 49,
+    "title_len_p10": 27,
+    "title_len_p90": 74,
+    "emoji_rate": 0.76,
+    "question_rate": 0.05,
+    "number_rate": 0.34,
+    "durations_median": 46,
+    "top_openers": [
+     "did",
+     "100",
+     "the",
+     "3",
+     "how",
+     "pentatonix",
+     "lana",
+     "alex"
+    ],
+    "top_channels": [
+     "Sleepy Science Channel",
+     "Sleepy Science ",
+     "List 25",
+     "SciShow Kids",
+     "Sci Facts Info",
+     "Jose Esteves",
+     "Prince Tnwr",
+     "Pentatonix"
+    ]
+   }
   }
  ],
  "titles": [
@@ -115,6 +148,7 @@
   "100 Sleepy Facts About Fungi — Fall Asleep to Science",
   "101 Amazing Mind Blowing Facts You didn't know! | Part 1 |",
   "101 Interesting Facts # 22 | The Truth They Didn't Want You To Know !!",
+  "14 Minutes of Mind-Blowing Space Facts! | With Astrophysicist Brian Cox",
   "147 Science Facts I Bet You Don't Know!",
   "15 Minutes of ACTUALLY Unbelievable Space Facts",
   "20 Extraordinary Facts About the Human Body",
@@ -143,6 +177,7 @@
   "A Solid 20 Minutes of Useless Science Facts (ft. Hank Green & More!)",
   "Ajeeb Science Facts #Shorts",
   "Alex & Sierra - Little Do You Know (Lyrics)",
+  "Animal Facts YOU Didn’t Know!",
   "Assistant Slaps Me 5 Times, Husband Funds His Mistress! I Revoke My Patent & Make Him Beg!",
   "BARBIE Fun facts??   #didyouknow #shorts",
   "Beautiful CEO Mistaken for Adopted Girl—Paid 3 Months!All Think He's Done;She Throws $100M to Wed!",
@@ -188,6 +223,7 @@
   "How I Make VIRAL Horror Shorts Using FREE AI Tools (FULL COURSE)",
   "How To Make Science Facts Shorts Video",
   "Human Body Facts You Didn't Know!🧬🧠 #humanbody #didyouknow #shorts",
+  "I Chased My Childhood Love for Years in Vain, Then Married His Rival! Now He Regrets It!",
   "Imam Bukhari was Blind as a Child! #DidYouKnow #shorts",
   "Interesting facts about The Human Body | Educational Video for Kids.",
   "Interesting facts about The Moon | Educational Video for Kids.",
@@ -227,37 +263,38 @@
   "YOUTUBE SHORTS DID YOU KNOW?",
   "इंसानी शरीर के ये २५ रहस्य आपके होश उड़ा देंगे । 25 Unbelievable Facts of Human",
   "“Ranking funniest ‘did you know’ moments” COMPILATION🤣🤣",
-  "【ENG DUB】Sent to Kill Hades' Son—She Fell for Him in a Deadly School Trap!"
+  "【ENG DUB】Sent to Kill Hades' Son—She Fell for Him in a Deadly School Trap!",
+  "🧠 How Well Do You Know Animals? 🦁🦓✅ General Knowledge Trivia Quiz"
  ],
  "stats": {
-  "n": 80,
+  "n": 79,
   "title_len_median": 49,
-  "title_len_p10": 30,
-  "title_len_p90": 72,
-  "emoji_rate": 0.72,
-  "question_rate": 0.04,
+  "title_len_p10": 27,
+  "title_len_p90": 74,
+  "emoji_rate": 0.76,
+  "question_rate": 0.05,
   "number_rate": 0.34,
-  "durations_median": 45,
+  "durations_median": 46,
   "top_openers": [
    "did",
-   "the",
    "100",
+   "the",
    "3",
+   "how",
    "pentatonix",
    "lana",
-   "how",
    "alex"
   ],
   "top_channels": [
    "Sleepy Science Channel",
    "Sleepy Science ",
-   "SciShow Kids",
    "List 25",
+   "SciShow Kids",
    "Sci Facts Info",
    "Jose Esteves",
-   "Pentatonix",
-   "Diljit Dosanjh"
+   "Prince Tnwr",
+   "Pentatonix"
   ]
  },
- "ts": "2026-12-01T23:44:42Z"
+ "ts": "2026-12-02T20:15:42Z"
 }
