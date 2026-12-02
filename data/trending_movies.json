@@ -1,0 +1,217 @@
+{
+  "ts": 1796225385.5170429,
+  "region": "US",
+  "generated_at": "2026-12-02T15:29:45Z",
+  "movies": [
+    {
+      "title": "You Can See Everything",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 50.0,
+      "bom_rank": 4,
+      "news_hits": 2
+    },
+    {
+      "title": "The Hunger Games: Sunrise on the Reaping",
+      "sources": [
+        "bom"
+      ],
+      "score": 48.0,
+      "bom_rank": 1
+    },
+    {
+      "title": "Ebenezer",
+      "sources": [
+        "bom"
+      ],
+      "score": 46.0,
+      "bom_rank": 2
+    },
+    {
+      "title": "Godzilla Minus Zero",
+      "sources": [
+        "bom"
+      ],
+      "score": 44.0,
+      "bom_rank": 3
+    },
+    {
+      "title": "Clayface",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 44.0,
+      "bom_rank": 5,
+      "news_hits": 1
+    },
+    {
+      "title": "Other Mommy",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 40.0,
+      "bom_rank": 7,
+      "news_hits": 1
+    },
+    {
+      "title": "Street Fighter",
+      "sources": [
+        "bom"
+      ],
+      "score": 38.0,
+      "bom_rank": 6
+    },
+    {
+      "title": "Verity",
+      "sources": [
+        "bom"
+      ],
+      "score": 34.0,
+      "bom_rank": 8
+    },
+    {
+      "title": "Avengers Endgame: Encore",
+      "sources": [
+        "bom"
+      ],
+      "score": 32.0,
+      "bom_rank": 9
+    },
+    {
+      "title": "Resident Evil",
+      "sources": [
+        "bom"
+      ],
+      "score": 30.0,
+      "bom_rank": 10
+    },
+    {
+      "title": "Practical Magic 2",
+      "sources": [
+        "bom"
+      ],
+      "score": 28.0,
+      "bom_rank": 11
+    },
+    {
+      "title": "The Odyssey",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 28.0,
+      "bom_rank": 13,
+      "news_hits": 1
+    },
+    {
+      "title": "Spider-Man: Brand New Day",
+      "sources": [
+        "bom"
+      ],
+      "score": 26.0,
+      "bom_rank": 12
+    },
+    {
+      "title": "Michael",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 24.0,
+      "bom_rank": 21,
+      "news_hits": 13
+    },
+    {
+      "title": "Moana",
+      "sources": [
+        "bom"
+      ],
+      "score": 22.0,
+      "bom_rank": 14
+    },
+    {
+      "title": "Minions & Monsters",
+      "sources": [
+        "bom"
+      ],
+      "score": 20.0,
+      "bom_rank": 15
+    },
+    {
+      "title": "Toy Story 5",
+      "sources": [
+        "bom"
+      ],
+      "score": 18.0,
+      "bom_rank": 16
+    },
+    {
+      "title": "Disclosure Day",
+      "sources": [
+        "bom"
+      ],
+      "score": 16.0,
+      "bom_rank": 17
+    },
+    {
+      "title": "Scary Movie",
+      "sources": [
+        "bom"
+      ],
+      "score": 14.0,
+      "bom_rank": 18
+    },
+    {
+      "title": "Backrooms",
+      "sources": [
+        "bom"
+      ],
+      "score": 12.0,
+      "bom_rank": 19
+    },
+    {
+      "title": "Star Wars: The Mandalorian and Grogu",
+      "sources": [
+        "bom"
+      ],
+      "score": 10.0,
+      "bom_rank": 20
+    },
+    {
+      "title": "The Devil Wears Prada 2",
+      "sources": [
+        "bom"
+      ],
+      "score": 6.0,
+      "bom_rank": 22
+    },
+    {
+      "title": "The Super Mario Galaxy Movie",
+      "sources": [
+        "bom"
+      ],
+      "score": 4.0,
+      "bom_rank": 23
+    },
+    {
+      "title": "Project Hail Mary",
+      "sources": [
+        "bom"
+      ],
+      "score": 2.0,
+      "bom_rank": 24
+    },
+    {
+      "title": "Hoppers",
+      "sources": [
+        "bom"
+      ],
+      "score": 0.0,
+      "bom_rank": 25
+    }
+  ]
+}
