@@ -480,10 +480,19 @@ def _shot_part(src, sh, idx, parts_dir, fps, grade):
     # (the concat demuxer misaligns parts with mismatched A/V lengths).
     vf.append("tpad=stop_mode=clone:stop_duration=1.5")
     af = []
-    if abs(speed - 1.0) > 0.01:
+    _retime = abs(speed - 1.0) > 0.01
+    if _retime:
         af.append("atempo=%.4f" % speed)
-    af += ["aresample=48000", "atrim=0:%.3f" % disp,
-           "apad=whole_dur=%.3f" % disp, "volume=0.92"]
+    af += ["aresample=48000", "atrim=0:%.3f" % disp]
+    if not _retime:
+        # ROOT CAUSE of CI timeouts (bisect on ffmpeg 8.0.1, 2026-12-02):
+        # apad AFTER atempo is pathologically slow - 90 s to pad 2.2 s of
+        # audio (any tempo rate); without atempo apad is 2 s, without apad
+        # the atempo chain is 2 s. Fixed in 8.1, runner still ships 8.0.1.
+        # The retimed chain already lands on span/speed = display, so skip
+        # the pad there; a few ms of tail silence at worst.
+        af.append("apad=whole_dur=%.3f" % disp)
+    af.append("volume=0.92")
     out = parts_dir / ("shot_%02d.mp4" % idx)
     # -t BEFORE -i bounds the INPUT decode. With setpts+minterpolate the
     # filter delays output emission, so an output-side -t never fires and
@@ -562,15 +571,30 @@ def render_final_edit(src, shots, music, music_offset, out_mp4, fps=30,
         try:
             part_files.append(_shot_part(src, sh, i, parts_dir, fps, grade))
         except RuntimeError as exc:
-            if _mode in ("", "off") or "command failed (exit" not in str(exc):
+            if "command failed (exit" not in str(exc):
                 raise
             # Interpolation is an OPT-IN nicety, never a run-killer: re-render
             # this one part without it and keep the pipeline alive.
-            C.log("[montage] part %d slowmo '%s' failed (%s) -> fallback dup/drop"
-                  % (i, _mode, str(exc)[:90]))
-            g2 = dict(grade or {})
-            g2["slowmo_mode"] = "off"
-            part_files.append(_shot_part(src, sh, i, parts_dir, fps, g2))
+            if _mode not in ("", "off"):
+                C.log("[montage] part %d slowmo '%s' failed (%s) -> fallback dup/drop"
+                      % (i, _mode, str(exc)[:90]))
+                g2 = dict(grade or {})
+                g2["slowmo_mode"] = "off"
+                try:
+                    part_files.append(_shot_part(src, sh, i, parts_dir, fps, g2))
+                    continue
+                except RuntimeError as exc2:
+                    exc = exc2
+            # Last resort: plain speed-1.0 cut of the display duration
+            # (no setpts, no atempo - the CI-proven fast path). A part can
+            # never kill the whole run.
+            C.log("[montage] part %d failed (%s) -> fallback speed=1.0"
+                  % (i, str(exc)[:90]))
+            g3 = dict(sh)
+            g3["speed"] = 1.0
+            g3["src_end"] = float(sh["src_start"]) + float(sh["display"])
+            part_files.append(_shot_part(src, g3, i, parts_dir, fps,
+                                         dict(grade or {}, slowmo_mode="off")))
     if card_png and Path(card_png).exists():
         part_files.append(_card_part(card_png, card_seconds,
                                      len(shots), parts_dir, fps))
