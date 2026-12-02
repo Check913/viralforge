@@ -6,6 +6,7 @@ captions (fontsdir=fonts), audio mix: TTS voice + ducked music bed; the
 source narration is suppressed by default (orig_vol=0) or, when kept,
 side-chain ducked under the voice.
 """
+import shutil
 from pathlib import Path
 
 import vf_common as C
@@ -468,9 +469,13 @@ def _shot_part(src, sh, idx, parts_dir, fps, grade):
     af += ["aresample=48000", "atrim=0:%.3f" % disp,
            "apad=whole_dur=%.3f" % disp, "volume=0.92"]
     out = parts_dir / ("shot_%02d.mp4" % idx)
+    # -t BEFORE -i bounds the INPUT decode. With setpts+minterpolate the
+    # filter delays output emission, so an output-side -t never fires and
+    # the decoder runs to EOF (CI run 46914580688 attempt 1: 900 s timeout
+    # on ONE 2.2 s slow-mo part of a 4K trailer).
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
-           "-ss", "%.3f" % sh["src_start"], "-i", str(src),
-           "-t", "%.3f" % span,
+           "-ss", "%.3f" % sh["src_start"], "-t", "%.3f" % span,
+           "-i", str(src),
            "-vf", ",".join(chain + vf),
            "-af", ",".join(af),
            "-r", str(fps), "-c:v", "libx264", "-preset", "veryfast",
@@ -521,7 +526,12 @@ def render_final_edit(src, shots, music, music_offset, out_mp4, fps=30,
     ducked music, brand watermark, hook captions and the end card.
     Returns out_mp4. Raises on any part failure (fail-closed, like the rest
     of the pipeline)."""
-    out_mp4 = Path(out_mp4)
+    # CI run 46914580688 (attempts 2+3): the final pass runs with cwd=out
+    # dir, so repo-relative inputs resolved to out/<id>/output/<id>/... and
+    # died with 'No such file or directory'. Resolve EVERY final-pass path
+    # to ABSOLUTE before building the command.
+    out_mp4 = Path(out_mp4).resolve()
+    music = Path(music).resolve() if music else None
     parts_dir = out_mp4.parent / "parts"
     parts_dir.mkdir(exist_ok=True)
     part_files = []
@@ -557,6 +567,7 @@ def render_final_edit(src, shots, music, music_offset, out_mp4, fps=30,
     # with 'matches no streams')
     if brand:
         bpath, bx, by, bfade, bop = brand
+        bpath = Path(bpath).resolve()
         inputs += ["-loop", "1", "-t", "%.3f" % total, "-i", str(bpath)]
         fc.append("[2:v]format=rgba,colorchannelmixer=aa=%.2f,"
                   "fade=t=in:st=0:d=%.1f:alpha=1[br]" % (bop, bfade))
@@ -569,9 +580,17 @@ def render_final_edit(src, shots, music, music_offset, out_mp4, fps=30,
         ass_p = Path(ass_path)
         # ffmpeg runs with cwd=out dir (same contract as render_final_movie):
         # captions.ass, brand.png and fontsdir=fonts all resolve there.
-        if ass_p.resolve().parent != out_mp4.parent.resolve():
-            import shutil
+        if ass_p.resolve().parent != out_mp4.parent:
             shutil.copyfile(ass_p, out_mp4.parent / ass_p.name)
+        # fontsdir=fonts resolves against the FINAL-PASS cwd (the out dir):
+        # mirror the committed fonts/ there so caption rendering never
+        # depends on the runner's fontconfig defaults.
+        fonts_src = Path(__file__).resolve().parent / "fonts"
+        if fonts_src.is_dir():
+            (out_mp4.parent / "fonts").mkdir(exist_ok=True)
+            for f in fonts_src.iterdir():
+                if f.is_file():
+                    shutil.copy2(f, out_mp4.parent / f.name)
         fc.append("%sass=%s:fontsdir=fonts[v]" % (v_in, ass_p.name))
         v_in = "[v]"
     if v_in == "[0:v]":
