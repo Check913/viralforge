@@ -5,20 +5,6 @@
  ],
  "history": [
   {
-   "ts": "2026-11-29T19:11:00Z",
-   "lessons": [
-    "No measured outcome yet - follow niche harvest patterns.",
-    "Own videos tracked: 1 (measured: 0)."
-   ]
-  },
-  {
-   "ts": "2026-11-29T20:11:59Z",
-   "lessons": [
-    "No measured outcome yet - follow niche harvest patterns.",
-    "Own videos tracked: 1 (measured: 0)."
-   ]
-  },
-  {
    "ts": "2026-11-29T22:12:15Z",
    "lessons": [
     "No measured outcome yet - follow niche harvest patterns.",
@@ -277,7 +263,21 @@
     "Measured on OUR videos: kind=question averages 56 views vs declarative=14 (n=4,1,4) -> prefer question.",
     "Own videos tracked: 10 (measured: 9)."
    ]
+  },
+  {
+   "ts": "2026-12-03T21:30:00Z",
+   "lessons": [
+    "Measured on OUR videos: kind=question averages 56 views vs declarative=14 (n=4,1,4) -> prefer question.",
+    "Own videos tracked: 10 (measured: 9)."
+   ]
+  },
+  {
+   "ts": "2026-12-03T21:31:57Z",
+   "lessons": [
+    "Measured on OUR videos: kind=question averages 56 views vs declarative=14 (n=4,1,4) -> prefer question.",
+    "Own videos tracked: 10 (measured: 9)."
+   ]
   }
  ],
- "ts": "2026-12-03T20:17:09Z"
+ "ts": "2026-12-03T21:31:57Z"
 }
