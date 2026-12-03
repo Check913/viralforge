@@ -30,9 +30,10 @@ permissions:
 jobs:
   poll:
     runs-on: ubuntu-latest
-    # le montage complet (analyse de scenes + 19 rendus + passe finale)
-    # depasse les 45 min sur le runner a 4 coeurs -> 75 min de marge
-    timeout-minutes: 75
+    # CI-measured (run 47204445647): setup + discovery ~66 min, then
+    # download 1080p + span ASR + scene scan + render ~25 min -> the old
+    # 75-min cap killed the job mid-ASR. 120 min leaves ~30 min margin.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -182,7 +183,7 @@ jobs:
           python vf_tg_manual.py --produced-only --note "GENERE SUR DEMANDE via /generate — NON publie sur la chaine (aucune trace sur YouTube)."
 
       - name: Alerte si la generation a echoue
-        if: failure()
+        if: failure() || cancelled()
         env:
           VF_TG_TOKEN: ${{ secrets.VF_TG_TOKEN }}
           VF_TG_CHAT: ${{ secrets.VF_TG_CHAT }}
