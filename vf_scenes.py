@@ -539,8 +539,10 @@ def _assign_roles(cands, movie_title):
             chosen += rest[: target - len(chosen)]
         chosen = chosen[:target]
         idx_of = {id(c): i for i, c in enumerate(shortlist)}
-        order = (["hook"] * plan_counts["hook"] + ["feature"]
-                 + ["build"] * plan_counts["build"] + ["peak"] * plan_counts["peak"]
+        order = (["hook"] * plan_counts["hook"]
+                 + ["feature"] * plan_counts["feature"]
+                 + ["build"] * plan_counts["build"]
+                 + ["peak"] * plan_counts["peak"]
                  + ["outro"] * plan_counts["outro"])[:len(chosen)]
         # the most dialogue-heavy chosen candidate becomes feature #1: swap
         # it into the first feature slot (plan index = hook count). Feature
@@ -618,23 +620,51 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None):
         # whole-source scan samples the full timeline sparsely (10 probes
         # over up to 20 minutes), so a burned watermark can hide inside ONE
         # montage shot. Re-scan each picked span on its own (same verdict,
-        # FAIL-CLOSED) and drop offenders before the arc is built.
+        # FAIL-CLOSED) - but a rejected window must NOT punch a hole in the
+        # arc (run 46983404147: a trailer lost feature#2 + ALL 7 outro flash
+        # shots to overlays). The ROLE stays and inherits the next-best
+        # unused candidate (re-checked the same way, 3 attempts max) so the
+        # dialogue pair and the rapid-fire outro survive on overlay-dense
+        # sources.
         import vf_scrape as SC
         if (cfg.get("scrape") or {}).get("overlay_check", True):
-            clean = []
+            def _win_ok(cand):
+                t0 = max(0.2, float(cand["t"]) - 0.2)
+                t1 = min(dur - 0.3, float(cand["t"]) + 5.0)
+                bad_w, zones_w = SC.check_overlay_window(src, t0, t1,
+                                                         sample_n=4)
+                if bad_w:
+                    C.log("[scenes] montage: candidate @%.1fs REJECTED by "
+                          "overlay re-check: %s"
+                          % (float(cand["t"]), zones_w))
+                return not bad_w
+
+            used_t = {shortlist[x["i"]]["t"] for x in picks}
+            pool = [c for c in shortlist if c["t"] not in used_t]
+            clean, lost = [], 0
             for p in picks:
                 c = shortlist[p["i"]]
-                t0 = max(0.2, float(c["t"]) - 0.2)
-                t1 = min(dur - 0.3, float(c["t"]) + 5.0)
-                bad_w, zones_w = SC.check_overlay_window(src, t0, t1, sample_n=4)
-                if bad_w:
-                    C.log("[scenes] montage: shot @%.1fs REJECTED by overlay "
-                          "re-check: %s" % (float(c["t"]), zones_w))
-                    continue
+                if not _win_ok(c):
+                    replaced = False
+                    for _ in range(3):
+                        if not pool:
+                            break
+                        rep = pool.pop(0)
+                        if _win_ok(rep):
+                            C.log("[scenes] montage: %s slot re-filled with "
+                                  "candidate @%.1fs"
+                                  % (p["role"], float(rep["t"])))
+                            p = {"i": shortlist.index(rep),
+                                 "role": p["role"]}
+                            replaced = True
+                            break
+                    if not replaced:
+                        lost += 1
+                        continue
                 clean.append(p)
-            if len(clean) < len(picks):
-                C.log("[scenes] montage: %d/%d picked windows overlay-clean"
-                      % (len(clean), len(picks)))
+            if lost:
+                C.log("[scenes] montage: %d role slots lost to overlays "
+                      "(candidate pool exhausted)" % lost)
             picks = clean
         if len(picks) < 8:
             C.log("[scenes] montage: only %d overlay-clean picks -> "
