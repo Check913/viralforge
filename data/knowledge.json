@@ -131,6 +131,39 @@
      "Pentatonix"
     ]
    }
+  },
+  {
+   "ts": "2026-12-03T20:15:48Z",
+   "stats": {
+    "n": 78,
+    "title_len_median": 50,
+    "title_len_p10": 27,
+    "title_len_p90": 79,
+    "emoji_rate": 0.81,
+    "question_rate": 0.06,
+    "number_rate": 0.37,
+    "durations_median": 58,
+    "top_openers": [
+     "did",
+     "the",
+     "100",
+     "3",
+     "interesting",
+     "how",
+     "ajeeb",
+     "pentatonix"
+    ],
+    "top_channels": [
+     "Sleepy Science Channel",
+     "List 25",
+     "Sleepy Science ",
+     "Prince Tnwr",
+     "Sci Facts Info",
+     "Happy Learning English",
+     "Jose Esteves",
+     "Pentatonix"
+    ]
+   }
   }
  ],
  "titles": [
@@ -193,6 +226,7 @@
   "Did You Know 3.0 (Official Video Edition)",
   "Did You Know 3.0 (Officially updated for 2012) HD",
   "Did You Know This About Elephants? 🐘 #Shorts",
+  "Did You Know This? 🤯 | WillTech Facts #3 #Shorts",
   "Did You Know Youtube Founder #Shorts",
   "Did You Know? #shorts #facts #youtube #interestingfacts #youtubeshorts",
   "Did You Know? / Shift Happens 2026",
@@ -204,12 +238,14 @@
   "Did you know in I LOVE YOU, MAN? #shorts",
   "Did you know in JOKER? #shorts",
   "Did you know in THAT THING YOU DO!? #shorts",
+  "Did you know this? #memes #kids #cocomelon #shorts  #trendingshorts  #now #new #facts  #disneyplus",
   "Did you know? #shorts",
   "Diljit Dosanjh: Do You Know Lyric Video | Latest Punjabi Song",
   "Do You Know Housefull 2 Full Video Song (official ) Akshay Kumar, Asin",
   "Do You Know who You Are? | Bob Proctor",
   "Dreamy Forest Facts to Help You Unwind Before Bed",
   "Facts About Earth | Science for Kids | Educational Video | #PantsBear",
+  "Facts About the Sun for Kids | What is the Sun? | Science Lesson for Kids | Twinkl USA",
   "Fall Asleep Faster With These Honey Science Facts",
   "Fall Asleep To Science | 4 Hours of Facts About Ocean Life",
   "Fiji - Did You Know (Audio)",
@@ -222,9 +258,11 @@
   "How Did al-Kisai Get His Name? #DidYouKnow #shorts",
   "How I Make VIRAL Horror Shorts Using FREE AI Tools (FULL COURSE)",
   "How To Make Science Facts Shorts Video",
+  "How to Make Mind-Blowing Skeleton Science Facts YouTube Shorts Using Only AI (Faceless Tutorial)",
   "Human Body Facts You Didn't Know!🧬🧠 #humanbody #didyouknow #shorts",
   "I Chased My Childhood Love for Years in Vain, Then Married His Rival! Now He Regrets It!",
   "Imam Bukhari was Blind as a Child! #DidYouKnow #shorts",
+  "Interesting Animal Facts: We Bet You Didn’t Know! | Animal Facts for Kids",
   "Interesting facts about The Human Body | Educational Video for Kids.",
   "Interesting facts about The Moon | Educational Video for Kids.",
   "Jaxson Blue - Did You Know? (Official Lyrics Video)",
@@ -248,6 +286,7 @@
   "Squash - Did You Know (Official Audio)",
   "Ten of the Top Scientific Facts in the Bible",
   "The CEO Asked Her to Stay After the Meeting—She Thought She Was in Trouble, but He Proposed! 😱❤️",
+  "The CEO Who Appeared at Her Hospital Was the Man She Left Behind—Now He's Chasing Her! 😱❤️",
   "The Most Relaxing Facts About Astrobiology to Fall Asleep To",
   "The Most Relaxing Facts About Extreme Astronomy to Fall Asleep To",
   "The Most Relaxing Facts About Ginger to Fall Asleep To",
@@ -260,41 +299,44 @@
   "The last fact about cranberries is wild! Did you know? #shorts",
   "Things You Are Doing Wrong | It's Fact",
   "Volcanoes for Kids 🌋 | Fun Facts and Science Explained!",
+  "What Is Genetics? | Science Facts For Kids | Learn About Genetics | Biology Facts For Kids",
   "YOUTUBE SHORTS DID YOU KNOW?",
+  "chapter 11: Fun facts & Did you know \"Fire\" #shorts",
+  "did you know that?#37 #shorts #astronomy",
   "इंसानी शरीर के ये २५ रहस्य आपके होश उड़ा देंगे । 25 Unbelievable Facts of Human",
   "“Ranking funniest ‘did you know’ moments” COMPILATION🤣🤣",
   "【ENG DUB】Sent to Kill Hades' Son—She Fell for Him in a Deadly School Trap!",
   "🧠 How Well Do You Know Animals? 🦁🦓✅ General Knowledge Trivia Quiz"
  ],
  "stats": {
-  "n": 79,
-  "title_len_median": 49,
+  "n": 78,
+  "title_len_median": 50,
   "title_len_p10": 27,
-  "title_len_p90": 74,
-  "emoji_rate": 0.76,
-  "question_rate": 0.05,
-  "number_rate": 0.34,
-  "durations_median": 46,
+  "title_len_p90": 79,
+  "emoji_rate": 0.81,
+  "question_rate": 0.06,
+  "number_rate": 0.37,
+  "durations_median": 58,
   "top_openers": [
    "did",
-   "100",
    "the",
+   "100",
    "3",
+   "interesting",
    "how",
-   "pentatonix",
-   "lana",
-   "alex"
+   "ajeeb",
+   "pentatonix"
   ],
   "top_channels": [
    "Sleepy Science Channel",
-   "Sleepy Science ",
    "List 25",
-   "SciShow Kids",
-   "Sci Facts Info",
-   "Jose Esteves",
+   "Sleepy Science ",
    "Prince Tnwr",
+   "Sci Facts Info",
+   "Happy Learning English",
+   "Jose Esteves",
    "Pentatonix"
   ]
  },
- "ts": "2026-12-02T20:15:42Z"
+ "ts": "2026-12-03T20:15:48Z"
 }

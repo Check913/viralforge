@@ -1,18 +1,8 @@
 {
-  "ts": 1796225385.5170429,
+  "ts": 1796329030.976966,
   "region": "US",
-  "generated_at": "2026-12-02T15:29:45Z",
+  "generated_at": "2026-12-03T20:17:10Z",
   "movies": [
-    {
-      "title": "You Can See Everything",
-      "sources": [
-        "bom",
-        "news"
-      ],
-      "score": 50.0,
-      "bom_rank": 4,
-      "news_hits": 2
-    },
     {
       "title": "The Hunger Games: Sunrise on the Reaping",
       "sources": [
@@ -38,24 +28,20 @@
       "bom_rank": 3
     },
     {
-      "title": "Clayface",
+      "title": "You Can See Everything",
       "sources": [
-        "bom",
-        "news"
+        "bom"
       ],
-      "score": 44.0,
-      "bom_rank": 5,
-      "news_hits": 1
+      "score": 42.0,
+      "bom_rank": 4
     },
     {
-      "title": "Other Mommy",
+      "title": "Clayface",
       "sources": [
-        "bom",
-        "news"
+        "bom"
       ],
       "score": 40.0,
-      "bom_rank": 7,
-      "news_hits": 1
+      "bom_rank": 5
     },
     {
       "title": "Street Fighter",
@@ -64,6 +50,14 @@
       ],
       "score": 38.0,
       "bom_rank": 6
+    },
+    {
+      "title": "Other Mommy",
+      "sources": [
+        "bom"
+      ],
+      "score": 36.0,
+      "bom_rank": 7
     },
     {
       "title": "Verity",
@@ -98,22 +92,20 @@
       "bom_rank": 11
     },
     {
-      "title": "The Odyssey",
-      "sources": [
-        "bom",
-        "news"
-      ],
-      "score": 28.0,
-      "bom_rank": 13,
-      "news_hits": 1
-    },
-    {
       "title": "Spider-Man: Brand New Day",
       "sources": [
         "bom"
       ],
       "score": 26.0,
       "bom_rank": 12
+    },
+    {
+      "title": "The Odyssey",
+      "sources": [
+        "bom"
+      ],
+      "score": 24.0,
+      "bom_rank": 13
     },
     {
       "title": "Michael",
@@ -123,7 +115,7 @@
       ],
       "score": 24.0,
       "bom_rank": 21,
-      "news_hits": 13
+      "news_hits": 4
     },
     {
       "title": "Moana",
@@ -142,20 +134,22 @@
       "bom_rank": 15
     },
     {
+      "title": "Disclosure Day",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 20.0,
+      "bom_rank": 17,
+      "news_hits": 1
+    },
+    {
       "title": "Toy Story 5",
       "sources": [
         "bom"
       ],
       "score": 18.0,
       "bom_rank": 16
-    },
-    {
-      "title": "Disclosure Day",
-      "sources": [
-        "bom"
-      ],
-      "score": 16.0,
-      "bom_rank": 17
     },
     {
       "title": "Scary Movie",

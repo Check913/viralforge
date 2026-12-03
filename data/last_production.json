@@ -1,31 +1,32 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/SCYT8vb2siQ/final_short.mp4",
-  "title": "Disclosure Day changes the entire world 🌍",
-  "description": "The terror campaign of lies has to end.\n\nWhat are you gonna do when secrets are stolen?\n\nLike and subscribe for more trailers!\n\n#shorts #DisclosureDay #movie\n\nSource video: \"Disclosure Day | Official Trailer\" (Universal Pictures) - watch the full video on YouTube.\n— WONDARIUM",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/NDKRtjCEvVA/final_short.mp4",
+  "title": "Did The Mandalorian escape the Bedlam Raiders? 🤯",
+  "description": "Will they survive the hangar ambush?\n\nThe Mandalorian faces the Bedlam Raiders in an intense Star Wars action sequence.\n\nDrop a like if you love Star Wars!\n#shorts #themandalorian #starwars\n\nSource video: \"THE MANDALORIAN Full Movie 2023: Star Wars | Superhero FXL Action Movies 2023 English (Game Movie)\" (Superhero FXL Games) - watch the full video on YouTube.\n— WONDARIUM",
   "tags": [
-    "Disclosure Day",
-    "Disclosure Day trailer",
-    "official trailer",
-    "movie trailer",
-    "sci fi movie",
-    "thriller movie",
-    "new movie",
-    "upcoming movie"
+    "THE MANDALORIAN",
+    "Star Wars",
+    "Bedlam Raiders",
+    "Mandalorian Action",
+    "Star Wars Movie",
+    "Superhero FXL",
+    "Action Movies 2023",
+    "Game Movie"
   ],
-  "comment": "What would you do if the entire world learned the ultimate secret?",
+  "comment": "Would you survive an ambush by the Bedlam Raiders? 🤔",
   "packaging_engine": "llm",
-  "caption_srt": "output/SCYT8vb2siQ/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=SCYT8vb2siQ",
-  "source_title": "Disclosure Day | Official Trailer",
-  "source_channel": "Universal Pictures",
+  "caption_srt": "output/NDKRtjCEvVA/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=NDKRtjCEvVA",
+  "source_title": "THE MANDALORIAN Full Movie 2023: Star Wars | Superhero FXL Action Movies 2023 English (Game Movie)",
+  "source_channel": "Superhero FXL Games",
   "channel": "WONDARIUM",
   "channel_handle": "@unspoken1cases",
-  "movie": "Disclosure Day | Official Trailer",
+  "movie": "THE MANDALORIAN Full Movie 2023: Star Wars | Superhero FXL Action Movies 2023 English (Game Movie)",
   "scene": {
     "engine": "montage",
-    "n_shots": 10,
+    "n_shots": 15,
     "roles": [
       "hook",
+      "feature",
       "feature",
       "build",
       "build",
@@ -34,28 +35,32 @@
       "build",
       "peak",
       "peak",
-      "peak"
+      "peak",
+      "outro",
+      "outro",
+      "outro",
+      "outro"
     ],
-    "montage_total": 19.35,
-    "card": "DISCLOSURE DAY",
+    "montage_total": 26.1,
+    "card": "THE MANDALORIAN",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 22.35
+    "dur": 29.1
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/SCYT8vb2siQ/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/NDKRtjCEvVA/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
       "bpm": 200.0,
       "lag_s": 0.3,
       "offset_s": 2.25,
-      "boundaries_moved": 4,
-      "n_cuts": 10,
+      "boundaries_moved": 8,
+      "n_cuts": 15,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 63.6,
+      "pct_cuts_le80ms_beat": 56.2,
       "free_running": false
     },
     "words": 0
@@ -65,6 +70,6 @@
     "title": "Deep Storyteller"
   },
   "voice_duration": 0.0,
-  "final_duration": 22.35,
-  "created_at": "2026-12-02T22:24:27Z"
+  "final_duration": 29.1,
+  "created_at": "2026-12-03T20:34:03Z"
 }
