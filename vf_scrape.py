@@ -918,7 +918,18 @@ MOVIE_REJECT_TITLE = re.compile(
     r"ranked|tier list|watch along|commentary)\b", re.I)
 
 _MOVIE_KINDS = ["clip", "scene", "trailer", "edit"]  # = vf_movies.search_queries order
-_MOVIE_KIND_BONUS = {"clip": 9.0, "scene": 8.0, "trailer": 3.0, "edit": 5.0}
+_MOVIE_KIND_BONUS = {"clip": 9.0, "scene": 8.0, "trailer": 3.0, "edit": 5.0,
+                     "full": 12.0}
+
+# FULL-MOVIE mode (kinds=["full"]): the source IS the film itself (>=
+# full_min_duration), so fan packaging must be rejected INSTEAD of "full movie"
+# uploads (which MOVIE_REJECT_TITLE would drop).
+_FULL_REJECT_TITLE = re.compile(
+    r"\b(reaction|review|recap|explained|breakdown|commentary|tier list|"
+    r"watch along|everything wrong|trailer|teaser|clip|scene|edit|amv|"
+    r"soundtrack|score|behind the scenes|making of|cast|interview|"
+    r"top \d+|ranked)\b", re.I)
+_FULL_PART_PAT = re.compile(r"\bpart\s+(?:one|two|three|1|2|3)\b", re.I)
 
 
 def _movie_channel_ok(entry):
@@ -955,7 +966,15 @@ def _movie_score(meta, movie_title, kind="clip"):
         score += 20.0                                    # matches the trending movie
     score += _MOVIE_KIND_BONUS.get(kind, 3.0)
     dur = float(meta.get("duration") or 0)
-    if 180.0 <= dur <= 600.0:                            # clip-length sweet spot
+    if kind == "full":
+        ft = (meta.get("title") or "").lower()
+        if "full movie" in ft:
+            score += 10.0                                # actual film upload
+        if dur >= 3600.0:
+            score += 6.0                                 # feature-length runtime
+        if _FULL_PART_PAT.search(ft):
+            score -= 8.0                                 # split "part 1/2" upload
+    elif 180.0 <= dur <= 600.0:                          # clip-length sweet spot
         score += 10.0
     elif dur < 180.0:
         score += 4.0                                     # trailer/short scene
@@ -975,7 +994,7 @@ def _movie_score(meta, movie_title, kind="clip"):
 
 
 def discover_movies(cfg=None, root=None, batch_n=None, limit_per_query=8,
-                    only_title=None):
+                    only_title=None, kinds=None):
     """Movie-mode source discovery, driven by the US trending ranking.
 
     For every movie of the rotating trending batch: trusted clip-channel
@@ -988,6 +1007,8 @@ def discover_movies(cfg=None, root=None, batch_n=None, limit_per_query=8,
     cfg = cfg or vf_config.load_config()
     root = Path(root) if root else vf_config.ROOT
     mv = cfg.get("movies") or {}
+    kinds = [str(k).strip().lower() for k in (kinds or []) if str(k).strip()]
+    is_full = kinds == ["full"]
     if only_title:
         batch = [{"title": only_title}]
     else:
@@ -996,26 +1017,43 @@ def discover_movies(cfg=None, root=None, batch_n=None, limit_per_query=8,
         if not trend:
             raise RuntimeError(
                 "movie discovery: no US trending movies found (every signal failed)")
-        n = int(batch_n or mv.get("per_run", 3))
+        if batch_n:
+            n = int(batch_n)
+        elif is_full:
+            n = int(mv.get("full_batch_n", 8))
+        else:
+            n = int(mv.get("per_run", 3))
         batch = vf_movies.next_batch(trend, n=n)
     hist = _history(cfg, root)
     used = set(hist.get("used", {}))
     min_dur = float(mv.get("min_source_duration", 90))
     max_dur = float(mv.get("max_source_duration", 1200))
+    if is_full:
+        # The full film itself: kind-aware duration gates, not clip gates.
+        min_dur = float(mv.get("full_min_duration", 2400))
+        max_dur = float(mv.get("full_max_duration", 14400))
 
     raw = []
     for movie in batch:
         title = (movie.get("title") or "").strip()
         if not title:
             continue
-        for kind, q in zip(_MOVIE_KINDS, vf_movies.search_queries(title)):
+        if is_full:
+            pairs = [("full", q) for q in vf_movies.full_movie_queries(title)]
+        else:
+            pairs = list(zip(_MOVIE_KINDS, vf_movies.search_queries(title)))
+        for kind, q in pairs:
             entries = _flat_search(q, limit_per_query)
             for e in entries:
                 vid = e.get("id")
-                if not vid or vid in used:
+                if not vid:
+                    continue
+                # Full movies stay reusable across runs (scene-level anti-reuse
+                # lives in used_scenes), so the used-vid filter is clip-only.
+                if not is_full and vid in used:
                     continue
                 raw.append(dict(e, movie=title, kind=kind))
-            if kind in ("clip", "scene"):
+            if kind in ("clip", "scene", "full"):
                 time.sleep(0.5)                          # pacing
     dedup = {}
     for e in raw:
@@ -1026,7 +1064,10 @@ def discover_movies(cfg=None, root=None, batch_n=None, limit_per_query=8,
     pre = []
     for e in dedup.values():
         t = e.get("title") or ""
-        if MOVIE_REJECT_TITLE.search(t):
+        if e.get("kind") == "full":
+            if _FULL_REJECT_TITLE.search(t):
+                continue
+        elif MOVIE_REJECT_TITLE.search(t):
             continue
         if _movie_channel_ok(e) or _movie_title_hit(e, e.get("movie")):
             pre.append(e)
@@ -1069,15 +1110,17 @@ def discover_movies(cfg=None, root=None, batch_n=None, limit_per_query=8,
     return ranked, batch
 
 
-def pick_best_movie(cfg=None, root=None, skip_ids=None, only_title=None):
+def pick_best_movie(cfg=None, root=None, skip_ids=None, only_title=None,
+                    kinds=None):
     """Best movie source candidate or raise. Does NOT mark it used."""
-    ranked, _batch = discover_movies(cfg, root, only_title=only_title)
+    ranked, _batch = discover_movies(cfg, root, only_title=only_title, kinds=kinds)
     if skip_ids:
         ranked = [r for r in ranked if r["id"] not in set(skip_ids)]
     if not ranked:
+        kind_word = "full movie" if (kinds and list(kinds) == ["full"]) else "clip"
         raise RuntimeError(
-            "movie scrape exhausted: no valid clip source found for the "
-            "trending batch")
+            "movie scrape exhausted: no valid %s source found for the "
+            "trending batch" % kind_word)
     best = ranked[0]
     C.log("[scrape] MOVIE WINNER (%.1f/100): %s | %s | %s views | movie '%s'"
           % (best["_score"], best.get("title"), best.get("channel"),

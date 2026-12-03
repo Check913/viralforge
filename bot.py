@@ -226,6 +226,95 @@ def _validate_source(src, vinfo):
                            "(%.1fs) and no per-stream duration available" % (fdur - 5.0))
 
 
+def _w_start(w):
+    """Word/segment sort key robust to malformed transcript entries."""
+    try:
+        return float(w.get("start") or 0.0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def _transcribe_spans_into(transcript, res):
+    """Merge transcribe_span() output into the whole-video transcript dict.
+
+    Words already present (chunk retry overlap) are dropped by absolute
+    start time; the covered window is tracked in `spans` so segments are
+    never duplicated either. Marks the transcript partial=True so callers
+    know ASR did not cover the whole film.
+    """
+    if not res or not res.get("words"):
+        return transcript
+    known = set()
+    for w in (transcript.get("words") or []):
+        try:
+            known.add(round(float(w["start"]), 2))
+        except (KeyError, TypeError, ValueError):
+            pass
+    nw = []
+    for w in res["words"]:
+        try:
+            st = round(float(w["start"]), 2)
+        except (KeyError, TypeError, ValueError):
+            st = None
+        if st is None or st not in known:
+            nw.append(w)
+    spans = [list(x) for x in (transcript.get("spans") or [])]
+    new_span = list(res.get("span") or [])
+    # dedupe segments against spans ALREADY merged (this span's own segments
+    # must survive - it is being merged now, not re-merged)
+    ns = [s for s in (res.get("segments") or [])
+          if not any(float(s.get("start") or 0.0) >= a - 0.5
+                     and float(s.get("end") or 0.0) <= b + 0.5
+                     for a, b in spans)]
+    if new_span:
+        spans.append(new_span)
+    out = dict(transcript or {})
+    out["words"] = sorted((transcript.get("words") or []) + nw, key=_w_start)
+    out["segments"] = sorted((transcript.get("segments") or []) + ns,
+                             key=_w_start)
+    out["spans"] = spans
+    out["partial"] = True
+    return out
+
+
+def _scan_spans(duration, mv):
+    """Feature-zone scan spans [(a, b), ...] for the FULL-MOVIE source.
+
+    The montage arc reads the MIDDLE of the film (act structure: setup,
+    midpoint reversal, climax), so the DSP scan samples the runtime between
+    the first/last ~3 min (trailers/credits) with evenly-spread spans whose
+    TOTAL decode time stays within max_source_decode_s - the same budget
+    the old head-scan had, just distributed across the whole film instead
+    of the first 25 minutes. vf_scenes._montage_candidates decodes ONLY
+    these spans (offset decode), never the 2-hour file.
+    """
+    dur = max(0.0, float(duration or 0.0))
+    head = min(180.0, dur * 0.05)
+    tail = min(180.0, dur * 0.05)
+    lo, hi = head, max(head + 60.0, dur - tail)
+    if hi - lo < 300.0:
+        return [(0.0, dur)]                     # short source: scan it all
+    budget = float(mv.get("max_source_decode_s", 1500.0))
+    n = 4
+    span_len = min(600.0, max(240.0, budget / n))
+    if span_len * n > budget:
+        # 240 s per-span floor can exceed the budget at n=4: drop spans,
+        # never decode more than max_source_decode_s of a 2-hour film.
+        n = max(1, int(budget // span_len))
+    usable = hi - lo
+    if span_len * n > usable:
+        n = max(1, int(usable // span_len))
+        if n < 1:
+            return [(lo, hi)]
+    step = (usable - span_len * n) / max(1, n - 1)
+    spans, a = [], lo
+    for _ in range(n):
+        b = min(a + span_len, hi)
+        spans.append((round(a, 1), round(b, 1)))
+        a = b + step
+    return spans
+
+
 def run_pipeline(url, args, cfg, fallback_meta=None):
     outroot = Path(args.out)
     outroot.mkdir(parents=True, exist_ok=True)
@@ -585,20 +674,41 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     outdir.mkdir(parents=True, exist_ok=True)
 
     src = outdir / "source.mp4"
+    full_movie = bool(mv.get("full_movie_source", True))
     if not src.exists():
-        C.log("Downloading (movie source, best <=720p)...")
-        src = DL.download(url, outdir)
+        dl_height = int(mv.get("height", 720)) if full_movie else 1080
+        C.log("Downloading (movie source, best <=%dp)..." % dl_height)
+        src = DL.download(url, outdir, height=dl_height)
     vinfo = C.ffprobe(src)
     win_len = float(mv.get("window_len", 45.0))
     if vinfo["duration"] < win_len + 12.0:
         _reject_source(src, "too short (%.0fs) for a %.0fs scene window"
                        % (vinfo["duration"], win_len))
+    if full_movie and vinfo["duration"] \
+            < float(mv.get("full_min_duration", 2400.0)) * 0.9:
+        # Discovery gates on the LISTED duration; this catches the "full
+        # movie" upload whose real file is a 20-min re-upload (mislabeled
+        # listings are common on full-movie searches).
+        _reject_source(src, "not a FULL movie (%.0fs < full_min_duration)"
+                       % vinfo["duration"])
     _validate_source(src, vinfo)
+
+    # FULL-MOVIE plan inputs (computed once; the ASR spans and the montage
+    # scan spans are the SAME zones, so the partial transcript always
+    # covers the feature shots the captions need).
+    scan_spans, fan_intel = None, None
+    if full_movie:
+        scan_spans = _scan_spans(vinfo["duration"], mv)
+        fan_intel = SCN.fan_scene_intel(movie.get("title") or "")
 
     # OVERLAY GUARANTEE (EVERY video, no exception)
     if cfg["scrape"].get("overlay_check", True):
+        # A 2-hour file is sampled 18x instead of 10x: same strict
+        # fail-closed scan, denser coverage because a burned watermark can
+        # hide between probes on a 120x longer timeline.
         C.log("Overlay check (every video, strict): sampling frames...")
-        bad, zones = SC.check_burned_overlay(src)
+        bad, zones = SC.check_burned_overlay(
+            src, sample_n=18 if full_movie else 10)
         if bad:
             SC.mark_bad(meta["id"], cfg, vf_config.ROOT,
                         note="overlay check: %s | %s" % (zones, meta.get("title", "")))
@@ -607,6 +717,28 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     tpath = outdir / "transcript.json"
     if tpath.exists():
         transcript = json.loads(tpath.read_text(encoding="utf-8"))
+    elif full_movie:
+        # FULL-MOVIE ASR BUDGET: never transcribe 2 hours. ASR covers ONLY
+        # the montage scan spans (+ scene_transcribe_margin); every word
+        # timestamp stays ABSOLUTE video time so the result merges into a
+        # PARTIAL transcript that montage_words reads unchanged (it only
+        # looks for words inside the picked shots).
+        transcript = {"language": "unknown",
+                      "duration": float(vinfo["duration"]),
+                      "words": [], "segments": [], "partial": True}
+        margin = float(mv.get("scene_transcribe_margin", 45.0))
+        for a, b in scan_spans:
+            try:
+                res = TR.transcribe_span(str(src), max(0.0, a - margin),
+                                         b + margin, model_size=args.model)
+            except Exception as exc:  # noqa: BLE001
+                C.log("[asr] span %.0f-%.0f failed (%s) - continuing"
+                      % (a, b, str(exc)[:120]))
+                continue
+            transcript = _transcribe_spans_into(transcript, res)
+            C.log("[asr] span merged: %d words (partial total %d)"
+                  % (len(res.get("words") or []), len(transcript["words"])))
+        TR.save(transcript, outdir)
     else:
         transcript = TR.transcribe(str(src), model_size=args.model)
         TR.save(transcript, outdir)
@@ -618,7 +750,17 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     # Plan it FIRST; the single-window path below stays as the fallback.
     card_sec = float(mv.get("card_seconds", 3.0))
     montage_shots, mmeta = [], None
-    if bool(mv.get("montage", True)):
+    if full_movie and bool(mv.get("montage", True)):
+        montage_shots, mmeta = SCN.pick_montage_shots(
+            src, vinfo, transcript, cfg, movie.get("title") or "",
+            fan_intel=fan_intel, scan_spans=scan_spans)
+        if not montage_shots:
+            # NO single-window fallback for a full film: that path cuts one
+            # 45 s clip out of a 2-hour file and silently loses the
+            # whole-movie extract the user asked for. Fail closed instead.
+            raise RuntimeError("source REJECTED: full-movie montage plan "
+                               "failed (%s)" % (movie.get("title") or ""))
+    elif bool(mv.get("montage", True)):
         montage_shots, mmeta = SCN.pick_montage_shots(src, vinfo, transcript,
                                                       cfg,
                                                       movie.get("title") or "")
@@ -634,7 +776,9 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
         clip = src              # montage cuts straight from the source
         C.log("MONTAGE PLAN ACCEPTED: %d shots, %.1fs montage + %.1fs card"
               % (len(montage_shots), final_dur, card_sec))
-    else:
+    if not montage_shots:
+        # Non-full fallback (the full-movie branch above already raised if
+        # montage planning failed): montage off or empty picks -> one scene.
         wins = SCN.pick_striking_windows(src, vinfo, transcript, cfg,
                                          movie.get("title") or "")
         if not wins:
@@ -948,8 +1092,11 @@ def auto_mode_movies(args, cfg):
     while attempts < 3:
         attempts += 1
         try:
-            best, ranked = SC.pick_best_movie(cfg, vf_config.ROOT,
-                                              skip_ids=failed_ids)
+            best, ranked = SC.pick_best_movie(
+                cfg, vf_config.ROOT, skip_ids=failed_ids,
+                kinds=["full"] if bool((cfg.get("movies") or {})
+                                       .get("full_movie_source", True))
+                else None)
             urls = [best] + [r for r in ranked[1:]
                              if r.get("url") or r.get("id")]
             for cand in urls:

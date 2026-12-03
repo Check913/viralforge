@@ -158,6 +158,14 @@ slowmo_mode = "off"
 # Sous-titres de dialogue du montage (style pro, extraits parlés)
 dialogue_subs = true
 dialogue_fontsize = 74
+# Mode FILM COMPLET : la decouverte vise de vrais films entiers
+# ("... full movie") et le montage lit TOUT le runtime, jamais un extrait
+# de fan. height = 720 tient le budget temps CI.
+full_movie_source = true
+full_min_duration = 2400.0   # 40 min listees = un vrai film
+full_max_duration = 14400.0  # 4 h max
+height = 720                 # cap de telechargement (mode film complet)
+scene_transcribe_margin = 45.0  # marge ASR autour de chaque span de scan
 min_source_duration = 90.0
 max_source_duration = 1200.0
 probe_max = 10

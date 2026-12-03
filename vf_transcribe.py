@@ -107,6 +107,48 @@ def _transcribe_with_model(model, media, language=None, degraded=False):
     }
 
 
+def transcribe_span(media_path, t0, t1, model_size="small", language=None,
+                    device="cpu", compute_type="int8"):
+    """Transcribe ONLY the [t0, t1) audio window, times shifted to absolute video.
+
+    Full-movie mode: a 2-hour ASR is out of budget, so the caller transcribes
+    just the montage feature zones (a few minutes around the selected shots).
+    The source wav is cut with ffmpeg (-ss/-t) and fed to the SAME hang-proof
+    chunk worker used by transcribe(), with the offset making every word/segment
+    timestamp absolute so the result can be merged into the whole-video
+    transcript JSON unchanged.
+    """
+    media_path = Path(media_path)
+    t0 = max(0.0, float(t0))
+    finfo = C.ffprobe(media_path)
+    total = float(finfo["duration"])
+    t1 = min(float(t1), total - 0.2)                     # keep clear of EOF muxing
+    if t1 - t0 < 1.0:
+        raise RuntimeError("transcribe_span: window too small (%.2f..%.2f)"
+                           % (t0, t1))
+    wdir = media_path.parent
+    wav = wdir / ("span_%d_%d.wav" % (int(t0), int(t1)))
+    jout = wav.with_suffix(".json")
+    if not wav.exists():
+        C.log("[transcribe] extracting span wav %.0f..%.0f (%.1f min)"
+              % (t0, t1, (t1 - t0) / 60.0))
+        C.must_run(["ffmpeg", "-y", "-loglevel", "error",
+                    "-ss", "%.3f" % t0, "-t", "%.3f" % (t1 - t0),
+                    "-i", str(media_path),
+                    "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le",
+                    str(wav)], capture=True, timeout=600)
+    _transcribe_one_chunk(wav, jout, model_size, language, device, compute_type,
+                          t0)
+    data = json.loads(jout.read_text(encoding="utf-8"))
+    return {
+        "language": data.get("language") or language or "unknown",
+        "duration": total,
+        "words": data["words"],
+        "segments": data["segments"],
+        "span": [round(t0, 3), round(t1, 3)],
+    }
+
+
 def transcribe(media_path, model_size="small", language=None, device="cpu",
                compute_type="int8"):
     """Return {"language", "duration", "words", "segments"} covering the whole video.

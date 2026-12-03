@@ -294,6 +294,21 @@ def search_queries(movie_title):
     ]
 
 
+def full_movie_queries(movie_title):
+    """YouTube source queries targeting FULL movie uploads, not clips.
+
+    The pro edit pipeline needs the actual film so montage shots are taken
+    from the movie itself (a part that touched the audience across the whole
+    runtime), never from a fan-made "clip/scene/edit" excerpt.
+    """
+    t = movie_title.strip()
+    return [
+        "%s full movie english" % t,
+        "%s full movie" % t,
+        "%s free full movie" % t,
+    ]
+
+
 if __name__ == "__main__":
     print("ViralForge movies: US trending discovery")
     ms = discover_cached()

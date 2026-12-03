@@ -248,6 +248,14 @@ DEFAULTS = {
         # shots; outro flash-cuts stay caption-free (too fast to read).
         "dialogue_subs": True,
         "dialogue_fontsize": 74,
+        # FULL-MOVIE SOURCE mode: discovery targets actual full-film uploads
+        # ("... full movie") and the montage reads the WHOLE runtime, never
+        # a fan-made clip. height=720 fits the CI time budget.
+        "full_movie_source": True,
+        "full_min_duration": 2400.0,   # 40 min listed duration = a real film
+        "full_max_duration": 14400.0,  # 4 h hard cap
+        "height": 720,                 # download cap in full-movie mode
+        "scene_transcribe_margin": 45.0,  # ASR pad around each scan span
     },
     "paths": {
         "output_root": "output",

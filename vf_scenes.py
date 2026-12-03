@@ -108,9 +108,23 @@ def _rms_curve(pcm, sr, hop=0.5):
     return rms.astype("float32"), hop
 
 
-def audio_energy(path, max_seconds=None):
-    """Mono 16 kHz PCM -> per-0.5 s RMS curve (reuses the pipeline decoder)."""
+def audio_energy(path, max_seconds=None, offset=0.0):
+    """Mono 16 kHz PCM -> per-0.5 s RMS curve (reuses the pipeline decoder).
+
+    Full-movie mode decodes only its span (BE.decode_mono -ss/-t); the
+    whole-file vf_sync decoder stays for clip sources.
+    """
     import numpy as np
+    if offset:
+        import vf_beats as BE
+        x = BE.decode_mono(str(path), max_seconds=max_seconds,
+                           sr=int(getattr(vf_sync, "PCM_SR", 16000))
+                           if "vf_sync" in globals() else 16000,
+                           offset=offset)
+        if not len(x):
+            return np.zeros(1, dtype="float32"), 0.5
+        return _rms_curve(x, int(getattr(vf_sync, "PCM_SR", 16000))
+                          if "vf_sync" in globals() else 16000)
     try:
         import vf_sync
         raw = vf_sync.decode_pcm_mono(str(path))
@@ -125,19 +139,24 @@ def audio_energy(path, max_seconds=None):
     return _rms_curve(pcm, sr)
 
 
-def frame_diff_curve(path, fps=2, max_seconds=1200, w=96, h=54):
+def frame_diff_curve(path, fps=2, max_seconds=1200, w=96, h=54, offset=0.0):
     """Downscaled grayscale decode -> per-sample frame-diff curve (cut energy).
 
-    Capped to the first `max_seconds` (movie CLIP sources are minutes long,
-    not 2-hour rips) so memory/time stay bounded.
+    Capped to `max_seconds` and seekable to `offset` (-ss before -i): a
+    full-movie scan must decode ONLY its scan spans, never a 2-hour file
+    (the old no-`-t` decode would take ~10 min and blow the 420 s timeout).
     """
     import subprocess
     import numpy as np
-    cmd = ["ffmpeg", "-v", "error", "-i", str(path), "-map", "0:v:0",
-           "-vf", "fps=%d,scale=%d:%d,format=gray" % (fps, w, h),
-           "-f", "rawvideo", "pipe:1"]
+    pre = ["-ss", "%.3f" % float(offset)] if offset else []
+    cmd = ["ffmpeg", "-v", "error"] + pre + \
+        ["-i", str(path), "-map", "0:v:0"]
+    if max_seconds:
+        cmd += ["-t", str(float(max_seconds))]
+    cmd += ["-vf", "fps=%d,scale=%d:%d,format=gray" % (fps, w, h),
+            "-f", "rawvideo", "pipe:1"]
     try:
-        p = subprocess.run(cmd, capture_output=True, timeout=420,
+        p = subprocess.run(cmd, capture_output=True, timeout=900,
                            stdin=subprocess.DEVNULL)
     except Exception as exc:  # noqa: BLE001
         C.log("[scenes] frame decode failed (%s)" % str(exc)[:100])
@@ -428,28 +447,52 @@ def _dialogue_snippet(transcript, a, b):
     return " ".join(p for p in parts if p).strip()
 
 
-def _montage_candidates(src, vinfo, transcript, cfg, movie_title):
-    """Fused impact candidates (motion spikes x fine audio bursts x dialogue)."""
+def _montage_candidates(src, vinfo, transcript, cfg, movie_title, spans=None):
+    """Fused impact candidates (motion spikes x fine audio bursts x dialogue).
+
+    spans=None scans the clip head (max_source_decode_s). A spans list of
+    [(a, b), ...] scans each span separately and shifts the detected times
+    back to absolute film time (full-movie mode: a 2 h file is never decoded
+    whole), then fuses+NMS everything globally.
+    """
     import numpy as np
     import vf_beats as BE
     mv = cfg.get("movies") or {}
     maxsec = float(mv.get("max_source_decode_s", 1500))
     dur = float(vinfo.get("duration") or 0.0)
 
-    audio_events = []
-    x = BE.decode_mono(str(src), max_seconds=maxsec)
-    if len(x):
-        rms, hop = BE.envelope(x)
-        audio_events = BE.pick_peaks(BE.onset_flux(rms), hop,
-                                     min_gap=1.4, k=1.55)
-    amax = max((s for _, s in audio_events), default=1.0) or 1.0
+    audio_events, motion_events = [], []
+    if spans:
+        for a, b in spans:
+            a = max(0.0, float(a))
+            b = min(dur - 3.0, float(b))
+            if b - a < 30.0:
+                continue
+            x = BE.decode_mono(str(src), max_seconds=b - a,
+                               offset=a)
+            if len(x):
+                rms, hop = BE.envelope(x)
+                for t, s in BE.pick_peaks(BE.onset_flux(rms), hop,
+                                          min_gap=1.4, k=1.55):
+                    audio_events.append((a + t, s))
+            diff, dfps = frame_diff_curve(str(src), fps=6,
+                                          max_seconds=b - a, offset=a)
+            for t, s in _motion_events(diff, dfps):
+                motion_events.append((a + t, s))
+    else:
+        x = BE.decode_mono(str(src), max_seconds=maxsec)
+        if len(x):
+            rms, hop = BE.envelope(x)
+            audio_events = BE.pick_peaks(BE.onset_flux(rms), hop,
+                                         min_gap=1.4, k=1.55)
+        diff, dfps = frame_diff_curve(str(src), fps=6, max_seconds=maxsec)
+        motion_events = _motion_events(diff, dfps)
 
-    diff, dfps = frame_diff_curve(str(src), fps=6, max_seconds=maxsec)
-    mot = _motion_events(diff, dfps)
-    mmax = max((s for _, s in mot), default=1.0) or 1.0
+    amax = max((s for _, s in audio_events), default=1.0) or 1.0
+    mmax = max((s for _, s in motion_events), default=1.0) or 1.0
 
     fused = {}
-    for t, s in mot:
+    for t, s in motion_events:
         fused[round(t, 2)] = {"m": s / mmax, "a": 0.0}
     for t, s in audio_events:
         key = None
@@ -487,7 +530,52 @@ def _montage_candidates(src, vinfo, transcript, cfg, movie_title):
     return fresh
 
 
-def _assign_roles(cands, movie_title):
+FAN_INTEL_QUERIES = ["%s most iconic scene", "%s famous scene",
+                     "%s best scene"]
+_FAN_INTEL_CACHE = {}
+
+
+def fan_scene_intel(movie_title):
+    """Crowd-sourced scene names for the movie (web scrape, best-effort).
+
+    Returns up to 8 short lines like '- freeway chase' describing what the
+    AUDIENCE remembers from the film, found via public "most iconic scene"
+    listings. Never raises; cached per movie title; used ONLY as extra LLM
+    context (never as a hard filter) so a failed scrape costs nothing.
+    """
+    key = _movie_key(movie_title)
+    if key in _FAN_INTEL_CACHE:
+        return _FAN_INTEL_CACHE[key]
+    lines = []
+    try:
+        import vf_scrape as SC
+        seen = set()
+        for pat in FAN_INTEL_QUERIES:
+            for e in SC._flat_search(pat % str(movie_title or "").strip(), 6):
+                t = str(e.get("title") or "").strip()
+                low = t.lower()
+                if not t or low in seen:
+                    continue
+                if not SC._movie_title_hit(e, movie_title):
+                    continue
+                seen.add(low)
+                t = re.sub(r"[^A-Za-z0-9 :'&-]", " ", t)
+                t = re.sub(r"\s+", " ", t).strip()
+                if t and len(t) >= 8:
+                    lines.append("- " + t[:90])
+            if len(lines) >= 8:
+                break
+        lines = lines[:8]
+    except Exception as exc:  # noqa: BLE001
+        C.log("[scenes] fan intel skipped (%s)" % str(exc)[:120])
+        lines = []
+    _FAN_INTEL_CACHE[key] = lines
+    if lines:
+        C.log("[scenes] fan scene intel: %d line(s)" % len(lines))
+    return lines
+
+
+def _assign_roles(cands, movie_title, fan_intel=None, feature_zone=None):
     """LLM director pick, heuristic arc fallback. Returns (picks, card_name)."""
     plan_counts = {r: n for r, n, _, _ in MONTAGE_ROLE_PLAN}
     target = sum(plan_counts.values())
@@ -501,7 +589,20 @@ def _assign_roles(cands, movie_title):
                 "%d | t=%.1fs | score=%.2f | dialogue: %s"
                 % (i, c["t"], c["score"], c["text"][:180] or "(none)")
                 for i, c in enumerate(shortlist))
-            data = _llm_request(LLM_MONTAGE_PROMPT % (movie_title, block))
+            prompt = LLM_MONTAGE_PROMPT % (movie_title, block)
+            if fan_intel or feature_zone:
+                extra = ""
+                if fan_intel:
+                    extra += "\nFAN INTEL - moments the audience remembers " \
+                             "from this film:\n" + "\n".join(fan_intel)
+                if feature_zone:
+                    extra += ("\nHARD CONSTRAINT: hook AND both feature shots "
+                              "MUST come from inside the transcribed zone "
+                              "[%.0f s .. %.0f s] of the film." 
+                              % (feature_zone[0], feature_zone[1]))
+                anchor = "\nUse every candidate AT MOST once."
+                prompt = prompt.replace(anchor, anchor + extra, 1)
+            data = _llm_request(prompt)
             raw = data.get("picks") or []
             seen, cleaned = set(), []
             for p in raw:
@@ -568,7 +669,8 @@ def _assign_roles(cands, movie_title):
     return picks, card_name, shortlist
 
 
-def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None):
+def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
+                       fan_intel=None, scan_spans=None):
     """MONTAGE shot plan: impact-driven multi-scene arc (hook -> feature ->
     build -> peak slow-mo -> black separator -> outro) + end-card name.
 
@@ -578,12 +680,20 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None):
        zoom_dir, text}
     """
     try:
-        cands = _montage_candidates(src, vinfo, transcript, cfg, movie_title)
+        cands = _montage_candidates(src, vinfo, transcript, cfg, movie_title,
+                                    spans=scan_spans)
         if len(cands) < 6:
             C.log("[scenes] montage: only %d candidates -> single-window fallback"
                   % len(cands))
             return [], None
-        picks, card_name, shortlist = _assign_roles(cands, movie_title)
+        feature_zone = None
+        if scan_spans:
+            zone_lo = min(float(a) for a, _b in scan_spans)
+            zone_hi = max(float(b) for _a, b in scan_spans)
+            feature_zone = (zone_lo, zone_hi)
+        picks, card_name, shortlist = _assign_roles(cands, movie_title,
+                                                    fan_intel=fan_intel,
+                                                    feature_zone=feature_zone)
         dur = float(vinfo.get("duration") or 0.0)
 
         # NORMALIZE the picks to the role plan: dedupe by index, then fill

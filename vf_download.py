@@ -128,25 +128,31 @@ def probe(url, extra=None):
     raise RuntimeError("yt-dlp metadata probe failed on every player client:\n" + last)
 
 
-def download(url, outdir, extra=None):
-    """Download the FULL video to outdir/source.mp4 (best <=1080p)."""
+def download(url, outdir, extra=None, height=1080):
+    """Download the FULL video to outdir/source.mp4 (best <=height).
+
+    height < 1080 caps BOTH layers (multi-backend fetch and yt-dlp format
+    ladder) - used by full-movie mode (720p) to fit the CI time budget.
+    """
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
+    height = int(height)
     # Couche 1 : vrai scraping multi-backends (immunise contre le bot-check
     # datacenter : l'extraction se fait sur les IP des instances).
     vid = _video_id(url)
     if _FETCH is not None and vid:
         try:
-            src = _FETCH.multi_backend_download(vid, outdir)
+            src = _FETCH.multi_backend_download(vid, outdir, max_height=height)
             if src and Path(src).exists():
                 return Path(src)
         except Exception as exc:  # noqa: BLE001
             C.log("[download] backends KO -> passage yt-dlp: %s" % str(exc)[:200])
     # Couche 2 : echelle de clients yt-dlp.
+    fmt = FMT.replace("1080", str(height)) if height != 1080 else FMT
     tmpl = str(outdir / "source.%(ext)s")
     base = C.ytdlp_cmd() + [
         "--no-playlist",
-        "-f", FMT,
+        "-f", fmt,
         "--merge-output-format", "mp4",
         "--no-progress",
         "--newline",

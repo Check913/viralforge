@@ -29,15 +29,25 @@ HOP_S = 0.02        # 50 Hz envelope
 WIN_S = 0.06        # RMS window
 
 
-def decode_mono(path, max_seconds=None, sr=SR):
-    """Full-band mono float signal via ffmpeg pipe. Never raises."""
+def decode_mono(path, max_seconds=None, sr=SR, offset=0.0):
+    """Full-band mono float signal via ffmpeg pipe. Never raises.
+
+    offset > 0 starts the decode AT `offset` seconds (-ss before -i, fast
+    seek) so full-movie spans decode only their own window, never the whole
+    2-hour file.
+    """
     try:
+        pre = ["-ss", "%.3f" % float(offset)] if offset else []
         args = ["ffmpeg", "-v", "error", "-i", str(path), "-vn",
                 "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"]
         if max_seconds:
-            args = ["ffmpeg", "-v", "error", "-t", str(max_seconds),
-                    "-i", str(path), "-vn", "-ac", "1", "-ar", str(sr),
-                    "-f", "s16le", "-"]
+            args = ["ffmpeg", "-v", "error"] + pre + \
+                ["-t", str(max_seconds), "-i", str(path), "-vn",
+                 "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"]
+        elif offset:
+            args = ["ffmpeg", "-v", "error"] + pre + \
+                ["-i", str(path), "-vn", "-ac", "1", "-ar", str(sr),
+                 "-f", "s16le", "-"]
         p = subprocess.run(args, capture_output=True, stdin=subprocess.DEVNULL)
         raw = p.stdout or b""
         n = len(raw) // 2
