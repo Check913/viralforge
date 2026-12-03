@@ -21,6 +21,7 @@ English-only sources, US audience. See vf_scrape.py for the source filters
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -749,6 +750,9 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     # slow-mo peak -> black separators -> outro card) cut ON the music grid.
     # Plan it FIRST; the single-window path below stays as the fallback.
     card_sec = float(mv.get("card_seconds", 3.0))
+    # REAL-FRAME OUTRO: stills grabbed from the KEPT scene cross-fade onto
+    # the movie title card (outro_stills=0 disables the outro entirely).
+    wants_outro = bool(int(mv.get("outro_stills", 3) or 0))
     montage_shots, mmeta = [], None
     if full_movie and bool(mv.get("montage", True)):
         montage_shots, mmeta = SCN.pick_montage_shots(
@@ -779,8 +783,12 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     if not montage_shots:
         # Non-full fallback (the full-movie branch above already raised if
         # montage planning failed): montage off or empty picks -> one scene.
+        # Scan ONLY the pre-transcribed zones (scan_spans): a 2 h source
+        # can NOT be frame-diffed end-to-end. spans=None falls back to the
+        # full file; `if not wins:` below stays the fail-closed gate.
         wins = SCN.pick_striking_windows(src, vinfo, transcript, cfg,
-                                         movie.get("title") or "")
+                                         movie.get("title") or "",
+                                         spans=scan_spans)
         if not wins:
             raise RuntimeError("source REJECTED: no striking scene found (%s)"
                                % (movie.get("title") or ""))
@@ -817,8 +825,10 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
         try:
             import vf_trending_music as TM
             picked = TM.get_music_for_run(cfg, vf_config.ROOT,
-                                          need_seconds=(final_dur + card_sec + 1.0)
-                                          if montage_shots else (final_dur + 1.0))
+                                          need_seconds=((final_dur + card_sec + 1.0)
+                                                        if (montage_shots
+                                                            or wants_outro)
+                                                        else (final_dur + 1.0)))
             if picked:
                 local = outdir / ("music_track" + Path(picked["path"]).suffix)
                 shutil.copyfile(picked["path"], local)
@@ -833,7 +843,11 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
             music = None
     if music is None and (args.music == "trending" or args.music == "built"):
         music = str(outdir / "music.wav")
-        MU.generate(final_dur + card_sec + 2.0, music)
+        bed_len = final_dur + 2.0
+        if montage_shots or wants_outro:
+            # Cover the appended outro too (stills x-fade + title card).
+            bed_len = final_dur + card_sec + 2.0
+        MU.generate(bed_len, music)
     elif music is None and args.music and Path(args.music).exists():
         music = args.music
 
@@ -938,6 +952,35 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     bx, by, bfade, bop = vf_brand.overlay_params(cfg["brand"])
     brand = (brand_png.name, bx, by, bfade, bop)
 
+    # ---- REAL-FRAME OUTRO (non-montage): N stills of THIS movie grabbed
+    # from the KEPT scene cross-fade onto the title card, appended after
+    # the clip. Any failure downgrades to the plain clip so the render
+    # still goes out. ----
+    outro_mp4 = None
+    n_stills = int(mv.get("outro_stills", 3) or 0)
+    if wants_outro and not montage_shots:
+        try:
+            out_times = SCN.pick_outro_still_times(win, n_stills)
+            if out_times:
+                C.log("OUTRO: %d real-frame stills -> x-fade -> title card"
+                      % len(out_times))
+                stills = ED.extract_outro_stills(src, out_times,
+                                                 outdir / "outro_stills")
+                card_name = re.sub(r"[^A-Za-z0-9 :'&-]", "",
+                                   (movie.get("title") or "")).upper().strip()
+                ED.render_outro_card(card_name[:22] or "THE EDIT",
+                                     outdir / "card.png", fonts_dir)
+                ED.render_outro_stills(
+                    stills, outdir / "card.png", outdir / "outro.mp4",
+                    fps=args.fps,
+                    still_seconds=float(mv.get("outro_still_seconds", 1.2)),
+                    xfade=float(mv.get("outro_xfade", 0.6)),
+                    card_seconds=card_sec)
+                outro_mp4 = str(outdir / "outro.mp4")
+        except Exception as exc:  # noqa: BLE001
+            C.log("[outro] build failed (%s) -> plain clip" % str(exc)[:160])
+            outro_mp4 = None
+
     if cfg["publish"].get("credit_source", True):
         desc = desc + ("\n\nSource video: \"%s\" (%s) - watch the full video on YouTube."
                        % (meta["title"], meta["channel"]))
@@ -1002,8 +1045,17 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
                                       mus_fade_in=float(mconf.get("fade_in_s", 1.0)),
                                       mus_fade_out=float(mconf.get("fade_out_s", 2.0)),
                                       brand=brand)
-        C.log("Render OK: %s (%.1fs, original movie audio + ducked music)"
-              % (final, final_dur))
+        if outro_mp4:
+            with_outro = outdir / "final_with_outro.mp4"
+            ED.append_outro(final, outro_mp4, with_outro, fps=args.fps)
+            final = with_outro
+            total_dur = (float(C.ffprobe(final).get("duration") or 0.0)
+                         or total_dur)
+            C.log("Render OK: %s (%.1fs scene + real-frame outro x-fades to "
+                  "title card, total %.1fs)" % (final, final_dur, total_dur))
+        else:
+            C.log("Render OK: %s (%.1fs, original movie audio + ducked music)"
+                  % (final, final_dur))
 
     # MEMORY: ONLY after a successful render.
     SC.mark_used(meta["id"], cfg, vf_config.ROOT, note=title,

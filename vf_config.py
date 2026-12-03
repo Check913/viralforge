@@ -222,7 +222,7 @@ DEFAULTS = {
         # movie_mode itself lives in [niche]; everything engine-side is here.
         "per_run": 3,               # trending-movie batch size per discovery
         "window_len": 45.0,         # scene window seconds (Short length)
-        "cut_points": 5,            # zoom-punch cut points inside the window
+        "cut_points": 0,            # zoom-punches OFF: ONE continuous scene, no random cuts
         "llm_arbiter": True,        # LLM picks THE striking scene among finalists
         "music_volume": 0.11,       # ducked music bed (movie audio is the star)
         "layout": "crop",           # full-bleed 9:16 (movie-edit aesthetic)
@@ -231,8 +231,13 @@ DEFAULTS = {
         "probe_max": 10,            # paced full-metadata probes per discovery
         "max_source_decode_s": 1500.0,  # scene-scan decode cap
         "scan_step_s": 4.0,         # window scan step
-        "montage": True,            # v2 engine: beat-locked multi-shot arc
+        "montage": False,           # ONE continuous scene (user spec), no montage arc
         "card_seconds": 3.0,        # outro title card length
+        # REAL-FRAME OUTRO: stills of the KEPT scene cross-fade onto the
+        # movie title card (0 stills = disabled).
+        "outro_stills": 3,
+        "outro_still_seconds": 1.2,  # each still on screen before its x-fade
+        "outro_xfade": 0.6,          # cross-fade duration between stills/card
         "grade_saturation": 1.15,   # cinematic grade on every shot
         "grade_contrast": 1.06,
         # reference h1k5iG9UIHc signature: the climax collapses to near-B&W
@@ -249,12 +254,12 @@ DEFAULTS = {
         "dialogue_subs": True,
         "dialogue_fontsize": 74,
         # FULL-MOVIE SOURCE mode: discovery targets actual full-film uploads
-        # ("... full movie") and the montage reads the WHOLE runtime, never
-        # a fan-made clip. height=720 fits the CI time budget.
+        # ("... full movie") and the engine reads the WHOLE runtime, never
+        # a fan-made clip. height=1080 = best quality within the CI budget.
         "full_movie_source": True,
         "full_min_duration": 2400.0,   # 40 min listed duration = a real film
         "full_max_duration": 14400.0,  # 4 h hard cap
-        "height": 720,                 # download cap in full-movie mode
+        "height": 1080,                # download cap in full-movie mode (quality)
         "scene_transcribe_margin": 45.0,  # ASR pad around each scan span
     },
     "paths": {

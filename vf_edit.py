@@ -552,6 +552,102 @@ def _card_part(card_png, seconds, idx, parts_dir, fps):
     return out
 
 
+def extract_outro_stills(src, times, out_dir):
+    """Grab single 9:16 cover-cropped frames of THIS movie at the times.
+
+    The outro transitions must show real images of the film the Short just
+    played (user spec), never stock cards. Cover-fit = scale to cover
+    V_W x V_H then center-crop: no distortion, full frame.
+    """
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    vf = ("scale=%d:%d:force_original_aspect_ratio=increase:flags=lanczos,"
+          "crop=%d:%d" % (V_W, V_H, V_W, V_H))
+    files = []
+    for i, t in enumerate(times or []):
+        p = out_dir / ("outro_still_%02d.png" % i)
+        cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+               "-ss", "%.3f" % float(t), "-i", str(src),
+               "-frames:v", "1", "-vf", vf, str(p)]
+        C.must_run(cmd, capture=True, timeout=300)
+        files.append(p)
+    return files
+
+
+def render_outro_stills(stills, card_png, out_mp4, fps=30,
+                        still_seconds=1.2, xfade=0.6, card_seconds=3.0):
+    """Silent vertical outro: still -> still -> ... -> title card, cross-faded.
+
+    Segments carry NO audio; append_outro() pads the main audio over it.
+    """
+    stills = [Path(s) for s in (stills or []) if Path(s).exists()]
+    card_png = Path(card_png)
+    if not card_png.exists():
+        raise RuntimeError("outro render REJECTED: title card missing")
+    if not stills:
+        raise RuntimeError("outro render REJECTED: no still frames")
+    each = max(0.6, float(still_seconds))
+    xf = max(0.2, min(float(xfade), each * 0.8))
+    parts_dir = Path(out_mp4).parent / "outro_parts"
+    parts_dir.mkdir(parents=True, exist_ok=True)
+    parts = []
+    for i, s in enumerate(stills):
+        p = parts_dir / ("st_%02d.mp4" % i)
+        cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+               "-loop", "1", "-i", str(s),
+               "-vf", "scale=%d:%d,format=yuv420p,fps=%d" % (V_W, V_H, fps),
+               "-t", "%.3f" % (each + xf),
+               "-c:v", "libx264", "-preset", "veryfast", "-crf", "17",
+               "-r", str(fps), str(p)]
+        C.must_run(cmd, capture=True, timeout=600)
+        parts.append(p)
+    card_part = _card_part(card_png, card_seconds + xf, len(parts),
+                           parts_dir, fps)
+    parts.append(card_part)
+    # xfade chain: offset_k = k * each (each visible still lives `each` s,
+    # consecutive parts overlap by `xf`; the card part was rendered
+    # card_seconds + xf long so it survives its own overlap).
+    fc = []
+    for k in range(1, len(parts)):
+        prev_in = "0:v" if k == 1 else "x%d" % (k - 1)
+        fc.append("[%s][%d:v]xfade=transition=fade:duration=%.2f:offset=%.2f[x%d]"
+                  % (prev_in, k, xf, k * each, k))
+    cmd = (["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"]
+           + sum([["-i", str(p)] for p in parts], [])
+           + ["-filter_complex", ";".join(fc),
+              "-map", "[x%d]" % (len(parts) - 1),
+              "-c:v", "libx264", "-preset", "veryfast", "-crf", "17",
+              "-pix_fmt", "yuv420p", "-r", str(fps), str(out_mp4)])
+    C.must_run(cmd, capture=True, timeout=900)
+    return Path(out_mp4)
+
+
+def append_outro(main_mp4, outro_mp4, out_mp4, fps=30):
+    """Concat main Short + silent outro, padding the main audio to cover it.
+
+    The switch is a hard cut on the timeline (the scene's last line just
+    ended), the movie audio simply stops and the outro plays in silence.
+    """
+    main_info = C.ffprobe(main_mp4)
+    out_info = C.ffprobe(outro_mp4)
+    total = (float(main_info.get("duration") or 0.0)
+             + float(out_info.get("duration") or 0.0))
+    if total <= 0.0:
+        raise RuntimeError("outro append REJECTED: zero-length input")
+    cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+           "-i", str(main_mp4), "-i", str(outro_mp4),
+           "-filter_complex",
+           "[0:v][1:v]concat=n=2:v=1:a=0[vout];"
+           "[0:a]apad=whole_dur=%.3f[aout]" % total,
+           "-map", "[vout]", "-map", "[aout]",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "17",
+           "-pix_fmt", "yuv420p", "-r", str(fps),
+           "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
+           "-t", "%.3f" % total, str(out_mp4)]
+    C.must_run(cmd, capture=True, timeout=900)
+    return Path(out_mp4)
+
+
 def render_final_edit(src, shots, music, music_offset, out_mp4, fps=30,
                       brand=None, ass_path=None, card_png=None,
                       card_seconds=3.0, grade=None):

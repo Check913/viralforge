@@ -144,12 +144,17 @@ local_num_predict = 900    # plafond anti-rumination (modeles "thinking")
 # MOVIE NICHE engine (see vf_scrape.discover_movies / vf_scenes / vf_edit.render_final_movie)
 per_run = 3               # trending-movie batch per discovery run
 window_len = 45.0         # scene window (the Short length)
-cut_points = 5            # zoom-punch cut points inside the window
+cut_points = 0            # zoom-punches OFF : UNE scene continue, pas de coupes hasard
 llm_arbiter = true        # LLM picks THE striking scene among finalists
 music_volume = 0.11       # ducked bed: the ORIGINAL movie audio is the star
 layout = "crop"           # full-bleed 9:16 (movie-edit aesthetic)
-montage = true            # v2 engine: beat-locked multi-shot arc + end card
+montage = false           # UNE scene continue (consigne), pas d'arc montage
 card_seconds = 3.0        # outro title card length
+# OUTRO images reelles : les stills de la scene gardee fondent vers la
+# carte-titre du film (0 = desactive)
+outro_stills = 3
+outro_still_seconds = 1.2
+outro_xfade = 0.6
 grade_saturation = 1.15   # cinematic grade on every shot
 grade_contrast = 1.06
 peak_saturation = 0.18    # near-B&W climax grade (reference signature)
@@ -159,12 +164,12 @@ slowmo_mode = "off"
 dialogue_subs = true
 dialogue_fontsize = 74
 # Mode FILM COMPLET : la decouverte vise de vrais films entiers
-# ("... full movie") et le montage lit TOUT le runtime, jamais un extrait
-# de fan. height = 720 tient le budget temps CI.
+# ("... full movie") et le moteur lit TOUT le runtime, jamais un extrait
+# de fan. height = 1080 : meilleure qualite dans le budget CI.
 full_movie_source = true
 full_min_duration = 2400.0   # 40 min listees = un vrai film
 full_max_duration = 14400.0  # 4 h max
-height = 720                 # cap de telechargement (mode film complet)
+height = 1080                # cap de telechargement (qualite max CI)
 scene_transcribe_margin = 45.0  # marge ASR autour de chaque span de scan
 min_source_duration = 90.0
 max_source_duration = 1200.0

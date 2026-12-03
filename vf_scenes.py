@@ -206,29 +206,73 @@ def _words_in(transcript, start, end):
 # ------------------------------------------------------------------ scoring --
 
 def score_windows(src, dur, transcript, cfg, window_len=45.0, max_windows=6,
-                  movie_title=""):
-    """Ranked striking windows of the WHOLE source, best first."""
+                  movie_title="", spans=None):
+    """Ranked striking windows of the WHOLE source, best first.
+
+    spans: optional [(a, b), ...] full-movie scan spans. When given, the
+    audio/video curves are decoded ONLY there and re-indexed on one absolute
+    timeline, and the window enumeration is restricted to inside each span -
+    a 2-hour film is scored from ~25 min of decoded material, never the
+    whole file.
+    """
     import numpy as np
     if dur < window_len + 10:
         C.log("[scenes] source too short (%.0fs) for a %.0fs window"
               % (dur, window_len))
         return [], []
     max_sec = float((cfg.get("movies") or {}).get("max_source_decode_s", 1500))
-    rms, hop = audio_energy(src, max_seconds=max_sec)
-    diff, dfps = frame_diff_curve(src)
+    span_list = [(float(a), float(b)) for a, b in (spans or [])
+                 if float(b) - float(a) >= min(window_len, 60.0)]
+    if span_list:
+        # SPAN STITCH: decode just the spans, re-index on one absolute
+        # timeline. Undecoded zones stay all-zero; windows there score 0.
+        rms = diff = None
+        hop = dfps = None
+        rms_f = diff_f = None
+        for a, b in span_list:
+            r_seg, h_seg = audio_energy(src, max_seconds=(b - a), offset=a)
+            d_seg, dp_seg = frame_diff_curve(src, max_seconds=(b - a),
+                                             offset=a)
+            if rms is None:
+                hop, dfps = h_seg, dp_seg
+                rms_f = np.zeros(int(dur / hop) + 2)
+                diff_f = np.zeros(int(dur * dfps) + 2)
+            i0 = int(a / hop)
+            rms_f[i0:i0 + len(r_seg)] = r_seg[:max(0, len(rms_f) - i0)]
+            j0 = int(a * dfps)
+            diff_f[j0:j0 + len(d_seg)] = d_seg[:max(0, len(diff_f) - j0)]
+            C.log("[scenes] span %.0f-%.0fs stitched (audio %d, video %d)"
+                  % (a, b, len(r_seg), len(d_seg)))
+        rms, diff, hop, dfps = rms_f, diff_f, hop, dfps
+    else:
+        rms, hop = audio_energy(src, max_seconds=max_sec)
+        diff, dfps = frame_diff_curve(src)
     onsets = energy_onsets(rms, hop)
     step = float((cfg.get("movies") or {}).get("scan_step_s", 4.0))
     lo = max(8.0, 0.04 * dur)
     hi = dur - window_len - 2.0
     if hi <= lo:
         return [], []
-    g_peak = float(np.percentile(rms, 97)) if len(rms) else 1.0
+    # stats on DECODED material only (stitched zero padding would flatten
+    # the normalizers and distort every window otherwise)
+    rnz = rms[rms > 0] if span_list else rms
+    dnz = diff[diff > 0] if span_list else diff
+    g_peak = float(np.percentile(rnz, 97)) if len(rnz) else 1.0
     g_peak = max(g_peak, 1e-6)
-    d_mean = float(np.mean(diff)) if len(diff) else 0.0
-    d_std = float(np.std(diff)) if len(diff) else 0.0
+    d_mean = float(np.mean(dnz)) if len(dnz) else 0.0
+    d_std = float(np.std(dnz)) if len(dnz) else 0.0
     d_thr = d_mean + 1.6 * d_std
+    # span-aware enumeration: every window sits ENTIRELY inside one scan
+    # span (its scoring slices exist; a window straddling a non-decoded gap
+    # would read stitched zeros and lie about the film).
+    starts = []
+    for sa, sb in (span_list or [(lo, hi)]):
+        seg_hi = sb - window_len
+        if seg_hi <= sa:
+            continue
+        starts += [sa + i * step for i in range(int((seg_hi - sa) / step) + 1)]
     cands = []
-    for s in [lo + i * step for i in range(int((hi - lo) / step) + 1)]:
+    for s in starts:
         e = s + window_len
         i0, i1 = int(s / hop), min(int(e / hop), len(rms))
         j0, j1 = int(s * dfps), min(int(e * dfps), len(diff))
@@ -256,6 +300,16 @@ def score_windows(src, dur, transcript, cfg, window_len=45.0, max_windows=6,
         else:
             static = False
         text = " ".join(words)[:600]
+        # OPEN ON THE CUT: shift the window head (<=2 s) to the strongest
+        # frame-change right ahead of it, so the Short opens on a real edit,
+        # never on a random mid-shot frame. Scoring slices were taken at the
+        # original position; a <=2 s shift moves the stats negligibly.
+        if j1 > j0:
+            lead = diff[j0:j0 + max(2, int(4.0 * dfps))]
+            di = int(np.argmax(lead)) if len(lead) else 0
+            if 0.05 < di / dfps <= 2.0:
+                s = s + di / dfps
+                e = s + window_len
         cands.append({
             "start": round(s, 2), "end": round(e, 2), "dur": round(window_len, 2),
             "score": round(score, 1),
@@ -310,6 +364,23 @@ def pick_cut_points(window, onsets, n=5, min_gap=4.0):
             chosen.append(round(t - w0, 2))
             last = t
     return chosen
+
+
+def pick_outro_still_times(win, n=3):
+    """n evenly spread moments INSIDE the kept scene (not head/tail).
+
+    The outro cross-fades show real frames of THE SAME scene the Short just
+    played - a visual recall of the film itself, never a stock card.
+    """
+    start, end = float(win["start"]), float(win["end"])
+    dur = end - start
+    lo, hi = start + dur * 0.25, end - dur * 0.15
+    if hi <= lo:
+        return [round(start + dur * 0.5, 2)]
+    if int(n) <= 1:
+        return [round((lo + hi) / 2.0, 2)]
+    return [round(lo + (hi - lo) * k / (int(n) - 1), 2) for k in range(int(n))]
+
 
 
 # ------------------------------------------------------------------ arbiter --
@@ -884,7 +955,8 @@ def fit_shots_to_grid(shots, lag, tolerance=0.13, min_shot=0.42):
     return total, snapped, moved
 
 
-def pick_striking_windows(src, vinfo, transcript, cfg, movie_title):
+def pick_striking_windows(src, vinfo, transcript, cfg, movie_title,
+                          spans=None):
     """Full engine: score -> anti-reuse -> LLM arbiter -> cut points.
 
     Returns ranked window dicts, each carrying "cuts" (relative punch times
@@ -896,7 +968,7 @@ def pick_striking_windows(src, vinfo, transcript, cfg, movie_title):
                                      transcript, cfg,
                                      window_len=float((cfg.get("movies") or {})
                                                       .get("window_len", 45.0)),
-                                     movie_title=movie_title)
+                                     movie_title=movie_title, spans=spans)
     except Exception as exc:  # noqa: BLE001
         C.log("[scenes] scoring failed: %s" % str(exc)[:160])
         return []

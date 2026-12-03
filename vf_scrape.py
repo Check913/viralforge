@@ -928,7 +928,18 @@ _FULL_REJECT_TITLE = re.compile(
     r"\b(reaction|review|recap|explained|breakdown|commentary|tier list|"
     r"watch along|everything wrong|trailer|teaser|clip|scene|edit|amv|"
     r"soundtrack|score|behind the scenes|making of|cast|interview|"
+    r"game movie|gameplay|longplay|playthrough|walkthrough|compilation|"
     r"top \d+|ranked)\b", re.I)
+
+# Junk CHANNEL names: gameplay/longplay channels upload "(Game Movie)"
+# compilations and montage packs whose title can look like a real film
+# (CI evidence: run 47190408320 burned a whole run on a gameplay upload).
+# NOTE: applied to the NORMALIZED channel (spaces stripped, "Best Games"
+# -> "bestgames"), so NO word boundaries: distinctive tokens must match
+# inside concatenated names. Trusted studio names contain none of them.
+_JUNK_CHANNEL_RE = re.compile(
+    r"(games?|gaming|gameplay|walkthroughs?|longplays?|playthroughs?|"
+    r"compilations?|top\s*\d+)", re.I)
 _FULL_PART_PAT = re.compile(r"\bpart\s+(?:one|two|three|1|2|3)\b", re.I)
 
 
@@ -1066,6 +1077,9 @@ def discover_movies(cfg=None, root=None, batch_n=None, limit_per_query=8,
         t = e.get("title") or ""
         if e.get("kind") == "full":
             if _FULL_REJECT_TITLE.search(t):
+                continue
+            ch = _norm_channel(e.get("channel") or e.get("uploader") or "")
+            if ch and _JUNK_CHANNEL_RE.search(ch):
                 continue
         elif MOVIE_REJECT_TITLE.search(t):
             continue
