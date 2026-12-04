@@ -1,68 +1,41 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/NDKRtjCEvVA/final_short.mp4",
-  "title": "Did The Mandalorian escape the Bedlam Raiders? 🤯",
-  "description": "Will they survive the hangar ambush?\n\nThe Mandalorian faces the Bedlam Raiders in an intense Star Wars action sequence.\n\nDrop a like if you love Star Wars!\n#shorts #themandalorian #starwars\n\nSource video: \"THE MANDALORIAN Full Movie 2023: Star Wars | Superhero FXL Action Movies 2023 English (Game Movie)\" (Superhero FXL Games) - watch the full video on YouTube.\n— WONDARIUM",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/final_with_outro.mp4",
+  "title": "Did Michael Jackson Moonwalker reveal the ultimate dance secret? 🕺",
+  "description": "Watch the legendary performance unfold in this iconic cinematic moment.\n\nSee how the King of Pop mesmerizes the audience.\n\nLike and subscribe for more legendary moments.\n\n#shorts #michaeljackson #moonwalker\n\nSource video: \"Michael Jackson - Moonwalker (Full Movie)\" (Michael Jackson (fan account)) - watch the full video on YouTube.\n— WONDARIUM",
   "tags": [
-    "THE MANDALORIAN",
-    "Star Wars",
-    "Bedlam Raiders",
-    "Mandalorian Action",
-    "Star Wars Movie",
-    "Superhero FXL",
-    "Action Movies 2023",
-    "Game Movie"
+    "Michael Jackson - Moonwalker (Full Movie)",
+    "Michael Jackson",
+    "Moonwalker",
+    "King of Pop",
+    "classic movie scenes",
+    "music legends",
+    "iconic performances",
+    "dance choreography"
   ],
-  "comment": "Would you survive an ambush by the Bedlam Raiders? 🤔",
+  "comment": "What is your favorite moment from Michael Jackson Moonwalker? 🕺",
   "packaging_engine": "llm",
-  "caption_srt": "output/NDKRtjCEvVA/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=NDKRtjCEvVA",
-  "source_title": "THE MANDALORIAN Full Movie 2023: Star Wars | Superhero FXL Action Movies 2023 English (Game Movie)",
-  "source_channel": "Superhero FXL Games",
+  "caption_srt": "output/LhUVuGC62q8/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=LhUVuGC62q8",
+  "source_title": "Michael Jackson - Moonwalker (Full Movie)",
+  "source_channel": "Michael Jackson (fan account)",
   "channel": "WONDARIUM",
   "channel_handle": "@unspoken1cases",
-  "movie": "THE MANDALORIAN Full Movie 2023: Star Wars | Superhero FXL Action Movies 2023 English (Game Movie)",
+  "movie": "Michael Jackson - Moonwalker (Full Movie)",
   "scene": {
-    "engine": "montage",
-    "n_shots": 15,
-    "roles": [
-      "hook",
-      "feature",
-      "feature",
-      "build",
-      "build",
-      "build",
-      "build",
-      "build",
-      "peak",
-      "peak",
-      "peak",
-      "outro",
-      "outro",
-      "outro",
-      "outro"
-    ],
-    "montage_total": 26.1,
-    "card": "THE MANDALORIAN",
-    "card_seconds": 3.0
+    "start": 5014.8,
+    "end": 5059.8,
+    "dur": 45.0,
+    "cuts": [],
+    "score": 65.1
   },
   "moment": {
-    "start": 0.0,
-    "dur": 29.1
+    "start": 5014.8,
+    "dur": 45.0
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/NDKRtjCEvVA/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/thumb.png",
   "sync_report": {
-    "engine": "montage-beat-locked",
-    "qa": {
-      "bpm": 200.0,
-      "lag_s": 0.3,
-      "offset_s": 2.25,
-      "boundaries_moved": 8,
-      "n_cuts": 15,
-      "mean_err_halfbeat_ms": 0.0,
-      "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 56.2,
-      "free_running": false
-    },
+    "engine": "movie-original-audio",
+    "qa": {},
     "words": 0
   },
   "music": {
@@ -70,6 +43,6 @@
     "title": "Deep Storyteller"
   },
   "voice_duration": 0.0,
-  "final_duration": 29.1,
-  "created_at": "2026-12-03T20:34:03Z"
+  "final_duration": 52.2,
+  "created_at": "2026-12-04T00:01:40Z"
 }
