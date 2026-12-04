@@ -1,7 +1,7 @@
 {
-  "ts": 1796329030.976966,
+  "ts": 1796382123.7799659,
   "region": "US",
-  "generated_at": "2026-12-03T20:17:10Z",
+  "generated_at": "2026-12-04T11:02:03Z",
   "movies": [
     {
       "title": "The Hunger Games: Sunrise on the Reaping",
@@ -108,16 +108,6 @@
       "bom_rank": 13
     },
     {
-      "title": "Michael",
-      "sources": [
-        "bom",
-        "news"
-      ],
-      "score": 24.0,
-      "bom_rank": 21,
-      "news_hits": 4
-    },
-    {
       "title": "Moana",
       "sources": [
         "bom"
@@ -134,22 +124,20 @@
       "bom_rank": 15
     },
     {
-      "title": "Disclosure Day",
-      "sources": [
-        "bom",
-        "news"
-      ],
-      "score": 20.0,
-      "bom_rank": 17,
-      "news_hits": 1
-    },
-    {
       "title": "Toy Story 5",
       "sources": [
         "bom"
       ],
       "score": 18.0,
       "bom_rank": 16
+    },
+    {
+      "title": "Disclosure Day",
+      "sources": [
+        "bom"
+      ],
+      "score": 16.0,
+      "bom_rank": 17
     },
     {
       "title": "Scary Movie",
@@ -174,6 +162,14 @@
       ],
       "score": 10.0,
       "bom_rank": 20
+    },
+    {
+      "title": "Michael",
+      "sources": [
+        "bom"
+      ],
+      "score": 8.0,
+      "bom_rank": 21
     },
     {
       "title": "The Devil Wears Prada 2",

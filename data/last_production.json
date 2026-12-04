@@ -1,20 +1,21 @@
 {
   "video_path": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/final_with_outro.mp4",
-  "title": "Did Michael Jackson Moonwalker reveal the ultimate dance secret? 🕺",
-  "description": "Watch the legendary performance unfold in this iconic cinematic moment.\n\nSee how the King of Pop mesmerizes the audience.\n\nLike and subscribe for more legendary moments.\n\n#shorts #michaeljackson #moonwalker\n\nSource video: \"Michael Jackson - Moonwalker (Full Movie)\" (Michael Jackson (fan account)) - watch the full video on YouTube.\n— WONDARIUM",
+  "title": "Did Michael Jackson - Moonwalker go too far? 🎬",
+  "description": "Experience the energy of Michael Jackson - Moonwalker.\nRevisit this iconic Moonwalker scene that defined an era.\nSubscribe for more classic film edits.\n#shorts #michaeljackson #moonwalker\n\nSource video: \"Michael Jackson - Moonwalker (Full Movie)\" (Michael Jackson (fan account)) - watch the full video on YouTube.\n— WONDARIUM",
   "tags": [
-    "Michael Jackson - Moonwalker (Full Movie)",
-    "Michael Jackson",
-    "Moonwalker",
-    "King of Pop",
-    "classic movie scenes",
-    "music legends",
-    "iconic performances",
-    "dance choreography"
+    "Michael Jackson - Moonwalker",
+    "Moonwalker full movie",
+    "Michael Jackson Moonwalker",
+    "Michael Jackson movie",
+    "Moonwalker classic scene",
+    "80s musical movie",
+    "Michael Jackson film",
+    "vintage movie scenes",
+    "classic dance films"
   ],
-  "comment": "What is your favorite moment from Michael Jackson Moonwalker? 🕺",
+  "comment": "What is your favorite moment from Michael Jackson's Moonwalker? 🎵",
   "packaging_engine": "llm",
-  "caption_srt": "output/LhUVuGC62q8/moment.srt",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/moment.srt",
   "source_url": "https://www.youtube.com/watch?v=LhUVuGC62q8",
   "source_title": "Michael Jackson - Moonwalker (Full Movie)",
   "source_channel": "Michael Jackson (fan account)",
@@ -22,14 +23,14 @@
   "channel_handle": "@unspoken1cases",
   "movie": "Michael Jackson - Moonwalker (Full Movie)",
   "scene": {
-    "start": 5014.8,
-    "end": 5059.8,
+    "start": 5258.8,
+    "end": 5303.8,
     "dur": 45.0,
     "cuts": [],
-    "score": 65.1
+    "score": 49.1
   },
   "moment": {
-    "start": 5014.8,
+    "start": 5258.8,
     "dur": 45.0
   },
   "thumbnail": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/thumb.png",
@@ -44,5 +45,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 52.2,
-  "created_at": "2026-12-04T00:01:40Z"
+  "created_at": "2026-12-04T11:09:33Z"
 }
