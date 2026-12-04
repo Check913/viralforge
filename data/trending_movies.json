@@ -1,8 +1,18 @@
 {
-  "ts": 1796382123.7799659,
+  "ts": 1796419211.3451846,
   "region": "US",
-  "generated_at": "2026-12-04T11:02:03Z",
+  "generated_at": "2026-12-04T21:20:11Z",
   "movies": [
+    {
+      "title": "You Can See Everything",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 50.0,
+      "bom_rank": 4,
+      "news_hits": 2
+    },
     {
       "title": "The Hunger Games: Sunrise on the Reaping",
       "sources": [
@@ -28,28 +38,24 @@
       "bom_rank": 3
     },
     {
-      "title": "You Can See Everything",
-      "sources": [
-        "bom"
-      ],
-      "score": 42.0,
-      "bom_rank": 4
-    },
-    {
       "title": "Clayface",
       "sources": [
-        "bom"
+        "bom",
+        "news"
       ],
-      "score": 40.0,
-      "bom_rank": 5
+      "score": 44.0,
+      "bom_rank": 5,
+      "news_hits": 1
     },
     {
       "title": "Street Fighter",
       "sources": [
-        "bom"
+        "bom",
+        "news"
       ],
-      "score": 38.0,
-      "bom_rank": 6
+      "score": 42.0,
+      "bom_rank": 6,
+      "news_hits": 1
     },
     {
       "title": "Other Mommy",
@@ -76,6 +82,16 @@
       "bom_rank": 9
     },
     {
+      "title": "The Odyssey",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 32.0,
+      "bom_rank": 13,
+      "news_hits": 2
+    },
+    {
       "title": "Resident Evil",
       "sources": [
         "bom"
@@ -98,14 +114,6 @@
       ],
       "score": 26.0,
       "bom_rank": 12
-    },
-    {
-      "title": "The Odyssey",
-      "sources": [
-        "bom"
-      ],
-      "score": 24.0,
-      "bom_rank": 13
     },
     {
       "title": "Moana",
@@ -156,20 +164,22 @@
       "bom_rank": 19
     },
     {
+      "title": "Michael",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 12.0,
+      "bom_rank": 21,
+      "news_hits": 1
+    },
+    {
       "title": "Star Wars: The Mandalorian and Grogu",
       "sources": [
         "bom"
       ],
       "score": 10.0,
       "bom_rank": 20
-    },
-    {
-      "title": "Michael",
-      "sources": [
-        "bom"
-      ],
-      "score": 8.0,
-      "bom_rank": 21
     },
     {
       "title": "The Devil Wears Prada 2",

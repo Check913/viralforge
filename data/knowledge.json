@@ -166,16 +166,16 @@
    }
   },
   {
-   "ts": "2026-12-04T19:41:51Z",
+   "ts": "2026-12-04T20:42:07Z",
    "stats": {
-    "n": 78,
-    "title_len_median": 50,
-    "title_len_p10": 27,
+    "n": 79,
+    "title_len_median": 52,
+    "title_len_p10": 29,
     "title_len_p90": 75,
-    "emoji_rate": 0.81,
-    "question_rate": 0.06,
-    "number_rate": 0.35,
-    "durations_median": 45,
+    "emoji_rate": 0.8,
+    "question_rate": 0.05,
+    "number_rate": 0.34,
+    "durations_median": 46,
     "top_openers": [
      "did",
      "the",
@@ -192,8 +192,8 @@
      "Sleepy Science ",
      "SciShow Kids",
      "Sci Facts Info",
-     "Prince Tnwr",
      "Pentatonix",
+     "Diljit Dosanjh",
      "Dr Andrawis"
     ]
    }
@@ -296,6 +296,7 @@
   "How to Make Mind-Blowing Skeleton Science Facts YouTube Shorts Using Only AI (Faceless Tutorial)",
   "Human Body Facts You Didn't Know!🧬🧠 #humanbody #didyouknow #shorts",
   "I Chased My Childhood Love for Years in Vain, Then Married His Rival! Now He Regrets It!",
+  "I Know English, But I Can't Speak! | English Conversation Practice",
   "Imam Bukhari was Blind as a Child! #DidYouKnow #shorts",
   "Interesting Animal Facts: We Bet You Didn’t Know! | Animal Facts for Kids",
   "Interesting facts about The Human Body | Educational Video for Kids.",
@@ -348,14 +349,14 @@
   "🧠 How Well Do You Know Animals? 🦁🦓✅ General Knowledge Trivia Quiz"
  ],
  "stats": {
-  "n": 78,
-  "title_len_median": 50,
-  "title_len_p10": 27,
+  "n": 79,
+  "title_len_median": 52,
+  "title_len_p10": 29,
   "title_len_p90": 75,
-  "emoji_rate": 0.81,
-  "question_rate": 0.06,
-  "number_rate": 0.35,
-  "durations_median": 45,
+  "emoji_rate": 0.8,
+  "question_rate": 0.05,
+  "number_rate": 0.34,
+  "durations_median": 46,
   "top_openers": [
    "did",
    "the",
@@ -372,10 +373,10 @@
    "Sleepy Science ",
    "SciShow Kids",
    "Sci Facts Info",
-   "Prince Tnwr",
    "Pentatonix",
+   "Diljit Dosanjh",
    "Dr Andrawis"
   ]
  },
- "ts": "2026-12-04T19:41:51Z"
+ "ts": "2026-12-04T20:42:07Z"
 }
