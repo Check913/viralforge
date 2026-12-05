@@ -84,7 +84,7 @@ def get_channel_identity(cfg=None, root=None, refresh=False):
     cached = _load_identity_cache(root)
     if cached and cached.get("title"):
         return cached
-    return {"title": "WONDARIUM", "handle": "@wondarium",
+    return {"title": "QuickCut Cinéma", "handle": "",
             "country": "US", "source": "placeholder"}
 
 
@@ -111,18 +111,21 @@ def render_watermark(channel_name, out_png, cfg, fonts_dir, video_w=1080, video_
     font_path = vf_font.ensure_font(Path(fonts_dir))
     font_name = str(font_path) if font_path else "Arial"
 
-    name = re.sub(r"\s+", " ", str(channel_name or "WONDARIUM")).strip()
+    name = re.sub(r"\s+", " ", str(channel_name or "QuickCut Cinéma")).strip()
     if cfg.get("text_style", "upper") == "upper":
         name = name.upper()
     tagline = str(cfg.get("tagline") or "").strip()
     text = name if not tagline else name + "  " + tagline
+    # LOCKUP 2 TONS (standards pro: hierarchie typographique) : dernier mot
+    # en couleur accent, le reste en blanc -> "QUICKCUT CINEMA" lit la
+    # marque en un coup d'oeil. Un seul mot = tout blanc.
 
     ss = 4  # supersample
     target_h = max(30.0, float(cfg.get("font_size_ratio", 0.028)) * video_h)
     margin_x = int(cfg.get("margin_x", 36))
     accent = _hex_to_rgba(cfg.get("accent_color", "#00A8E8"), 235)
     outline_px = float(cfg.get("outline_px", 3)) * ss
-    spacing = max(1, int(target_h * 0.08)) * ss
+    spacing = max(1, int(target_h * 0.04)) * ss
 
     # Fit the text inside (video_w - 2*margin - accent - gaps)
     def font_at(size):
@@ -142,32 +145,85 @@ def render_watermark(channel_name, out_png, cfg, fonts_dir, video_w=1080, video_
     ascent, descent = font.getmetrics()
     text_h = ascent + descent
 
-    pad = (8 * ss, 6 * ss)
+    # LOCKUP EMPILE (standards pro) : un nom 2+ mots plus large que 50% du
+    # cadre passe sur 2 lignes (ligne 1 blanche, ligne 2 accent) -> chip
+    # compact ~26% de largeur au lieu d'une bande de 60% qui domine l'image.
+    words_all = text.split(" ")
+    stacked = len(words_all) > 1 and total > (video_w - 2 * margin_x) * 0.5
+    if stacked:
+        line1 = " ".join(words_all[:-1])
+        line2 = words_all[-1]
+        d0 = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+        def _w_line(s):
+            ws = [d0.textlength(ch, font=font) for ch in s]
+            return sum(ws) + spacing * max(0, len(s) - 1)
+        total = max(_w_line(line1), _w_line(line2))
+    pad = (10 * ss, 9 * ss)
     W = int(total + pad[0] * 2 + 10 * ss)   # + accent bar zone
-    H = int(text_h + pad[1] * 2)
+    line_gap = int(3 * ss)
+    H = int(text_h * (2 if stacked else 1) + (line_gap if stacked else 0)
+            + pad[1] * 2)
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 
+    # BACKING PLATE (technique pro de lisibilite): chips sombre arrondi derriere
+    # le texte -> lisible sur N'IMPORTE QUELLE scene (claire ou chargee), sans
+    # ecraser l'image (alpha ~42%, l'opacite globale reste reglee a l'overlay).
+    plate = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(plate)
+    pd.rounded_rectangle([2 * ss, 2 * ss, W - 2 * ss, H - 2 * ss],
+                         radius=9 * ss, fill=(8, 8, 12, 108))
+    img.alpha_composite(plate)
+
     sx = pad[0] + 10 * ss  # text starts right of the accent bar zone
-    # soft drop shadow layer (blurred, offset)
+    # soft drop shadow layer (blurred, offset) - layout-aware (1 ou 2 lignes)
     if cfg.get("shadow", True):
         sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         dsh = ImageDraw.Draw(sh)
-        _letter_spaced(dsh, (sx + 2 * ss, pad[1] + 3 * ss), text, font, (0, 0, 0, 200), spacing)
-        sh = sh.filter(ImageFilter.GaussianBlur(radius=2.2 * ss))
+        if stacked:
+            _letter_spaced(dsh, (sx + 2 * ss, pad[1] + 3 * ss), line1, font,
+                           (0, 0, 0, 210), spacing)
+            _letter_spaced(dsh, (sx + 2 * ss, pad[1] + text_h + line_gap + 3 * ss),
+                           line2, font, (0, 0, 0, 210), spacing)
+        else:
+            _letter_spaced(dsh, (sx + 2 * ss, pad[1] + 3 * ss), text, font,
+                           (0, 0, 0, 210), spacing)
+        sh = sh.filter(ImageFilter.GaussianBlur(radius=2.4 * ss))
         img.alpha_composite(sh)
     d = ImageDraw.Draw(img)
-    # accent bar (rounded, left) - the science-blue signature
+    # accent bar (rounded, left), centre verticalement sur le chip complet
     bar_w = max(4, int(4 * ss))
     bar_h = int(text_h * 0.82)
-    bar_y = pad[1] + (text_h - bar_h) // 2
+    content_h = H - 2 * pad[1]
+    bar_y = pad[1] + max(0, (content_h - bar_h) // 2)
     d.rounded_rectangle([pad[0], bar_y, pad[0] + bar_w, bar_y + bar_h],
                         radius=bar_w // 2, fill=accent)
-    # wordmark: per-letter tracking + thin outline (crisp at 4x supersample)
-    x = sx
-    for ch in text:
-        d.text((x, pad[1]), ch, font=font, fill=(255, 255, 255, 245),
-               stroke_width=int(round(outline_px / 2)), stroke_fill=(10, 10, 12, 210))
-        x += d.textlength(ch, font=font) + spacing
+    # wordmark 2 tons: tracking + outline fin (croustillant a 4x supersample)
+    stroke = max(1, int(round(outline_px * ss * 0.5)))
+    def _draw_line(s, y_top, gold):
+        xx = sx
+        for ch in s:
+            if ch != " ":
+                d.text((xx, y_top), ch, font=font,
+                       fill=accent if gold else (255, 255, 255, 248),
+                       stroke_width=stroke, stroke_fill=(8, 8, 12, 220))
+            xx += d.textlength(ch, font=font) + spacing
+    if stacked:
+        _draw_line(line1, pad[1], gold=False)
+        _draw_line(line2, pad[1] + text_h + line_gap, gold=True)
+    else:
+        words = text.split(" ")
+        gold_start = (" ".join(words[:-1]) + " ") if len(words) > 1 else ""
+        n_white = len(gold_start)
+        x = sx
+        for i, ch in enumerate(text):
+            if ch == " ":
+                x += d.textlength(ch, font=font) + spacing
+                continue
+            is_gold = i >= n_white and len(words) > 1
+            d.text((x, pad[1]), ch, font=font,
+                   fill=accent if is_gold else (255, 255, 255, 248),
+                   stroke_width=stroke, stroke_fill=(8, 8, 12, 220))
+            x += d.textlength(ch, font=font) + spacing
 
     img = img.resize((max(1, W // ss), max(1, H // ss)), Image.LANCZOS)
     out_png = Path(out_png)

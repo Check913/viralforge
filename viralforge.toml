@@ -25,14 +25,18 @@ history_forget_days = 0  # 0 = NEVER forget: a used video is banned forever
 
 [brand]
 enabled = true
-channel_name = "WONDARIUM"  # nom de marque explicite: l'API ne peut PAS changer le titre de chaine (a faire dans YouTube Studio), donc on force la marque ici
-position = "top-right"
-margin_x = 36
-margin_y = 286           # below the Shorts top UI overlay
-font_size_ratio = 0.028
-opacity = 0.78           # transparent but clearly visible
-accent_color = "#00A8E8"  # science-blue accent
-text_style = "upper"
+channel_name = "QuickCut Cinéma"  # nom de marque explicite: l'API ne peut PAS changer le titre de chaine (a faire dans YouTube Studio), donc on force la marque ici
+# Standards (recherche web 2026-12): sur Shorts, la SEULE zone sure partout est
+# le coin HAUT-GAUCHE (les boutons d'action sont a droite, le handle/Subscribe
+# en bas) ; garder >=250 px sous le haut (status bar / barre de recherche) ;
+# taille ~12-18% de la largeur du texte, opacite 70-90% (visible sans ecraser),
+# ombre douce + contour fin (pas de blanc pur sur scenes claires), marges 3-5%.
+position = "top-left"
+margin_x = 54            # ~5% de la largeur : marge nette, jamais coller au bord
+margin_y = 260           # >=250 px sous le haut : clear de la barre de recherche Shorts
+font_size_ratio = 0.024  # ~46 px : lockup ~53% de largeur avec plaque, lisible en 1 s
+opacity = 0.88           # 70-90% : lisible sur scenes chargees, sans dominer
+accent_color = "#E8B23A"  # accent cinema (or ambré) : identite distincte
 outline_px = 3
 shadow = true
 fade_in = 0.8

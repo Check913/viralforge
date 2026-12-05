@@ -348,61 +348,164 @@ def _bold_font(fonts_dir):
     return cands[0]
 
 
-def render_outro_card(text, out_png, fonts_dir, accent="#00A8E8"):
-    """End card: black bg, glow-pulsing UPPERCASE title, accent bar.
-    The reference shorts end on exactly this kind of character/title card."""
+def render_outro_card(text, out_png, fonts_dir, accent="#E8B23A"):
+    """End card 1080x1920 NATIF, layout professionnel (standards end-card
+    2026: hierarchie eyebrow -> titre -> accent -> marque -> 1 seul CTA ;
+    tout le contenu dans la safe-zone Shorts, centre-haut y~450-1250, rien
+    sous y=1490 (bas 430 px = handle/titre/description UI) ; rendu SANS
+    upscale ni recadrage (l'ancien chemin 1350x2400 + zoompan floutait et
+    rognait la carte). Animation = fade-in seulement (l'echelle/zoom est
+    faite dans _card_part)."""
     from PIL import Image, ImageDraw, ImageFilter, ImageFont
-    W, H = V_W, V_H
-    img = Image.new("RGB", (W, H), (8, 8, 10))
+    SS = 2  # supersample x2 for crisp type
+    W, H = V_W * SS, V_H * SS
+    # fond cinema : degrade vertical tres sombre + halo radial discret
+    img = Image.new("RGB", (W, H), (7, 7, 9))
+    d0 = ImageDraw.Draw(img)
+    for yy in range(H):
+        k = yy / max(1, H - 1)
+        d0.line([(0, yy), (W, yy)],
+                fill=(int(12 - 6 * k), int(12 - 6 * k), int(16 - 7 * k)))
+    halo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(halo)
+    hd.ellipse([W // 2 - int(W * 0.52), int(H * 0.30),
+                W // 2 + int(W * 0.52), int(H * 0.78)],
+               fill=_hex_rgba_tuple(accent, 26))
+    halo = halo.filter(ImageFilter.GaussianBlur(160))
+    img = Image.alpha_composite(img.convert("RGBA"), halo)
+
     ttf = _bold_font(fonts_dir)
-    lines, fsize = [], 200
     text = (text or "THE EDIT").upper().strip()
+    max_w = int(W * 0.84)
+    fsize = 170 * SS
     if ttf:
-        while fsize >= 90:
+        while fsize >= 92 * SS:
             font = ImageFont.truetype(ttf, fsize)
-            dummy = ImageDraw.Draw(img)
-            lines = _wrap_upper(dummy, text, font, int(W * 0.88))
-            if len(lines) <= 4:
+            lines = _wrap_upper(ImageDraw.Draw(img), text, font, max_w)
+            if len(lines) <= 3:
                 break
-            fsize -= 14
+            fsize -= 12 * SS
         font = ImageFont.truetype(ttf, fsize)
     else:
         font = ImageFont.load_default()
-        lines = _wrap_upper(ImageDraw.Draw(img), text, font, int(W * 0.88))
+        lines = _wrap_upper(ImageDraw.Draw(img), text, font, max_w)
     dummy = ImageDraw.Draw(img)
     heights = []
-    widths = []
     for ln in lines:
         b = dummy.textbbox((0, 0), ln, font=font)
-        widths.append(b[2] - b[0])
         heights.append(b[3] - b[1])
     line_h = max(heights) if heights else fsize
-    gap = int(fsize * 0.18)
+    gap = int(fsize * 0.16)
     block_h = len(lines) * line_h + (len(lines) - 1) * gap
-    y0 = (H - block_h) // 2 - int(H * 0.03)
 
+    # ---- layout (coordonnees SS, y cible dans la zone optimale 400-1100) ----
+    eyebrow = "FROM THE MOVIE"
+    ey_size = 38 * SS
+    ey_font = (ImageFont.truetype(ttf, ey_size) if ttf
+               else ImageFont.load_default())
+    ey_track = int(6 * SS)
+    bar_w, bar_h = 260 * SS, 6 * SS
+    brand_size = 46 * SS
+    brand_font = (ImageFont.truetype(ttf, brand_size) if ttf
+                  else ImageFont.load_default())
+    brand_track = int(4 * SS)
+    cta_size = 32 * SS
+    cta_font = (ImageFont.truetype(ttf, cta_size) if ttf
+                else ImageFont.load_default())
+    cta_txt = "Watch the full movie - link in description"
+
+    stack = (ey_size + 56 * SS + block_h + 52 * SS + bar_h
+             + 74 * SS + brand_size + 46 * SS + cta_size)
+    y = int(H * 0.34) - stack // 2          # centre du bloc ~ y=653 (zone 400-1100)
+    y = max(int(H * 0.135), y)              # jamais au-dessus de la safe-zone
+    def _center_text(dd, yy, txt, fnt, fill, track=0, glow_layer=None):
+        widths = [dd.textlength(ch, font=fnt) for ch in txt]
+        total = sum(widths) + track * max(0, len(txt) - 1)
+        x = (W - total) // 2
+        if glow_layer is not None:
+            gd2 = ImageDraw.Draw(glow_layer)
+            xx = x
+            for ch, wch in zip(txt, widths):
+                gd2.text((xx, yy), ch, font=fnt, fill=fill)
+                xx += wch + track
+            return
+        for ch, wch in zip(txt, widths):
+            dd.text((x, yy), ch, font=fnt, fill=fill)
+            x += wch + track
+        return total
+
+    # eyebrow (accent, letter-spaced)
+    _center_text(dummy, y, eyebrow, ey_font,
+                 _hex_rgba_tuple(accent, 235), ey_track)
+    y += ey_size + 56 * SS
+    # glow doux du titre (derriere le texte blanc, discret)
     glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(glow)
     for i, ln in enumerate(lines):
-        b = gd.textbbox((0, 0), ln, font=font)
-        x = (W - (b[2] - b[0])) // 2 - b[0]
-        y = y0 + i * (line_h + gap) - b[1]
-        gd.text((x, y), ln, font=font, fill=accent + "aa")
-    glow = glow.filter(ImageFilter.GaussianBlur(22))
-    img.paste(Image.alpha_composite(img.convert("RGBA"), glow).convert("RGB"),
-              (0, 0))
-    d = ImageDraw.Draw(img)
+        b = dummy.textbbox((0, 0), ln, font=font)
+        gx = (W - (b[2] - b[0])) // 2 - b[0]
+        gy = y + i * (line_h + gap) - b[1]
+        gd = ImageDraw.Draw(glow)
+        gd.text((gx, gy), ln, font=font, fill=_hex_rgba_tuple(accent, 60))
+    glow = glow.filter(ImageFilter.GaussianBlur(14 * SS))
+    img = Image.alpha_composite(img, glow)
+    dummy = ImageDraw.Draw(img)
+    # titre blanc, contour fin anti-halo
     for i, ln in enumerate(lines):
-        b = d.textbbox((0, 0), ln, font=font)
+        b = dummy.textbbox((0, 0), ln, font=font)
         x = (W - (b[2] - b[0])) // 2 - b[0]
-        y = y0 + i * (line_h + gap) - b[1]
-        d.text((x, y), ln, font=font, fill=(245, 245, 248))
-    # accent bar above the block
-    bar_w = 240
-    d.rectangle([(W - bar_w) // 2, y0 - 90, (W + bar_w) // 2, y0 - 74],
-                fill=accent)
-    img.save(str(out_png), quality=95)
+        yy = y + i * (line_h + gap) - b[1]
+        dummy.text((x, yy), ln, font=font, fill=(245, 245, 248, 255),
+                   stroke_width=max(1, SS), stroke_fill=(8, 8, 10, 200))
+    y += block_h + 52 * SS
+    # barre accent
+    dummy.rounded_rectangle([(W - bar_w) // 2, y, (W + bar_w) // 2, y + bar_h],
+                            radius=bar_h // 2, fill=_hex_rgba_tuple(accent, 255))
+    y += bar_h + 74 * SS
+    # marque : QUICKCUT blanc + CINEMA accent (lockup identique au watermark)
+    words = _brand_split()
+    bx_total = 0
+    for seg, col in words:
+        widths = [dummy.textlength(ch, font=brand_font) for ch in seg]
+        bx_total += sum(widths) + brand_track * max(0, len(seg) - 1)
+    bx = (W - bx_total) // 2
+    for seg, col in words:
+        for ch in seg:
+            dummy.text((bx, y), ch, font=brand_font, fill=col)
+            bx += dummy.textlength(ch, font=brand_font) + brand_track
+    y += brand_size + 46 * SS
+    # UN seul CTA, gris neutre, discret
+    _center_text(dummy, y, cta_txt, cta_font, (168, 168, 178, 235))
+
+    img = img.convert("RGB").resize((V_W, V_H), Image.LANCZOS)
+    out_png = Path(out_png)
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    img.save(str(out_png))
     return out_png
+
+
+def _hex_rgba_tuple(hexcolor, alpha):
+    h = (hexcolor or "").strip().lstrip("#")
+    if len(h) != 6:
+        h = "E8B23A"
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (alpha,)
+
+
+def _brand_split():
+    """Lockup marque 2 tons : dernier mot en accent or, le reste en blanc."""
+    try:
+        import vf_config
+        name = (vf_config.load_config()["brand"].get("channel_name")
+                or "QuickCut Cinema")
+    except Exception:  # noqa: BLE001
+        name = "QuickCut Cinema"
+    name = " ".join(name.split())
+    words = name.split(" ")
+    if len(words) < 2:
+        return [(name.upper(), (245, 245, 248, 255))]
+    white = " ".join(words[:-1]).upper()
+    gold = words[-1].upper()
+    return [(white, (245, 245, 248, 255)),
+            ("  " + gold, (232, 178, 58, 255))]
 
 
 def _wrap_upper(draw, text, font, max_w):
@@ -535,11 +638,12 @@ def _black_part(seconds, idx, parts_dir, fps):
 
 
 def _card_part(card_png, seconds, idx, parts_dir, fps):
+    # La carte est generee NATIVEMENT en 1080x1920 : AUCUN upscale (1350x2400
+    # floutait le texte) ni zoompan (rognait les bords -> "image pas propre").
+    # Animation pro : fade-in 0.5 s (~15 frames), tenue stable, fade-out court.
     out = parts_dir / ("card_%02d.mp4" % idx)
-    vf = ("scale=1350:2400:flags=lanczos,"
-          "zoompan=z='min(1.0+0.00045*on,1.06)':x='iw/2-(iw/zoom/2)':"
-          "y='ih/2-(ih/zoom/2)':d=1:s=%dx%d:fps=%d,"
-          "fade=t=out:st=%.2f:d=0.45" % (V_W, V_H, fps, max(0.1, seconds - 0.5)))
+    vf = ("fade=t=in:st=0:d=0.50,"
+          "fade=t=out:st=%.2f:d=0.45" % max(0.6, seconds - 0.5))
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
            "-loop", "1", "-i", str(card_png),
            "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",

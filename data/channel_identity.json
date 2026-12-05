@@ -1,9 +1,9 @@
 {
-  "title": "WONDARIUM",
+  "title": "QuickCut Cinéma",
   "api_title": "Unspoken cases",
   "handle": "@unspoken1cases",
   "country": "US",
   "source": "manual",
-  "updated_at": "2026-11-25T16:00:00Z",
-  "note": "Le nom et le handle se changent dans YouTube Studio uniquement (l'API YouTube ne peut pas modifier le titre d'une chaine). api_title restera l'ancien nom jusqu'a la propagation API (plusieurs semaines). Mettre a jour le handle ici apres le changement Studio."
+  "updated_at": "2026-12-05T16:30:00Z",
+  "note": "Marque active = QuickCut Cinéma (config [brand].channel_name + ce cache). Le handle/titre API se change uniquement dans YouTube Studio (l'API YouTube ne peut pas renommer une chaine); api_title restera l'ancien nom jusqu'a propagation. Watermark 2 tons: QUICKCUT blanc + CINEMA accent or (#E8B23A), plaque sombre de lisibilite, coin haut-gauche (seule zone sure sur Shorts), y>=260px."
 }
