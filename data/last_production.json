@@ -1,42 +1,42 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/final_with_outro.mp4",
-  "title": "Did you hear Michael Jackson in Moonwalker? 🎶",
-  "description": "The ultimate musical journey begins here.\n\nWatch as the legend invites you to come and see.\n\nDrop a comment and subscribe for more classic moments!\n\n#shorts #michaeljackson #moonwalker\n\nSource video: \"Michael Jackson - Moonwalker (Full Movie)\" (Michael Jackson (fan account)) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/yazwABLLEhg/final_with_outro.mp4",
+  "title": "Did The Super Mario Galaxy Movie reveal the secret ending? 🌟",
+  "description": "Watch the ultimate space adventure unfold in stunning detail.\n\nMario takes on a cosmic journey across the galaxy to save the day in high definition.\n\nSubscribe for more epic movie scenes!\n#shorts #supermario #familyadventure\n\nSource video: \"The Super Mario Galaxy Movie 2026 Full Movie ||4K ULTRA HD|| ENGLISH 2026 | Family/Adventure Movie |\" (TheBossM7) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Michael Jackson Moonwalker Full Movie",
-    "Michael Jackson",
-    "Moonwalker",
-    "classic music",
-    "pop legend",
-    "iconic performance",
-    "vintage music video",
-    "Michael Jackson live"
+    "The Super Mario Galaxy Movie",
+    "Super Mario movie 2026",
+    "Mario Galaxy adventure",
+    "family movie clips",
+    "Mario space journey",
+    "animated adventure movie",
+    "Nintendo movie 2026",
+    "Mario 4K ultra HD"
   ],
-  "comment": "What is your favorite moment from Michael Jackson Moonwalker? 🎤",
+  "comment": "What was your favorite part of this cosmic adventure? 🍄",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=LhUVuGC62q8",
-  "source_title": "Michael Jackson - Moonwalker (Full Movie)",
-  "source_channel": "Michael Jackson (fan account)",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/yazwABLLEhg/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=yazwABLLEhg",
+  "source_title": "The Super Mario Galaxy Movie 2026 Full Movie ||4K ULTRA HD|| ENGLISH 2026 | Family/Adventure Movie |",
+  "source_channel": "TheBossM7",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Michael Jackson - Moonwalker (Full Movie)",
+  "movie": "The Super Mario Galaxy Movie 2026 Full Movie ||4K ULTRA HD|| ENGLISH 2026 | Family/Adventure Movie |",
   "scene": {
-    "start": 5136.8,
-    "end": 5181.8,
+    "start": 5275.7,
+    "end": 5320.7,
     "dur": 45.0,
     "cuts": [],
-    "score": 39.1
+    "score": 48.5
   },
   "moment": {
-    "start": 5136.8,
+    "start": 5275.7,
     "dur": 45.0
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/yazwABLLEhg/thumb.png",
   "sync_report": {
     "engine": "movie-original-audio",
     "qa": {},
-    "words": 7
+    "words": 0
   },
   "music": {
     "source": "built-in synth",
@@ -44,5 +44,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 52.2,
-  "created_at": "2026-12-05T16:26:24Z"
+  "created_at": "2026-12-05T19:44:53Z"
 }
