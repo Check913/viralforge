@@ -1,20 +1,20 @@
 {
   "video_path": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/final_with_outro.mp4",
-  "title": "Spider Man Brand New Day: Is Peter becoming the Punisher?",
-  "description": "Discover how Peter Parker handles the brutal reality of street-level justice.\nWatch what happens when the Punisher and Hulk change the rules for Spider-Man.\nWho was your favorite character in this scene? Let us know below!\n#shorts #SpiderMan #Punisher\n\nSource video: \"Spider Man : Brand New Day | 2026 Full Movie\" (Neliplay Studio) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "title": "Did Spider Man : Brand New Day get the villain right? 🕷️",
+  "description": "The truth behind the mystery box storytelling and nostalgia in Spider Man.\n\nSee how the classic suit and adult Peter balance humor and grief.\n\nWhat did you think of the villain's motive?\n#shorts #spiderman #brandnewday\n\nSource video: \"Spider Man : Brand New Day | 2026 Full Movie\" (Neliplay Studio) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Spider Man Brand New Day",
-    "Spider Man 2026",
-    "Frank Castle",
-    "the Punisher",
+    "Spider Man : Brand New Day",
+    "Spider Man Brand New Day 2026",
     "Peter Parker",
-    "Marvel street level",
-    "Hulk action",
+    "MJ and Ned",
+    "classic suit Spider Man",
     "mystery box storytelling",
-    "superhero morals",
-    "Spider Man movie scene"
+    "villain motive",
+    "adult Peter",
+    "Spider Man analysis",
+    "movie breakdown"
   ],
-  "comment": "Do you think Peter should have crossed the line like the Punisher did?",
+  "comment": "Which part of the new chapter surprised you the most? 🕷️",
   "packaging_engine": "llm",
   "caption_srt": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/moment.srt",
   "source_url": "https://www.youtube.com/watch?v=ZhCwgcEZQL4",
@@ -24,21 +24,21 @@
   "channel_handle": "@unspoken1cases",
   "movie": "Spider Man : Brand New Day | 2026 Full Movie",
   "scene": {
-    "start": 7276.8,
-    "end": 7321.8,
+    "start": 7302.3,
+    "end": 7347.3,
     "dur": 45.0,
     "cuts": [],
-    "score": 77.8
+    "score": 79.8
   },
   "moment": {
-    "start": 7276.8,
+    "start": 7302.3,
     "dur": 45.0
   },
   "thumbnail": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/thumb.png",
   "sync_report": {
     "engine": "movie-original-audio",
     "qa": {},
-    "words": 121
+    "words": 110
   },
   "music": {
     "source": "built-in synth",
@@ -46,5 +46,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 52.2,
-  "created_at": "2026-12-05T20:54:19Z"
+  "created_at": "2026-12-05T21:25:13Z"
 }
