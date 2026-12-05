@@ -1047,8 +1047,9 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
                                       brand=brand)
         if outro_mp4:
             with_outro = outdir / "final_with_outro.mp4"
-            ED.append_outro(final, outro_mp4, with_outro, fps=args.fps)
-            final = with_outro
+            # append_outro est auto-reparateur (inputs normalises) et ne peut
+            # JAMAIS tuer le run : en cas d'echec il rend le main sans outro.
+            final = ED.append_outro(final, outro_mp4, with_outro, fps=args.fps)
             total_dur = (float(C.ffprobe(final).get("duration") or 0.0)
                          or total_dur)
             C.log("Render OK: %s (%.1fs scene + real-frame outro x-fades to "

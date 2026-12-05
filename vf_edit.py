@@ -623,29 +623,53 @@ def render_outro_stills(stills, card_png, out_mp4, fps=30,
 
 
 def append_outro(main_mp4, outro_mp4, out_mp4, fps=30):
-    """Concat main Short + silent outro, padding the main audio to cover it.
+    """Concat main Short + outro, padding the main audio to cover it.
 
-    The switch is a hard cut on the timeline (the scene's last line just
-    ended), the movie audio simply stops and the outro plays in silence.
+    Robuste contre les incompatibilites de proprietes (CI run 47490854457 :
+    source anamorphique -> SAR/resolution incompatibles entre main et outro
+    -> ffmpeg 'Error reinitializing filters!' exit 234 sur 3 tentatives).
+    Les DEUX chaines video sont normalisees aux dimensions/fps exacts du
+    main (SAR force a 1), l'audio est garanti (anullsrc si le main n'en a
+    pas). Si le concat echoue encore, la video principale est rendue
+    TELLE QUELLE (un outro est cosmétique : jamais une Short rendu perdu
+    pour lui).
     """
+    main_mp4 = Path(main_mp4)
     main_info = C.ffprobe(main_mp4)
     out_info = C.ffprobe(outro_mp4)
     total = (float(main_info.get("duration") or 0.0)
              + float(out_info.get("duration") or 0.0))
     if total <= 0.0:
         raise RuntimeError("outro append REJECTED: zero-length input")
+    w = int(main_info.get("width") or 1080)
+    h = int(main_info.get("height") or 1920)
+    if w % 2:
+        w += 1
+    if h % 2:
+        h += 1
+    vchain = (["[0:v]setsar=1[n0];",
+               "[1:v]scale=%d:%d:force_original_aspect_ratio=increase:flags=lanczos,"
+               "crop=%d:%d,setsar=1,fps=%s,format=yuv420p[n1];"
+               "[n0][n1]concat=n=2:v=1:a=0[vout];" % (w, h, w, h, fps)])
+    if main_info.get("has_audio"):
+        achain = "[0:a]aresample=48000,apad=whole_dur=%.3f[aout]" % total
+    else:
+        achain = "anullsrc=r=48000:cl=stereo,atrim=0:duration=%.3f[aout]" % total
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
            "-i", str(main_mp4), "-i", str(outro_mp4),
-           "-filter_complex",
-           "[0:v][1:v]concat=n=2:v=1:a=0[vout];"
-           "[0:a]apad=whole_dur=%.3f[aout]" % total,
+           "-filter_complex", "".join(vchain) + achain,
            "-map", "[vout]", "-map", "[aout]",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "17",
            "-pix_fmt", "yuv420p", "-r", str(fps),
            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
            "-t", "%.3f" % total, str(out_mp4)]
-    C.must_run(cmd, capture=True, timeout=900)
-    return Path(out_mp4)
+    try:
+        C.must_run(cmd, capture=True, timeout=900)
+        return Path(out_mp4)
+    except Exception as exc:
+        C.log("[outro] concat KO (%s) -> livraison SANS outro : %s"
+              % (str(exc)[:200], main_mp4))
+        return main_mp4
 
 
 def render_final_edit(src, shots, music, music_offset, out_mp4, fps=30,
