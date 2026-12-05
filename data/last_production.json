@@ -1,43 +1,43 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/final_with_outro.mp4",
-  "title": "Did Michael Jackson - Moonwalker go too far? 🎬",
-  "description": "Experience the energy of Michael Jackson - Moonwalker.\nRevisit this iconic Moonwalker scene that defined an era.\nSubscribe for more classic film edits.\n#shorts #michaeljackson #moonwalker\n\nSource video: \"Michael Jackson - Moonwalker (Full Movie)\" (Michael Jackson (fan account)) - watch the full video on YouTube.\n— WONDARIUM",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/T16Bnml62iQ/final_with_outro.mp4",
+  "title": "The Backrooms (2023) bacterial infection escape 😱",
+  "description": "Escape the infected nightmare before it spreads to the real world.\n\nThey claim the bacterial infection means nobody can leave alive.\n\nWatch till the end to see if they make it out.\n\n#shorts #thebackrooms #horror\n\nSource video: \"The Backrooms (2023) | Full Horror Movie\" (Stromedy) - watch the full video on YouTube.\n— WONDARIUM",
   "tags": [
-    "Michael Jackson - Moonwalker",
-    "Moonwalker full movie",
-    "Michael Jackson Moonwalker",
-    "Michael Jackson movie",
-    "Moonwalker classic scene",
-    "80s musical movie",
-    "Michael Jackson film",
-    "vintage movie scenes",
-    "classic dance films"
+    "The Backrooms 2023 Full Horror Movie",
+    "The Backrooms movie",
+    "horror movie clips",
+    "scary scenes",
+    "bacterial infection",
+    "survival horror",
+    "indie horror film",
+    "movie moments",
+    "thriller"
   ],
-  "comment": "What is your favorite moment from Michael Jackson's Moonwalker? 🎵",
+  "comment": "Would you try to escape the Cheerio Monster?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=LhUVuGC62q8",
-  "source_title": "Michael Jackson - Moonwalker (Full Movie)",
-  "source_channel": "Michael Jackson (fan account)",
+  "caption_srt": "output/T16Bnml62iQ/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=T16Bnml62iQ",
+  "source_title": "The Backrooms (2023) | Full Horror Movie",
+  "source_channel": "Stromedy",
   "channel": "WONDARIUM",
   "channel_handle": "@unspoken1cases",
-  "movie": "Michael Jackson - Moonwalker (Full Movie)",
+  "movie": "The Backrooms (2023) | Full Horror Movie",
   "scene": {
-    "start": 5258.8,
-    "end": 5303.8,
+    "start": 3512.1,
+    "end": 3557.1,
     "dur": 45.0,
     "cuts": [],
-    "score": 49.1
+    "score": 72.3
   },
   "moment": {
-    "start": 5258.8,
+    "start": 3512.1,
     "dur": 45.0
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/T16Bnml62iQ/thumb.png",
   "sync_report": {
     "engine": "movie-original-audio",
     "qa": {},
-    "words": 0
+    "words": 90
   },
   "music": {
     "source": "built-in synth",
@@ -45,5 +45,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 52.2,
-  "created_at": "2026-12-04T11:09:33Z"
+  "created_at": "2026-12-05T15:07:20Z"
 }
