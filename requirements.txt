@@ -6,6 +6,10 @@ faster-whisper>=1.1.0
 av>=18,<19
 edge-tts>=7.0.0
 numpy>=1.26.0
+# vf_framing smart-crop: detection de visages Haar (headless = pas de GUI
+# deps en CI). Optionnel a l'execution (fallback saliency) mais requis pour
+# le cadrage visage optimal.
+opencv-python-headless>=4.8.0
 Pillow>=10.0.0
 requests>=2.31.0
 tomli>=2.0.1

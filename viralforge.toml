@@ -180,3 +180,10 @@ max_source_duration = 1200.0
 probe_max = 10
 max_source_decode_s = 1500.0
 scan_step_s = 4.0
+# SMART CROP (recherche 2026-12): recadrage 9:16 sur les VISAGES detectes
+# (OpenCV Haar + fallback saliency), pas un crop centre aveugle qui couperait
+# les visages. scan_span_count: le scan lit TOUT le film (1er acte + actes
+# moyens + DERNIER acte ancre, la ou vivent les moments les plus forts).
+smart_crop = true
+smart_crop_probes = 2
+scan_span_count = 5

@@ -79,9 +79,21 @@ def _effects_chain(effects, fps, dur):
 
 
 def _video_chain(layout, fps, brand=None, effects=None, dur=0.0):
-    """brand=None | (input_idx, x_expr, y_expr, fade_in_s, opacity)."""
+    """brand=None | (input_idx, x_expr, y_expr, fade_in_s, opacity).
+
+    QA 2026-12-05 (same root causes as _shot_part): SAR normalize first
+    (anamorphic masters squashed faces), smart 9:16 crop onto the faces
+    (effects['crop_x'], vf_framing), fps BEFORE the retention zoompan (a
+    24/25 fps source fed to zoompan re-timed to 30 fps desynced the audio
+    and froze the tail), cas for the sharpness lost to scaling.
+    """
+    cx = min(max(float((effects or {}).get("crop_x") or 0.5), 0.10), 0.90)
+    W9 = "trunc(ih*9/16/2)*2"
     if layout == "crop":
-        head = ("[0:v]crop='min(iw,ih*9/16)':'min(ih,iw*16/9)',scale=1080:1920")
+        head = ("[0:v]scale='trunc(iw*sar/2)*2':'ih',setsar=1,"
+                "crop=w='%s':h='ih':x='trunc((iw-%s)*%.4f/2)*2',"
+                "scale=1080:1920:flags=lanczos,cas=0.4,fps=%d"
+                % (W9, W9, cx, fps))
     else:  # blur - nothing is cut off, full frame stays visible
         # PERF (runs 44710560465/44722179405 era): blurring at 1080x1920 with
         # luma_radius=40:luma_power=2 runs at ~1 fps (CI runner: no GPU,
@@ -89,9 +101,12 @@ def _video_chain(layout, fps, brand=None, effects=None, dur=0.0):
         # timeout. Blur the DOWN-SCALED copy (108x192) then upscale: the
         # upscale itself adds softness, visually identical backdrop, ~100x
         # cheaper CPU.
-        head = ("[0:v]scale=108:192:force_original_aspect_ratio=increase,crop=108:192,"
+        head = ("[0:v]scale='trunc(iw*sar/2)*2':'ih',setsar=1[nsq];[nsq]"
+                "split=2[bs][fs];"
+                "[bs]scale=108:192:force_original_aspect_ratio=increase,crop=108:192,"
                 "boxblur=8:1,eq=brightness=-0.05,scale=1080:1920[bg];"
-                "[0:v]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2[v1];[v1]")
+                "[fs]scale=1080:-2,fps=%d[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2[v1];[v1]"
+                % fps)
     tail = _effects_chain(effects, fps, dur) + \
         "ass=captions.ass:fontsdir=fonts,fps=%d,setsar=1,format=yuv420p[vout]" % fps
     if brand:
@@ -100,7 +115,8 @@ def _video_chain(layout, fps, brand=None, effects=None, dur=0.0):
                 "ass=captions.ass:fontsdir=fonts,fps=%d,setsar=1[vcap];"
                 "[%d:v]format=rgba,fade=t=in:st=0.15:d=%.2f:alpha=1,"
                 "colorchannelmixer=aa=%.2f[brandwm];"
-                "[vcap][brandwm]overlay=x='%s':y=%s:format=auto,format=yuv420p[vout]"
+                "[vcap][brandwm]overlay=x='%s':y=%s:format=auto,setsar=1,"
+                "format=yuv420p[vout]"
                 % (fps, idx, fade, opacity, x, y))
     return head + tail
 
@@ -259,6 +275,16 @@ def render_final_movie(seg, music, out_mp4, dur, fps=30, cuts=None,
         idx += 1
 
     # --- video: split -> punch -> concat -> grade -> layout -> captions ---
+    # QA 2026-12-05 (same root causes as _shot_part):
+    #  1. SAR normalize + 9:16 crop BEFORE the punch zoompan: zoompan scales
+    #     its zoom window to the s= canvas aspect, so a 16:9 input became a
+    #     HORIZONTALLY SQUASHED 9:16 frame ("faces squeezed together").
+    #  2. fps BEFORE zoompan: zoompan re-stamps d=1 output at its fps option,
+    #     so a 24/25 fps segment re-timed to 30 fps desynced the audio and
+    #     froze the tail (measured freeze_start 7.97 s on a 10 s probe).
+    #  3. effects['crop_x'] (vf_framing): smart 9:16 window onto the faces.
+    cx = min(max(float((effects or {}).get("crop_x") or 0.5), 0.10), 0.90)
+    W9 = "trunc(ih*9/16/2)*2"
     DECAY = 0.45            # punch decay seconds
     PUNCH = 0.16            # zoom pop amplitude at each cut point
     zexpr = ("zoompan=z='min(max(1.0+%.3f*(1-time/%.2f),1.0),1.5)':"
@@ -267,8 +293,12 @@ def render_final_movie(seg, music, out_mp4, dur, fps=30, cuts=None,
     nseg = len(boundaries) - 1
     graph_parts = []
     graph_parts.append("".join(
-        "[0:v]trim=start=%.3f:end=%.3f,setpts=PTS-STARTPTS[v%d];"
-        "[v%d]%s[p%d];" % (boundaries[i], boundaries[i + 1], i, i, zexpr, i)
+        "[0:v]trim=start=%.3f:end=%.3f,setpts=PTS-STARTPTS,"
+        "scale='trunc(iw*sar/2)*2':'ih',setsar=1,"
+        "crop=w='%s':h='ih':x='trunc((iw-%s)*%.4f/2)*2',"
+        "scale=1080:1920:flags=lanczos,cas=0.4,fps=%d[f%d];"
+        "[f%d]%s[p%d];"
+        % (boundaries[i], boundaries[i + 1], W9, W9, cx, fps, i, i, zexpr, i)
         for i in range(nseg)))
     graph_parts.append("".join("[p%d]" % i for i in range(nseg)) +
                        "concat=n=%d:v=1:a=0[zed];" % nseg)
@@ -283,10 +313,12 @@ def render_final_movie(seg, music, out_mp4, dur, fps=30, cuts=None,
         comp = ("split=2[zb][zf];"
                 "[zb]scale=108:192:force_original_aspect_ratio=increase,crop=108:192,"
                 "boxblur=8:1,eq=brightness=-0.05,scale=1080:1920[bg];"
-                "[zf]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2[zcmp];")
-    else:  # crop - full-bleed 9:16 center crop (movie-edit aesthetic)
+                "[zf]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,"
+                "setsar=1[zcmp];")
+    else:  # crop - full-bleed 9:16 (segments are already square-pixel 9:16,
+           # the crop no-ops and cas restores the sharpness lost to scaling)
         comp = ("crop='min(iw,ih*9/16)':'min(ih,iw*16/9)',"
-                "scale=1080:1920[zcmp];")
+                "scale=1080:1920,cas=0.4,setsar=1[zcmp];")
     graph_parts.append("[zed]%s[zg];" % grade)
     graph_parts.append("[zg]" + comp)
     tail = "[zcmp]ass=captions.ass:fontsdir=fonts,fps=%d,setsar=1,format=yuv420p" % fps
@@ -306,7 +338,10 @@ def render_final_movie(seg, music, out_mp4, dur, fps=30, cuts=None,
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"] + inputs + [
         "-filter_complex_script", fc.name,
         "-map", "[vout]", "-map", "[aout]",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+        # FINAL DELIVERY PASS: preset medium + CRF 19 (YouTube re-encodes
+        # every upload - 2026 research: feed it 10+ Mbps 1080p to keep the
+        # detail; veryfast at CRF 20 shipped visibly soft frames).
+        "-c:v", "libx264", "-preset", "medium", "-crf", "19",
         "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
         "-movflags", "+faststart", "-r", str(fps), "-t", "%.3f" % dur,
@@ -543,20 +578,43 @@ def _shot_part(src, sh, idx, parts_dir, fps, grade):
     # hours; it killed CI runs 46914580688 + 46946309626 on 4K trailers).
     # Retiming on the 1350x2400 canvas keeps the tiny CI runner inside the
     # per-part budget.
-    vf = ["crop=w='trunc(ih*9/16/2)*2':h='ih'",
-          "scale=1350:2400:flags=lanczos"]
+    #
+    # SAR NORMALIZE (QA 2026-12-05): anamorphic masters (SAR!=1, commit
+    # f4907db proved they occur) were cropped by STORED width -> faces
+    # squeezed. Square-pixel rescale first, THEN the 9:16 crop.
+    # SMART CROP (vf_framing): the crop window is moved horizontally onto
+    # the faces (pro 16:9->9:16 reframe standard); a blind center crop cut
+    # off-center faces at the frame edge. sh['crop_x'] is normalized 0..1.
+    #
+    # fps=%d BEFORE setpts/zoompan (THE A/V-sync fix, web-documented):
+    # zoompan re-stamps every input frame at its fps option. A 24/25 fps
+    # source fed straight into zoompan(fps=30) produced 30/24 = 1.25x
+    # video speed while audio stayed 1.0x -> progressive desync (the
+    # "song sounds detached from the picture" complaint) AND a shorter
+    # video stream than its audio -> the concat demuxer froze the last
+    # frames (measured freeze_start 7.97 s on a 10 s probe). Normalizing
+    # the frame rate FIRST makes output duration = frames/30 exactly.
+    cx = min(max(float(sh.get("crop_x") or 0.5), 0.10), 0.90)
+    W9 = "trunc(ih*9/16/2)*2"
+    vf = ["scale='trunc(iw*sar/2)*2':'ih',setsar=1",
+          "crop=w='%s':h='ih':x='trunc((iw-%s)*%.4f/2)*2'" % (W9, W9, cx),
+          "scale=1350:2400:flags=lanczos",
+          "cas=0.4",
+          "fps=%d" % fps]
     if abs(speed - 1.0) > 0.01:
         vf.append("setpts=PTS/%.4f" % speed)
-    if speed < 0.95:
         mode = str((grade or {}).get("slowmo_mode") or "off").strip().lower()
-        if mode == "blend":
+        if speed < 0.95 and mode == "blend":
             vf.append("minterpolate=fps=%d:mi_mode=blend" % fps)
-        elif mode == "mci":
+        elif speed < 0.95 and mode == "mci":
             vf.append("minterpolate=fps=%d:mi_mode=mci:mc_mode=aobmc:"
                       "vsbmc=1:me=epzs" % fps)
         else:
             # DEFAULT (CI-proven, ffmpeg wiki standard): setpts + fps
-            # duplicate/drop. Mild judder at 0.65x, ZERO timeout risk.
+            # duplicate/drop - now in BOTH directions (dup for slow-mo,
+            # drop for the 1.35x build) so the zoompan input frame count
+            # always equals display*fps and no clone tail is needed.
+            # Mild judder at 0.65x, ZERO timeout risk.
             vf.append("fps=%d" % fps)
     vf.append("zoompan=z='%s':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=%dx%d:fps=%d"
               % (zexpr, V_W, V_H, fps))
@@ -587,6 +645,10 @@ def _shot_part(src, sh, idx, parts_dir, fps, grade):
     # the last frame so the video stream always covers the audio duration
     # (the concat demuxer misaligns parts with mismatched A/V lengths).
     vf.append("tpad=stop_mode=clone:stop_duration=1.5")
+    # LAST filter before encode: upstream crop re-writes SAR to preserve DAR
+    # on anamorphic masters -> part ships 404:405 pixels, faces pinched at
+    # concat. Force square pixels as the terminal operation.
+    vf.append("setsar=1")
     af = []
     _retime = abs(speed - 1.0) > 0.01
     if _retime:
@@ -656,20 +718,28 @@ def _card_part(card_png, seconds, idx, parts_dir, fps):
     return out
 
 
-def extract_outro_stills(src, times, out_dir):
+def extract_outro_stills(src, times, out_dir, cx_list=None):
     """Grab single 9:16 cover-cropped frames of THIS movie at the times.
 
     The outro transitions must show real images of the film the Short just
     played (user spec), never stock cards. Cover-fit = scale to cover
-    V_W x V_H then center-crop: no distortion, full frame.
+    V_W x V_H then smart-crop: no distortion, full frame.
+    cx_list: optional per-still normalized x-centers (vf_framing.smart_x) so
+    the outro frames frame the SAME subject the scene framed, not a blind
+    center crop.
     """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    vf = ("scale=%d:%d:force_original_aspect_ratio=increase:flags=lanczos,"
-          "crop=%d:%d" % (V_W, V_H, V_W, V_H))
     files = []
     for i, t in enumerate(times or []):
         p = out_dir / ("outro_still_%02d.png" % i)
+        _cl = list(cx_list or [])
+        cx = min(max(float(_cl[i]) if i < len(_cl) else 0.5, 0.10), 0.90)
+        # SAR normalize (anamorphic masters squashed faces) + smart x-crop
+        vf = ("scale='trunc(iw*sar/2)*2':'ih',setsar=1,"
+              "scale=%d:%d:force_original_aspect_ratio=increase:flags=lanczos,"
+              "crop=%d:%d:x='trunc((iw-%d)*%.4f/2)*2'"
+              % (V_W, V_H, V_W, V_H, V_W, cx))
         cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
                "-ss", "%.3f" % float(t), "-i", str(src),
                "-frames:v", "1", "-vf", vf, str(p)]
@@ -679,10 +749,15 @@ def extract_outro_stills(src, times, out_dir):
 
 
 def render_outro_stills(stills, card_png, out_mp4, fps=30,
-                        still_seconds=1.2, xfade=0.6, card_seconds=3.0):
-    """Silent vertical outro: still -> still -> ... -> title card, cross-faded.
+                        still_seconds=1.2, xfade=0.6, card_seconds=3.0,
+                        music=None, music_skip=0.0):
+    """Vertical outro: still -> still -> ... -> title card, cross-faded.
 
-    Segments carry NO audio; append_outro() pads the main audio over it.
+    Segments carry NO audio; when `music` is given the SONG CONTINUES over
+    the outro (resumed at track position music_skip, i.e. exactly where the
+    main section left it) with a 1.2 s fade-out - the professional ending.
+    QA 2026-12-05: the old silent pad (append_outro apad) made every outro
+    sound like the video died before the song.
     """
     stills = [Path(s) for s in (stills or []) if Path(s).exists()]
     card_png = Path(card_png)
@@ -723,6 +798,35 @@ def render_outro_stills(stills, card_png, out_mp4, fps=30,
               "-c:v", "libx264", "-preset", "veryfast", "-crf", "17",
               "-pix_fmt", "yuv420p", "-r", str(fps), str(out_mp4)])
     C.must_run(cmd, capture=True, timeout=900)
+    # SONG CONTINUATION over the outro (never a dead ending): resume the
+    # track at music_skip (= music_start + main duration), fade out 1.2 s.
+    # Cosmetic step - on failure the (silent) outro still ships.
+    if music and Path(music).exists():
+        try:
+            dur = float(C.ffprobe(out_mp4).get("duration") or 0.0)
+            if dur > 0.5:
+                muxed = Path(out_mp4).with_name("outro_mus.mp4")
+                mcmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                        "-i", str(out_mp4),
+                        "-ss", "%.3f" % max(0.0, float(music_skip)),
+                        "-i", str(music),
+                        "-map", "0:v", "-map", "1:a",
+                        "-af", "aresample=48000,atrim=0:%.3f,"
+                               "afade=t=out:st=%.3f:d=1.2"
+                               % (dur, max(0.0, dur - 1.2)),
+                        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                        "-ar", "48000", "-ac", "2", "-t", "%.3f" % dur,
+                        str(muxed)]
+                C.must_run(mcmd, capture=True, timeout=600)
+                info = C.ffprobe(muxed)
+                if info.get("has_audio"):
+                    Path(out_mp4).unlink(missing_ok=True)
+                    muxed.rename(out_mp4)
+                    C.log("[outro] music bed resumed @%.1fs over %.1fs outro"
+                          % (float(music_skip), dur))
+        except Exception as exc:  # noqa: BLE001
+            C.log("[outro] music mux failed (%s) -> silent outro"
+                  % str(exc)[:140])
     return Path(out_mp4)
 
 
@@ -755,7 +859,18 @@ def append_outro(main_mp4, outro_mp4, out_mp4, fps=30):
                "[1:v]scale=%d:%d:force_original_aspect_ratio=increase:flags=lanczos,"
                "crop=%d:%d,setsar=1,fps=%s,format=yuv420p[n1];"
                "[n0][n1]concat=n=2:v=1:a=0[vout];" % (w, h, w, h, fps)])
-    if main_info.get("has_audio"):
+    main_dur = float(main_info.get("duration") or 0.0)
+    if out_info.get("has_audio"):
+        # OUTRO WITH ITS OWN MUSIC BED (QA 2026-12-05): apad used to fill the
+        # outro with SILENCE - a dead ending. Concat the real audio instead:
+        # main audio (trimmed to main video length) + outro bed, then pad.
+        achain = ("[0:a]aresample=48000,aformat=channel_layouts=stereo,"
+                  "atrim=0:%.3f,asetpts=PTS-STARTPTS[am0];"
+                  "[1:a]aresample=48000,aformat=channel_layouts=stereo,"
+                  "atrim=0:%.3f,asetpts=PTS-STARTPTS[am1];"
+                  "[am0][am1]concat=n=2:v=0:a=1,apad=whole_dur=%.3f[aout]"
+                  % (max(0.2, main_dur), max(0.2, total - main_dur), total))
+    elif main_info.get("has_audio"):
         achain = "[0:a]aresample=48000,apad=whole_dur=%.3f[aout]" % total
     else:
         achain = "anullsrc=r=48000:cl=stereo,atrim=0:duration=%.3f[aout]" % total
@@ -897,7 +1012,9 @@ def render_final_edit(src, shots, music, music_offset, out_mp4, fps=30,
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"] + inputs + [
         "-filter_complex", ";".join(fc),
         "-map", map_v, "-map", "[aout]",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+        # FINAL DELIVERY PASS: preset medium + CRF 19 (same rationale as
+        # render_final_movie - keep detail YouTube's re-encode can use).
+        "-c:v", "libx264", "-preset", "medium", "-crf", "19",
         "-pix_fmt", "yuv420p", "-r", str(fps),
         "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
         "-movflags", "+faststart", "-t", "%.3f" % total, str(out_mp4)]

@@ -281,13 +281,15 @@ def _transcribe_spans_into(transcript, res):
 def _scan_spans(duration, mv):
     """Feature-zone scan spans [(a, b), ...] for the FULL-MOVIE source.
 
-    The montage arc reads the MIDDLE of the film (act structure: setup,
-    midpoint reversal, climax), so the DSP scan samples the runtime between
-    the first/last ~3 min (trailers/credits) with evenly-spread spans whose
-    TOTAL decode time stays within max_source_decode_s - the same budget
-    the old head-scan had, just distributed across the whole film instead
-    of the first 25 minutes. vf_scenes._montage_candidates decodes ONLY
-    these spans (offset decode), never the 2-hour file.
+    v3.2 "READ THE WHOLE FILM": the picker must never pick blind. The scan
+    ALWAYS anchors the FIRST ACT (setup, right after the studio logos) and
+    the LAST ACT (climax/ending, just before the credits) - statistically
+    where a film's most striking moments live - then fills the middle with
+    evenly-spread spans. The old even-spread never sampled the ending act,
+    so peak scenes near the end were invisible to the picker (user: "il
+    prend jamais le bon moment... lire toute la video"). The TOTAL decode
+    time stays within max_source_decode_s; vf_scenes._montage_candidates
+    decodes ONLY these spans (offset decode), never the 2-hour file.
     """
     dur = max(0.0, float(duration or 0.0))
     head = min(180.0, dur * 0.05)
@@ -296,24 +298,42 @@ def _scan_spans(duration, mv):
     if hi - lo < 300.0:
         return [(0.0, dur)]                     # short source: scan it all
     budget = float(mv.get("max_source_decode_s", 1500.0))
-    n = 4
-    span_len = min(600.0, max(240.0, budget / n))
+    n = max(3, int(mv.get("scan_span_count", 5)))
+    span_len = min(420.0, max(240.0, budget / n))
     if span_len * n > budget:
-        # 240 s per-span floor can exceed the budget at n=4: drop spans,
-        # never decode more than max_source_decode_s of a 2-hour film.
+        # 240 s per-span floor can exceed the budget: drop spans, never
+        # decode more than max_source_decode_s of a 2-hour film.
         n = max(1, int(budget // span_len))
     usable = hi - lo
     if span_len * n > usable:
         n = max(1, int(usable // span_len))
-        if n < 1:
-            return [(lo, hi)]
-    step = (usable - span_len * n) / max(1, n - 1)
-    spans, a = [], lo
-    for _ in range(n):
-        b = min(a + span_len, hi)
-        spans.append((round(a, 1), round(b, 1)))
-        a = b + step
-    return spans
+        if n < 2:
+            # whole usable zone fits the decode budget -> scan it ALL
+            if usable <= max(span_len, budget):
+                return [(lo, hi)]
+            # budget too small for two spans: decode one budget-sized span
+            return [(lo, min(hi, lo + span_len))]
+    # anchored first act + last act, middle spans between them
+    first = (lo, lo + span_len)
+    last = (max(first[1] + 60.0, hi - span_len), hi)
+    if last[0] <= first[1] + 30.0:
+        return [(lo, hi)]                       # usable too short: one span
+    mids = []
+    nmid = max(0, n - 2)
+    mid_lo, mid_hi = first[1] + 60.0, last[0] - 60.0
+    if nmid > 0:
+        # never overlap the middle spans (a short film fits fewer of them)
+        nmid = min(nmid, int((mid_hi - mid_lo + 1.0) // span_len))
+    if nmid > 0 and mid_hi - mid_lo >= span_len:
+        if nmid == 1:
+            mids.append((round(mid_lo, 1), round(mid_lo + span_len, 1)))
+        else:
+            step = (mid_hi - mid_lo - span_len) / float(nmid - 1)
+            for i in range(nmid):
+                a = mid_lo + step * i
+                mids.append((round(a, 1),
+                             round(min(a + span_len, mid_hi), 1)))
+    return [first] + mids + [last]
 
 
 def run_pipeline(url, args, cfg, fallback_meta=None):
@@ -567,6 +587,18 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
              float(econf.get("saturation", 1.16)),
              float(econf.get("contrast", 1.05)),
              bool(econf.get("vignette", True))))
+    # SMART CROP: 9:16 window onto the faces (vf_framing) for the education
+    # path too - same anti-squash fix as the movie pipeline.
+    crop_x = None
+    if bool((cfg.get("movies") or {}).get("smart_crop", True)):
+        try:
+            import vf_framing as FR
+            crop_x = FR.smart_x(str(clip), 0.0, float(final_dur), n=3)
+            C.log("SMART CROP: %s"
+                  % ("x=%.2f" % crop_x if crop_x is not None
+                     else "center fallback"))
+        except Exception as exc:  # noqa: BLE001
+            C.log("[smart-crop] skipped (%s)" % str(exc)[:160])
     final = ED.render_final(clip, music, voice_path, outdir / "final_short.mp4",
                             final_dur, layout=args.layout, fps=args.fps,
                             orig_vol=args.original_volume, mus_vol=args.music_volume,
@@ -580,6 +612,7 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
                                 "saturation": float(econf.get("saturation", 1.16)),
                                 "contrast": float(econf.get("contrast", 1.05)),
                                 "vignette": bool(econf.get("vignette", True)),
+                                "crop_x": crop_x,
                             })
     C.log("Render OK: %s (%.1fs, voice %.1fs + %.2fs pad)"
           % (final, final_dur, voice_dur, end_pad))
@@ -815,6 +848,51 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
                                                   "dur": win["dur"]}, t0=0.0)
         final_dur = min(max(win["dur"], 20.0), args.max_sec)
 
+    # ---- SMART CROP (9:16 reframe onto FACES, not a blind center crop) ----
+    # QA 2026-12-05: the blind center crop cut faces in half whenever the
+    # subject stood off-center (the #1 "faces squeezed/cut" complaint).
+    # vf_framing samples frames across each shot, runs OpenCV Haar face
+    # detection (frontal + profile, saliency fallback), and stores the
+    # normalized crop center x in crop_x; vf_edit crops the FULL-HEIGHT
+    # 9:16 window there (faces always inside, nothing pinched).
+    if bool(mv.get("smart_crop", True)):
+        try:
+            import vf_framing as FR
+            probes = max(1, int(mv.get("smart_crop_probes", 2)))
+            if montage_shots:
+                n_ok = 0
+                for _sh in montage_shots:
+                    _x = FR.smart_x(str(src), float(_sh["src_start"]),
+                                    float(_sh["src_end"]), n=probes)
+                    if _x is not None:
+                        _sh["crop_x"] = round(float(_x), 3)
+                        n_ok += 1
+                C.log("SMART CROP: %d/%d shots re-framed onto faces"
+                      % (n_ok, len(montage_shots)))
+            else:
+                _x = FR.smart_x(str(src), float(win["start"]),
+                                float(win["end"]), n=max(3, probes))
+                if _x is not None:
+                    win["crop_x"] = round(float(_x), 3)
+                C.log("SMART CROP: window %s"
+                      % ("x=%.2f" % win["crop_x"] if _x is not None
+                         else "center fallback"))
+        except Exception as exc:  # noqa: BLE001
+            C.log("[smart-crop] skipped (%s)" % str(exc)[:160])
+
+    # Music must ALSO cover the appended outro (stills x-fade + card):
+    # underestimate the outro and the song dies before the card.
+    outro_est = 0.0
+    if wants_outro and not montage_shots:
+        # REAL outro length (QA 2026-12-05, xfade chain): every still is
+        # visible `still_s` (the xfade OVERLAPS, it does not add), then the
+        # card lives `card_s` and the LAST xfade adds `xfade_s`:
+        #   n*still_s + card_s + xfade_s   (not n*(still_s+xfade_s)+card_s)
+        outro_est = (int(mv.get("outro_stills", 3) or 0)
+                     * float(mv.get("outro_still_seconds", 1.2))
+                     + float(mv.get("outro_xfade", 0.6))
+                     + card_sec)
+
     # BACKGROUND SONG (same contract as education: trending -> built -> path).
     # In movie mode the bed is DUCKED under the original audio (mus_vol low).
     music = None
@@ -826,9 +904,9 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
             import vf_trending_music as TM
             picked = TM.get_music_for_run(cfg, vf_config.ROOT,
                                           need_seconds=((final_dur + card_sec + 1.0)
-                                                        if (montage_shots
-                                                            or wants_outro)
-                                                        else (final_dur + 1.0)))
+                                                        if montage_shots
+                                                        else (final_dur
+                                                              + outro_est + 1.0)))
             if picked:
                 local = outdir / ("music_track" + Path(picked["path"]).suffix)
                 shutil.copyfile(picked["path"], local)
@@ -844,9 +922,13 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     if music is None and (args.music == "trending" or args.music == "built"):
         music = str(outdir / "music.wav")
         bed_len = final_dur + 2.0
-        if montage_shots or wants_outro:
-            # Cover the appended outro too (stills x-fade + title card).
+        if montage_shots:
             bed_len = final_dur + card_sec + 2.0
+        elif wants_outro:
+            # Cover the appended outro too (stills x-fade + title card):
+            # the built bed must outlast the FULL outro or the song dies
+            # before the card (the exact "dead ending" complaint).
+            bed_len = final_dur + outro_est + 2.0
         MU.generate(bed_len, music)
     elif music is None and args.music and Path(args.music).exists():
         music = args.music
@@ -909,6 +991,60 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
             sync_qa = {"free_running": True, "reason": "no stable tempo"}
     elif montage_shots:
         sync_qa = {"free_running": True, "reason": "no music"}
+    elif music and win.get("cuts"):
+        # SINGLE-WINDOW BEAT LOCK: the fallback scene keeps its internal
+        # punch cuts, so snap THEM onto the music grid too. Same contract as
+        # the montage path (vf_beats.choose_offset): timeline t plays track
+        # t + offset, so mus_start=offset makes every cut land on a beat.
+        import vf_beats as BE
+        import numpy as np
+        try:
+            binfo = BE.analyze_track(music, max_seconds=150)
+            if not binfo.get("lag"):
+                sync_qa = {"free_running": True, "reason": "no stable tempo"}
+            else:
+                beats = np.array(sorted(binfo["beats"]))
+                off, _err = BE.choose_offset(
+                    beats, [float(c) for c in win["cuts"]])
+                if not off:
+                    sync_qa = {"free_running": True,
+                               "reason": "no offset found"}
+                else:
+                    music_offset = float(off)
+                    half = float(binfo["lag"]) / 2.0
+                    nodes = np.concatenate([beats, beats + half])
+                    q = []
+                    for c in (win.get("cuts") or []):
+                        qt = (float(nodes[int(np.argmin(
+                            np.abs(nodes - (float(c) + music_offset))))])
+                            - music_offset)
+                        if 1.0 < qt < float(win["dur"]) - 1.0:
+                            q.append(round(qt, 2))
+                    if not q:
+                        sync_qa = {"free_running": True,
+                                   "reason": "quantize empty"}
+                    else:
+                        win["cuts"] = sorted(set(q))
+                        d_half = [float(np.min(np.abs(
+                            nodes - (float(c) + music_offset))))
+                            for c in win["cuts"]]
+                        sync_qa = {
+                            "bpm": round(float(binfo["bpm"]), 1),
+                            "offset_s": round(music_offset, 3),
+                            "n_cuts": len(win["cuts"]),
+                            "mean_err_halfbeat_ms": round(
+                                float(np.mean(d_half)) * 1000.0, 1),
+                            "free_running": False}
+                        # render_final_movie reads mus_start=music_start:
+                        # repoint it so the beat grid actually aligns.
+                        music_start = music_offset
+                        C.log("BEAT LOCK (single-window): offset %.2fs | "
+                              "%d cuts on grid | err(half-beat) %.0fms"
+                              % (music_offset, len(win["cuts"]),
+                                 sync_qa["mean_err_halfbeat_ms"]))
+        except Exception as exc:  # noqa: BLE001
+            sync_qa = {"free_running": True,
+                       "reason": "beat lock failed (%s)" % str(exc)[:80]}
 
     # MONTAGE DIALOGUE SUBTITLES (pro standard): word-timed captions on the
     # spoken extract, mapped onto the FINAL (beat-locked) timeline - built
@@ -964,18 +1100,49 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
             if out_times:
                 C.log("OUTRO: %d real-frame stills -> x-fade -> title card"
                       % len(out_times))
+                # SMART-CROP the stills onto the same subject the scene
+                # framed (out_times are ABSOLUTE film times: -ss on src,
+                # so smart_x runs on the source at each time).
+                import vf_framing as FR
+                cx_list = []
+                for t in out_times:
+                    try:
+                        cx_list.append(FR.smart_x(str(src), float(t), n=1)
+                                       or 0.5)
+                    except Exception:  # noqa: BLE001
+                        cx_list.append(0.5)
                 stills = ED.extract_outro_stills(src, out_times,
-                                                 outdir / "outro_stills")
+                                                 outdir / "outro_stills",
+                                                 cx_list=cx_list)
                 card_name = re.sub(r"[^A-Za-z0-9 :'&-]", "",
                                    (movie.get("title") or "")).upper().strip()
                 ED.render_outro_card(card_name[:22] or "THE EDIT",
                                      outdir / "card.png", fonts_dir)
+                # SONG CONTINUATION: the outro muxes the bed resumed at
+                # music_start + final_dur (exactly where the main section
+                # left it), clamped so the track actually covers the outro -
+                # never a dead ending again.
+                mus_skip = max(0.0, float(music_start) + float(final_dur))
+                # Same real-length formula as outro_est above:
+                # n*still_s + card_s + xfade_s.
+                out_est = (len(out_times)
+                           * float(mv.get("outro_still_seconds", 1.2))
+                           + float(mv.get("outro_xfade", 0.6))
+                           + card_sec)
+                if music:
+                    try:
+                        t_dur = float(C.ffprobe(music).get("duration") or 0.0)
+                    except Exception:  # noqa: BLE001
+                        t_dur = 0.0
+                    if t_dur > 0.0 and mus_skip + out_est > t_dur:
+                        mus_skip = max(0.0, t_dur - out_est - 0.5)
                 ED.render_outro_stills(
                     stills, outdir / "card.png", outdir / "outro.mp4",
                     fps=args.fps,
                     still_seconds=float(mv.get("outro_still_seconds", 1.2)),
                     xfade=float(mv.get("outro_xfade", 0.6)),
-                    card_seconds=card_sec)
+                    card_seconds=card_sec,
+                    music=music, music_skip=mus_skip)
                 outro_mp4 = str(outdir / "outro.mp4")
         except Exception as exc:  # noqa: BLE001
             C.log("[outro] build failed (%s) -> plain clip" % str(exc)[:160])
@@ -1044,7 +1211,17 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
                                       mus_start=music_start,
                                       mus_fade_in=float(mconf.get("fade_in_s", 1.0)),
                                       mus_fade_out=float(mconf.get("fade_out_s", 2.0)),
-                                      brand=brand)
+                                      brand=brand,
+                                      # grade + smart crop_x (vf_framing) for
+                                      # the single-window path too: same look
+                                      # and same face-framing as the montage.
+                                      effects={
+                                          "saturation": float(
+                                              mv.get("grade_saturation", 1.15)),
+                                          "contrast": float(
+                                              mv.get("grade_contrast", 1.06)),
+                                          "vignette": True,
+                                          "crop_x": win.get("crop_x")})
         if outro_mp4:
             with_outro = outdir / "final_with_outro.mp4"
             # append_outro est auto-reparateur (inputs normalises) et ne peut
@@ -1098,7 +1275,7 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     sync_report = ({"engine": "montage-beat-locked", "qa": sync_qa,
                     "words": 0}
                    if montage_shots else
-                   {"engine": "movie-original-audio", "qa": {},
+                   {"engine": "movie-original-audio", "qa": sync_qa,
                     "words": len(cap_words)})
     production = {
         "video_path": str(Path(final).resolve()),
