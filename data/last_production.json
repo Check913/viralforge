@@ -1,42 +1,44 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/yazwABLLEhg/final_with_outro.mp4",
-  "title": "Did The Super Mario Galaxy Movie reveal the secret ending? 🌟",
-  "description": "Watch the ultimate space adventure unfold in stunning detail.\n\nMario takes on a cosmic journey across the galaxy to save the day in high definition.\n\nSubscribe for more epic movie scenes!\n#shorts #supermario #familyadventure\n\nSource video: \"The Super Mario Galaxy Movie 2026 Full Movie ||4K ULTRA HD|| ENGLISH 2026 | Family/Adventure Movie |\" (TheBossM7) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/final_with_outro.mp4",
+  "title": "Spider Man Brand New Day: Is Peter becoming the Punisher?",
+  "description": "Discover how Peter Parker handles the brutal reality of street-level justice.\nWatch what happens when the Punisher and Hulk change the rules for Spider-Man.\nWho was your favorite character in this scene? Let us know below!\n#shorts #SpiderMan #Punisher\n\nSource video: \"Spider Man : Brand New Day | 2026 Full Movie\" (Neliplay Studio) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "The Super Mario Galaxy Movie",
-    "Super Mario movie 2026",
-    "Mario Galaxy adventure",
-    "family movie clips",
-    "Mario space journey",
-    "animated adventure movie",
-    "Nintendo movie 2026",
-    "Mario 4K ultra HD"
+    "Spider Man Brand New Day",
+    "Spider Man 2026",
+    "Frank Castle",
+    "the Punisher",
+    "Peter Parker",
+    "Marvel street level",
+    "Hulk action",
+    "mystery box storytelling",
+    "superhero morals",
+    "Spider Man movie scene"
   ],
-  "comment": "What was your favorite part of this cosmic adventure? 🍄",
+  "comment": "Do you think Peter should have crossed the line like the Punisher did?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/yazwABLLEhg/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=yazwABLLEhg",
-  "source_title": "The Super Mario Galaxy Movie 2026 Full Movie ||4K ULTRA HD|| ENGLISH 2026 | Family/Adventure Movie |",
-  "source_channel": "TheBossM7",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=ZhCwgcEZQL4",
+  "source_title": "Spider Man : Brand New Day | 2026 Full Movie",
+  "source_channel": "Neliplay Studio",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "The Super Mario Galaxy Movie 2026 Full Movie ||4K ULTRA HD|| ENGLISH 2026 | Family/Adventure Movie |",
+  "movie": "Spider Man : Brand New Day | 2026 Full Movie",
   "scene": {
-    "start": 5275.7,
-    "end": 5320.7,
+    "start": 7276.8,
+    "end": 7321.8,
     "dur": 45.0,
     "cuts": [],
-    "score": 48.5
+    "score": 77.8
   },
   "moment": {
-    "start": 5275.7,
+    "start": 7276.8,
     "dur": 45.0
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/yazwABLLEhg/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/thumb.png",
   "sync_report": {
     "engine": "movie-original-audio",
     "qa": {},
-    "words": 0
+    "words": 121
   },
   "music": {
     "source": "built-in synth",
@@ -44,5 +46,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 52.2,
-  "created_at": "2026-12-05T19:44:53Z"
+  "created_at": "2026-12-05T20:54:19Z"
 }
