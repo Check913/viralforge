@@ -1,18 +1,8 @@
 {
-  "ts": 1796419211.3451846,
+  "ts": 1796455680.2113714,
   "region": "US",
-  "generated_at": "2026-12-04T21:20:11Z",
+  "generated_at": "2026-12-05T07:28:00Z",
   "movies": [
-    {
-      "title": "You Can See Everything",
-      "sources": [
-        "bom",
-        "news"
-      ],
-      "score": 50.0,
-      "bom_rank": 4,
-      "news_hits": 2
-    },
     {
       "title": "The Hunger Games: Sunrise on the Reaping",
       "sources": [
@@ -28,6 +18,16 @@
       ],
       "score": 46.0,
       "bom_rank": 2
+    },
+    {
+      "title": "You Can See Everything",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 46.0,
+      "bom_rank": 4,
+      "news_hits": 1
     },
     {
       "title": "Godzilla Minus Zero",
@@ -100,6 +100,16 @@
       "bom_rank": 10
     },
     {
+      "title": "Spider-Man: Brand New Day",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 30.0,
+      "bom_rank": 12,
+      "news_hits": 1
+    },
+    {
       "title": "Practical Magic 2",
       "sources": [
         "bom"
@@ -108,12 +118,14 @@
       "bom_rank": 11
     },
     {
-      "title": "Spider-Man: Brand New Day",
+      "title": "Michael",
       "sources": [
-        "bom"
+        "bom",
+        "news"
       ],
-      "score": 26.0,
-      "bom_rank": 12
+      "score": 24.0,
+      "bom_rank": 21,
+      "news_hits": 4
     },
     {
       "title": "Moana",
@@ -162,16 +174,6 @@
       ],
       "score": 12.0,
       "bom_rank": 19
-    },
-    {
-      "title": "Michael",
-      "sources": [
-        "bom",
-        "news"
-      ],
-      "score": 12.0,
-      "bom_rank": 21,
-      "news_hits": 1
     },
     {
       "title": "Star Wars: The Mandalorian and Grogu",
