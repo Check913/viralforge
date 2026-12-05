@@ -1,43 +1,42 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/T16Bnml62iQ/final_with_outro.mp4",
-  "title": "The Backrooms (2023) bacterial infection escape 😱",
-  "description": "Escape the infected nightmare before it spreads to the real world.\n\nThey claim the bacterial infection means nobody can leave alive.\n\nWatch till the end to see if they make it out.\n\n#shorts #thebackrooms #horror\n\nSource video: \"The Backrooms (2023) | Full Horror Movie\" (Stromedy) - watch the full video on YouTube.\n— WONDARIUM",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/yazwABLLEhg/final_with_outro.mp4",
+  "title": "The Super Mario Galaxy Movie 2026: Did you see this? 🍄",
+  "description": "The ultimate adventure begins in 4K ultra HD.\nWatch the journey unfold in this epic scene.\nSubscribe for more family movie clips!\n#shorts #SuperMarioGalaxy #AdventureMovie\n\nSource video: \"The Super Mario Galaxy Movie 2026 Full Movie ||4K ULTRA HD|| ENGLISH 2026 | Family/Adventure Movie |\" (TheBossM7) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "The Backrooms 2023 Full Horror Movie",
-    "The Backrooms movie",
-    "horror movie clips",
-    "scary scenes",
-    "bacterial infection",
-    "survival horror",
-    "indie horror film",
-    "movie moments",
-    "thriller"
+    "The Super Mario Galaxy Movie 2026",
+    "Super Mario Galaxy Movie",
+    "family adventure movie",
+    "Mario 4K movie",
+    "English family movie",
+    "Mario 2026",
+    "adventure film",
+    "Super Mario movie clips"
   ],
-  "comment": "Would you try to escape the Cheerio Monster?",
+  "comment": "What was your favorite part of this epic Mario adventure scene? 🍄",
   "packaging_engine": "llm",
-  "caption_srt": "output/T16Bnml62iQ/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=T16Bnml62iQ",
-  "source_title": "The Backrooms (2023) | Full Horror Movie",
-  "source_channel": "Stromedy",
-  "channel": "WONDARIUM",
+  "caption_srt": "output/yazwABLLEhg/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=yazwABLLEhg",
+  "source_title": "The Super Mario Galaxy Movie 2026 Full Movie ||4K ULTRA HD|| ENGLISH 2026 | Family/Adventure Movie |",
+  "source_channel": "TheBossM7",
+  "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "The Backrooms (2023) | Full Horror Movie",
+  "movie": "The Super Mario Galaxy Movie 2026 Full Movie ||4K ULTRA HD|| ENGLISH 2026 | Family/Adventure Movie |",
   "scene": {
-    "start": 3512.1,
-    "end": 3557.1,
+    "start": 5341.7,
+    "end": 5386.7,
     "dur": 45.0,
     "cuts": [],
-    "score": 72.3
+    "score": 49.9
   },
   "moment": {
-    "start": 3512.1,
+    "start": 5341.7,
     "dur": 45.0
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/T16Bnml62iQ/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/yazwABLLEhg/thumb.png",
   "sync_report": {
     "engine": "movie-original-audio",
     "qa": {},
-    "words": 90
+    "words": 0
   },
   "music": {
     "source": "built-in synth",
@@ -45,5 +44,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 52.2,
-  "created_at": "2026-12-05T15:07:20Z"
+  "created_at": "2026-12-05T15:39:42Z"
 }
