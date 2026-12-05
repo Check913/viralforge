@@ -1,0 +1,171 @@
+# Generation ViralForge declenchee par le bouton /generate (via tg-poller)
+# ou a la main (workflow_dispatch). Pipeline complet SANS AUCUNE publication,
+# puis envoi de la VIDEO + miniature + metadata sur Telegram.
+#
+# Différences vs l'ancien tg-commander.yml :
+#   - le poll Telegram vit dans tg-poller.yml (daemon temps reel) : ce
+#     workflow ne poll plus, il produit et envoie ;
+#   - chat_id est passe par le poller (input) -> la video arrive dans le chat
+#     qui a demande, meme si le secret VF_TG_CHAT pointe ailleurs ;
+#   - l'envoi Telegram est STRICT : si la video ne part pas, le run est ROUGE
+#     et l'alerte explicite part sur Telegram (plus jamais un run vert sans
+#     video) ;
+#   - offset Telegram : appartient au poller (aucun commit tg_state ici).
+name: tg-generate
+
+on:
+  workflow_dispatch:
+    inputs:
+      chat_id:
+        description: "Chat Telegram demandeur (vide = secret VF_TG_CHAT)"
+        type: string
+        default: ""
+
+concurrency:
+  group: tg-generate
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    # CI-measured : setup + decouverte ~66 min, puis download 1080p + ASR +
+    # scan scenes + rendu ~25 min -> 120 min laisse ~30 min de marge.
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installer ffmpeg + polices
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fontconfig fonts-liberation
+          fc-cache -f
+
+      - name: Installer les dependances Python
+        run: |
+          pip install -r requirements.txt
+          pip install bgutil-ytdlp-pot-provider
+          pip install --force-reinstall "yt-dlp[default] @ https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt-dlp.tar.gz"
+          python -m yt_dlp --version
+
+      - name: Installer Deno (runtime JS pour le challenge de yt-dlp)
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Restaurer le cache du fournisseur PO Token (bgutil)
+        uses: actions/cache@v4
+        with:
+          path: bgutil-pot
+          key: bgutil-pot-v1-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            bgutil-pot-v1-${{ runner.os }}-
+
+      - name: Construire le fournisseur PO Token (bgutil)
+        run: |
+          if [ -d bgutil-pot/server/build ] || [ -d bgutil-pot/server/dist ]; then
+            echo "bgutil deja construit (cache restaure)"
+          else
+            rm -rf bgutil-pot
+            git clone --depth 1 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git bgutil-pot
+            cd bgutil-pot/server && npm ci --silent && npx tsc
+          fi
+          echo "VF_POT_SERVER_HOME=$GITHUB_WORKSPACE/bgutil-pot/server" >> "$GITHUB_ENV"
+
+      - name: Restaurer les cookies YouTube (optionnel)
+        env:
+          YT_COOKIES_B64: ${{ secrets.YT_COOKIES_B64 }}
+        run: |
+          if [ -n "$YT_COOKIES_B64" ]; then
+            echo "$YT_COOKIES_B64" | base64 -d > cookies.txt
+            echo "YT_COOKIES_FILE=$GITHUB_WORKSPACE/cookies.txt" >> "$GITHUB_ENV"
+          else
+            echo "Pas de secret YT_COOKIES_B64 -> mode anonyme (PO token + echelle de clients)"
+          fi
+
+      - name: Prevenir que la production est lancee
+        env:
+          VF_TG_TOKEN: ${{ secrets.VF_TG_TOKEN }}
+          TG_CHAT_OVERRIDE: ${{ inputs.chat_id }}
+          VF_TG_CHAT: ${{ secrets.VF_TG_CHAT }}
+        run: python vf_tg_manual.py --notify "🔧 Production lancee (demande via /generate). Aucune publication sur la chaine. Prochain message = la video (~25-55 min) ou une alerte."
+
+      - name: Cerveau (apprendre des top Shorts + de nos videos)
+        continue-on-error: true
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python vf_learn.py
+
+      - name: Fallback LLM local (Ollama, open weights)
+        continue-on-error: true
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          nohup ollama serve >/tmp/ollama.log 2>&1 &
+          for i in $(seq 1 15); do
+            curl -sf http://127.0.0.1:11434/ >/dev/null 2>&1 && break
+            sleep 2
+          done
+          for i in 1 2 3; do
+            ollama pull gemma3:4b && break
+            echo "pull retry $i"; sleep 15
+          done
+          ollama list | grep -q gemma3:4b \
+            || echo "WARN: gemma3:4b absent -> packaging heuristique ce run"
+
+      - name: Generer la video demandee (SANS publication)
+        env:
+          PYTHONIOENCODING: utf-8
+          PYTHONUNBUFFERED: "1"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python bot.py --auto --out output --publish defer
+
+      # ENVOI STRICT : si la video ne part pas (fichier absent, >50 Mo non
+      # compressible, API en echec), ce step est ROUGE -> l'alerte ci-dessous
+      # part sur Telegram. Le silence n'est plus possible.
+      - name: "Envoyer la video par Telegram (publication : NON)"
+        env:
+          VF_TG_TOKEN: ${{ secrets.VF_TG_TOKEN }}
+          TG_CHAT_OVERRIDE: ${{ inputs.chat_id }}
+          VF_TG_CHAT: ${{ secrets.VF_TG_CHAT }}
+          PYTHONIOENCODING: utf-8
+        run: |
+          python vf_tg_manual.py --produced-only --note "GENERE SUR DEMANDE via /generate — NON publie sur la chaine (aucune trace sur YouTube)."
+
+      - name: Alerte si la video n'a pas etre envoyee
+        if: failure() || cancelled()
+        env:
+          VF_TG_TOKEN: ${{ secrets.VF_TG_TOKEN }}
+          TG_CHAT_OVERRIDE: ${{ inputs.chat_id }}
+          VF_TG_CHAT: ${{ secrets.VF_TG_CHAT }}
+        run: python vf_tg_manual.py --alert "La generation demandee via /generate a ECHOUE ou la video n'a pas pu etre envoyee — aucun fichier recu (voir logs Actions tg-generate)."
+
+      - name: Commiter l'etat du bot (memoire anti-reuse)
+        if: always()
+        run: |
+          git config user.name "viralforge-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Etat inchange"
+          else
+            git commit -m "etat du bot (generate): $(date -u '+%Y-%m-%d %H:%M UTC')"
+          fi
+          ok=0
+          for i in 1 2 3 4 5; do
+            if git pull --rebase --autostash -X theirs origin main \
+               && git push origin HEAD:main; then
+              ok=1; break
+            fi
+            echo "Race push (essai $i/5) -> nouvelle tentative"
+            sleep $((i * 5))
+          done
+          if [ "$ok" -ne 1 ]; then
+            echo "WARN: push de l'etat echoue apres retries"
+          fi

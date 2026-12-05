@@ -124,10 +124,17 @@ def _fmt_metadata(meta, note):
     return "\n".join(lines)
 
 
+def target_chat():
+    """Chat destinataire : override explicite (input chat_id du poller)
+    sinon secret VF_TG_CHAT."""
+    return (os.environ.get("TG_CHAT_OVERRIDE", "").strip()
+            or os.environ.get("VF_TG_CHAT", "").strip())
+
+
 def send_manual_package(video_path, meta, token=None, chat=None):
     """Envoie video + miniature + metadata. Retourne un dict de rapport."""
     token = token or os.environ.get("VF_TG_TOKEN", "")
-    chat = chat or os.environ.get("VF_TG_CHAT", "")
+    chat = chat or target_chat()
     if not token or not chat:
         return {"ok": False, "reason": "VF_TG_TOKEN/VF_TG_CHAT absents"}
 
@@ -175,7 +182,7 @@ def send_manual_package(video_path, meta, token=None, chat=None):
 def send_failure_alert(subject, detail, token=None, chat=None):
     """Alerte texte simple (sans video)."""
     token = token or os.environ.get("VF_TG_TOKEN", "")
-    chat = chat or os.environ.get("VF_TG_CHAT", "")
+    chat = chat or target_chat()
     if not token or not chat:
         return {"ok": False, "reason": "VF_TG_TOKEN/VF_TG_CHAT absents"}
     n = _send_text(token, chat, "ALERTE ViralForge : %s\n\n%s" % (subject,
@@ -212,14 +219,14 @@ def fallback_from_state(root=None, ignore_pending=False, note=""):
 
     video = meta.get("video_path") or ""
     if not video or not Path(video).exists():
-        cands = sorted((root / "output").glob("**/final_short.mp4"),
+        cands = sorted((root / "output").glob("**/final*.mp4"),
                        key=lambda p: p.stat().st_mtime, reverse=True)
         video = str(cands[0]) if cands else ""
     if not video or not Path(video).exists():
         # Video absente du runner : on envoie quand meme les metadata pour
         # que l'exploitant sache ce qui devait etre publie et quand.
         n = _send_text(os.environ.get("VF_TG_TOKEN", ""),
-                       os.environ.get("VF_TG_CHAT", ""),
+                       target_chat(),
                        _fmt_metadata(meta, note or ("NOTE : fichier video "
                                           "introuvable sur ce runner (job "
                                           "mort avant production).")))
@@ -233,6 +240,12 @@ def fallback_from_state(root=None, ignore_pending=False, note=""):
 
 def main(argv=None):
     argv = argv if argv is not None else sys.argv[1:]
+    if "--notify" in argv:  # message d'information simple (non bloquant)
+        i = argv.index("--notify")
+        txt = argv[i + 1] if i + 1 < len(argv) else "notification"
+        n = _send_text(os.environ.get("VF_TG_TOKEN", ""), target_chat(), txt)
+        print(json.dumps({"ok": n > 0, "messages": n}))
+        sys.exit(0)
     alert = "--alert" in argv
     subject = "cycle echoue"
     if alert and len(argv) > 1:
@@ -242,11 +255,12 @@ def main(argv=None):
         i = argv.index("--note")
         if i + 1 < len(argv):
             note = argv[i + 1]
+    strict = "--produced-only" in argv  # mode /generate : echec = run ROUGE
     try:
         if alert:
             rep = send_failure_alert(subject, "Voir les logs GitHub Actions "
                                               "du depot viralforge.")
-        elif "--produced-only" in argv:
+        elif strict:
             # Mode /generate : uniquement la DERNIERE production, sans le
             # contrat de publication en cours (aucun melange de metadata).
             rep = fallback_from_state(ignore_pending=True, note=note)
@@ -257,6 +271,11 @@ def main(argv=None):
         print("fallback Telegram en echec (non bloquant):\n"
               + traceback.format_exc())
         rep = {"ok": False}
+    if strict and not rep.get("video_sent"):
+        # INCIDENT novembre : sortie toujours 0 = run vert sans video.
+        # Desormais : video non envoyee -> exit 1 -> l'etape Alerte previent
+        # l'exploitant sur Telegram. Le run doit reflechir la realite.
+        sys.exit(1)
     sys.exit(0)
 
 

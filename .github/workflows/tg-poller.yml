@@ -1,0 +1,78 @@
+# Daemon Telegram de ViralForge : capte le bouton /generate en TEMPS REEL.
+#
+# POURQUOI CE WORKFLOW EXISTE (incident decembre) : le cron */5 de
+# tg-commander etait etrangle par GitHub (2-3 runs/jour au lieu de 288) ->
+# les /generate restaient sans reponse pendant des heures puis expiraient
+# (retention Telegram 24 h). Ce daemon fait du long-poll getUpdates en
+# continu (~4 h 30 par run) : le bouton est capture en quelques SECONDES.
+#
+# Couverture continue 24/7 :
+#   1. le daemon, en fin de vie, relance tg-poller.yml lui-meme
+#      (relai chaine, workflow_dispatch = jamais etrangle) ;
+#   2. cron de veille toutes les 3 h : si le relai chaine est mort, le
+#      daemon repart seul (delai max ~3 h en cas de double panne) ;
+#   3. la releve se fait SANS chevauchement (concurrency, cancel-in-progress
+#      false) et l'offset persiste dans tg_state/ (commite immediatement
+#      apres chaque commande captee + flush final).
+#
+# Quand /generate est capte : accuse de reception immediate, offset commite
+# AVANT le dispatch (jamais de generation en double), puis tg-generate.yml
+# est lance avec le chat demandeur. Le pipeline complet et l'envoi de la
+# video se font dans tg-generate.yml (le daemon continue d'ecouter pendant
+# la production).
+name: tg-poller
+
+on:
+  schedule:
+    # veille : toutes les 3 h (le relai chaine est le chemin principal)
+    - cron: "23 */3 * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: tg-poller
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  daemon:
+    runs-on: ubuntu-latest
+    # echeance interne 270 min -> 330 min de timeout = 60 min de marge
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Daemon long-poll Telegram (capture /generate en temps reel)
+        env:
+          VF_TG_TOKEN: ${{ secrets.VF_TG_TOKEN }}
+          VF_TG_CHAT: ${{ secrets.VF_TG_CHAT }}
+          VF_POLL_DEADLINE_MIN: "270"
+          GH_TOKEN: ${{ github.token }}
+          PYTHONIOENCODING: utf-8
+          PYTHONUNBUFFERED: "1"
+        run: python tg_poll.py --daemon
+
+      - name: Commiter l'offset Telegram (flush final)
+        if: always()
+        run: |
+          git config user.name "viralforge-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p tg_state
+          git add -f tg_state 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Offset inchange"
+          else
+            git commit -m "tg offset $(date -u '+%Y-%m-%d %H:%M UTC')"
+          fi
+          ok=0
+          for i in 1 2 3; do
+            if git pull --rebase --autostash -X theirs origin main \
+               && git push origin HEAD:main; then
+              ok=1; break
+            fi
+            echo "Race push (essai $i/3) -> nouvelle tentative"
+            sleep $((i * 5))
+          done
+          if [ "$ok" -ne 1 ]; then echo "WARN: push offset rate (retente au prochain run)"; fi
