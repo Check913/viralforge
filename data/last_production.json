@@ -1,43 +1,44 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/NnjSc0yHCrc/final_with_outro.mp4",
-  "title": "How did STREET FIGHTERS end like this? 🤯",
-  "description": "Did they just ruin everything in STREET FIGHTERS - Martial Arts Brothers vs Mafia from Future (1994)? Watch what happens when the brothers realize they are finished. Drop a like if you love retro martial arts action!\n#shorts #martialarts #actionmovie\n\nSource video: \"STREET FIGHTERS - Martial Arts Brothers vs Mafia from Future (1994)\" (Cinéma Cinémas) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/final_with_outro.mp4",
+  "title": "Michael Jackson - Moonwalker: Did he really have a shrine? 👑",
+  "description": "Unveiling the icon's private world and record-breaking legacy.\n\nWitness the shrine to Elizabeth Taylor inside his Encino home and his historic achievements.\n\nWhat is your favorite Michael Jackson album of all time?\n#shorts #michaeljackson #moonwalker\n\nSource video: \"Michael Jackson - Moonwalker (Full Movie)\" (Michael Jackson (fan account)) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "STREET FIGHTERS - Martial Arts Brothers vs Mafia from Future (1994)",
-    "martial arts brothers",
-    "mafia from future",
-    "retro action movie",
-    "90s action films",
-    "classic martial arts",
-    "street fighters movie",
-    "vintage action",
-    "cult classics"
+    "Michael Jackson Moonwalker",
+    "Michael Jackson",
+    "Moonwalker Full Movie",
+    "Thriller album",
+    "Bad album",
+    "Elizabeth Taylor shrine",
+    "Encino home",
+    "Guinness World Records",
+    "music history",
+    "pop icon"
   ],
-  "comment": "Would you trust your brother in a fight against the future mafia? 🤔",
+  "comment": "Which of his record-breaking albums is your all-time favorite? 🎶",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/NnjSc0yHCrc/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=NnjSc0yHCrc",
-  "source_title": "STREET FIGHTERS - Martial Arts Brothers vs Mafia from Future (1994)",
-  "source_channel": "Cinéma Cinémas",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=LhUVuGC62q8",
+  "source_title": "Michael Jackson - Moonwalker (Full Movie)",
+  "source_channel": "Michael Jackson (fan account)",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "STREET FIGHTERS - Martial Arts Brothers vs Mafia from Future (1994)",
+  "movie": "Michael Jackson - Moonwalker (Full Movie)",
   "scene": {
-    "start": 5309.28,
-    "end": 5354.28,
+    "start": 380.0,
+    "end": 425.0,
     "dur": 45.0,
     "cuts": [],
-    "score": 90.0
+    "score": 7.4
   },
   "moment": {
-    "start": 5309.28,
+    "start": 380.0,
     "dur": 45.0
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/NnjSc0yHCrc/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/thumb.png",
   "sync_report": {
     "engine": "movie-original-audio",
     "qa": {},
-    "words": 105
+    "words": 96
   },
   "music": {
     "source": "built-in synth",
@@ -45,5 +46,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 52.2,
-  "created_at": "2026-12-06T09:53:19Z"
+  "created_at": "2026-12-06T12:10:44Z"
 }
