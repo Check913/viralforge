@@ -230,6 +230,39 @@
      "Pentatonix"
     ]
    }
+  },
+  {
+   "ts": "2026-12-06T18:14:47Z",
+   "stats": {
+    "n": 79,
+    "title_len_median": 52,
+    "title_len_p10": 30,
+    "title_len_p90": 75,
+    "emoji_rate": 0.8,
+    "question_rate": 0.04,
+    "number_rate": 0.35,
+    "durations_median": 41,
+    "top_openers": [
+     "did",
+     "the",
+     "100",
+     "3",
+     "pentatonix",
+     "how",
+     "101",
+     "crazy"
+    ],
+    "top_channels": [
+     "Sleepy Science Channel",
+     "Sleepy Science ",
+     "List 25",
+     "SciShow Kids",
+     "BRIGHT SIDE",
+     "Sci Facts Info",
+     "Pentatonix",
+     "Dr Andrawis"
+    ]
+   }
   }
  ],
  "titles": [
@@ -274,6 +307,7 @@
   "6 Amazing Scientific Facts of the Bible | Proof for God",
   "90 Facts You Never Knew You Wanted to Know",
   "A 6-Year-Old Girl Predicted a CEO's Death-But Had No Idea He Was Her Real Dad! #drama #shortdrama",
+  "A Bird Got Sheldon This Emotional?! | THE BIG BANG THEORY S5 E6–10 Reaction – First Time Watching",
   "A Jobless Man Meets His Online Date—A Beijing Heiress Arrives with Millions to Marry Him!",
   "A Solid 15 Minutes Of Science Facts (w/ Mark Rober & More!)",
   "A Solid 20 Minutes of Useless Science Facts (ft. Hank Green & More!)",
@@ -290,6 +324,7 @@
   "Cool Facts About Bats | Things You Wanna Know",
   "Crazy Facts about the Human Body for Kids! 🧠 | Colossal Questions | Science for Kids 🧬",
   "Crazy Things Science Still Can't Explain",
+  "Create A Faceless Space Facts Channel By Using Free AI Tools!",
   "DID YOU KNOW 2025",
   "DID YOU KNOW 2026",
   "Did You Know (feat. Debbie Winans)",
@@ -310,6 +345,7 @@
   "Did you know in THAT THING YOU DO!? #shorts",
   "Did you know this? #memes #kids #cocomelon #shorts  #trendingshorts  #now #new #facts  #disneyplus",
   "Did you know? #shorts",
+  "Did you know? 🍌            #shorts ",
   "Diljit Dosanjh: Do You Know Lyric Video | Latest Punjabi Song",
   "Do You Know Housefull 2 Full Video Song (official ) Akshay Kumar, Asin",
   "Do You Know who You Are? | Bob Proctor",
@@ -342,6 +378,7 @@
   "Level 1 to 100 \"Impossible\" Science Tricks",
   "Level 1 to 100 Science Gadgets",
   "Life-Changing Facts You Won’t Believe Are True",
+  "MIND BLOWING SCIENTIFIC FACTS IN THE QURAN",
   "Mary Did You Know? (Official Music Video) | One Voice Children's Choir cover",
   "Mary Did You know? 🎄 NEW 🔔 #Christmas Carols & Songs for #kids #choirs and #families",
   "Mary, Did You Know with Lyrics",
@@ -388,22 +425,22 @@
  ],
  "stats": {
   "n": 79,
-  "title_len_median": 50,
+  "title_len_median": 52,
   "title_len_p10": 30,
   "title_len_p90": 75,
-  "emoji_rate": 0.78,
+  "emoji_rate": 0.8,
   "question_rate": 0.04,
-  "number_rate": 0.34,
-  "durations_median": 45,
+  "number_rate": 0.35,
+  "durations_median": 41,
   "top_openers": [
    "did",
    "the",
    "100",
    "3",
    "pentatonix",
-   "interesting",
    "how",
-   "101"
+   "101",
+   "crazy"
   ],
   "top_channels": [
    "Sleepy Science Channel",
@@ -412,9 +449,9 @@
    "SciShow Kids",
    "BRIGHT SIDE",
    "Sci Facts Info",
-   "Happy Learning English",
-   "Pentatonix"
+   "Pentatonix",
+   "Dr Andrawis"
   ]
  },
- "ts": "2026-12-05T19:30:32Z"
+ "ts": "2026-12-06T18:14:47Z"
 }
