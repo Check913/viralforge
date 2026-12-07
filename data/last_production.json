@@ -1,43 +1,43 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/final_with_outro.mp4",
-  "title": "Michael Jackson Moonwalker: Did you see this legendary moment? 🌙",
-  "description": "Witness the iconic magic unfold right before your eyes.\n\nSee the legendary performance from Michael Jackson - Moonwalker.\n\nDrop a comment and share your thoughts!\n#shorts #michaeljackson #moonwalker\n\nSource video: \"Michael Jackson - Moonwalker (Full Movie)\" (Michael Jackson (fan account)) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/-pfqgkEw8Sc/final_with_outro.mp4",
+  "title": "Did AI propaganda shape what you believe? YOU CAN SEE EVERYTHING",
+  "description": "How AI is secretly being used to spread political propaganda.\n\nWatch how billionaires are fragmenting democracies.\n\nWhat do you think about this?\n#shorts #politics #artificialintelligence\n\nSource video: \"YOU CAN SEE EVERYTHING\" (YMS) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Michael Jackson Moonwalker",
-    "Michael Jackson movie",
-    "Moonwalker full movie",
-    "Michael Jackson music",
-    "classic music films",
-    "legendary performances",
-    "pop music history",
-    "Michael Jackson choreography",
-    "iconic dance scenes"
+    "YOU CAN SEE EVERYTHING",
+    "AI misinformation",
+    "political propaganda",
+    "Elon Musk",
+    "world richest man",
+    "weaken democracies",
+    "tech billionaires",
+    "AI bias",
+    "political influence"
   ],
-  "comment": "What is your favorite moment from Michael Jackson - Moonwalker? 🎶",
+  "comment": "Do you think billionaires are using AI to influence elections?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=LhUVuGC62q8",
-  "source_title": "Michael Jackson - Moonwalker (Full Movie)",
-  "source_channel": "Michael Jackson (fan account)",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/-pfqgkEw8Sc/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=-pfqgkEw8Sc",
+  "source_title": "YOU CAN SEE EVERYTHING",
+  "source_channel": "YMS",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Michael Jackson - Moonwalker (Full Movie)",
+  "movie": "YOU CAN SEE EVERYTHING",
   "scene": {
-    "start": 5203.27,
-    "end": 5248.27,
+    "start": 4214.81,
+    "end": 4259.81,
     "dur": 45.0,
     "cuts": [],
-    "score": 30.4
+    "score": 82.4
   },
   "moment": {
-    "start": 5203.27,
+    "start": 4214.81,
     "dur": 45.0
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/-pfqgkEw8Sc/thumb.png",
   "sync_report": {
     "engine": "movie-original-audio",
     "qa": {},
-    "words": 0
+    "words": 111
   },
   "music": {
     "source": "built-in synth",
@@ -45,5 +45,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 52.2,
-  "created_at": "2026-12-07T00:49:03Z"
+  "created_at": "2026-12-07T03:04:27Z"
 }

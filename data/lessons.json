@@ -1,23 +1,9 @@
 {
  "active": [
   "Measured on OUR videos: kind=question averages 56 views vs declarative=14 (n=4,1,4) -> prefer question.",
-  "Own videos tracked: 18 (measured: 9)."
+  "Own videos tracked: 19 (measured: 9)."
  ],
  "history": [
-  {
-   "ts": "2026-12-02T21:28:23Z",
-   "lessons": [
-    "Measured on OUR videos: kind=question averages 56 views vs declarative=18 (n=3,4) -> prefer question.",
-    "Own videos tracked: 8 (measured: 7)."
-   ]
-  },
-  {
-   "ts": "2026-12-02T22:02:33Z",
-   "lessons": [
-    "Measured on OUR videos: kind=question averages 56 views vs declarative=14 (n=4,4) -> prefer question.",
-    "Own videos tracked: 9 (measured: 8)."
-   ]
-  },
   {
    "ts": "2026-12-02T22:03:40Z",
    "lessons": [
@@ -290,7 +276,21 @@
     "Measured on OUR videos: kind=question averages 56 views vs declarative=14 (n=4,1,4) -> prefer question.",
     "Own videos tracked: 18 (measured: 9)."
    ]
+  },
+  {
+   "ts": "2026-12-07T02:28:33Z",
+   "lessons": [
+    "Measured on OUR videos: kind=question averages 56 views vs declarative=14 (n=4,1,4) -> prefer question.",
+    "Own videos tracked: 19 (measured: 9)."
+   ]
+  },
+  {
+   "ts": "2026-12-07T02:29:41Z",
+   "lessons": [
+    "Measured on OUR videos: kind=question averages 56 views vs declarative=14 (n=4,1,4) -> prefer question.",
+    "Own videos tracked: 19 (measured: 9)."
+   ]
   }
  ],
- "ts": "2026-12-07T00:40:19Z"
+ "ts": "2026-12-07T02:29:41Z"
 }
