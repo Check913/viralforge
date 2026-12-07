@@ -1,7 +1,7 @@
 {
-  "ts": 1796549382.0329258,
+  "ts": 1796604020.3973722,
   "region": "US",
-  "generated_at": "2026-12-06T09:29:42Z",
+  "generated_at": "2026-12-07T00:40:20Z",
   "movies": [
     {
       "title": "The Hunger Games: Sunrise on the Reaping",
@@ -156,22 +156,20 @@
       "bom_rank": 19
     },
     {
-      "title": "Michael",
-      "sources": [
-        "bom",
-        "news"
-      ],
-      "score": 12.0,
-      "bom_rank": 21,
-      "news_hits": 1
-    },
-    {
       "title": "Star Wars: The Mandalorian and Grogu",
       "sources": [
         "bom"
       ],
       "score": 10.0,
       "bom_rank": 20
+    },
+    {
+      "title": "Michael",
+      "sources": [
+        "bom"
+      ],
+      "score": 8.0,
+      "bom_rank": 21
     },
     {
       "title": "The Devil Wears Prada 2",

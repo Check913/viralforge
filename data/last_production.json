@@ -1,43 +1,43 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/29TjL1CEjFM/final_with_outro.mp4",
-  "title": "Did Odysseus just reveal his true identity? ⚔️",
-  "description": "He is the destroyer of the Trojans.\n\nOdysseus reveals his name to his most hated enemy.\n\nLike and subscribe for more epic movie scenes!\n#shorts #theodyssey #movieclips\n\nSource video: \"The Odyssey Full Movie | Monsters, Magic and an Epic Fight to Return to His Wife ❤️⚔️\" (AIM Cinema) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/final_with_outro.mp4",
+  "title": "Michael Jackson Moonwalker: Did you see this legendary moment? 🌙",
+  "description": "Witness the iconic magic unfold right before your eyes.\n\nSee the legendary performance from Michael Jackson - Moonwalker.\n\nDrop a comment and share your thoughts!\n#shorts #michaeljackson #moonwalker\n\nSource video: \"Michael Jackson - Moonwalker (Full Movie)\" (Michael Jackson (fan account)) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "The Odyssey Full Movie",
-    "Odysseus",
-    "Trojan War",
-    "epic movie scenes",
-    "movie clips",
-    "action movies",
-    "Greek mythology",
-    "monsters and magic",
-    "classic stories"
+    "Michael Jackson Moonwalker",
+    "Michael Jackson movie",
+    "Moonwalker full movie",
+    "Michael Jackson music",
+    "classic music films",
+    "legendary performances",
+    "pop music history",
+    "Michael Jackson choreography",
+    "iconic dance scenes"
   ],
-  "comment": "Would you reveal your true identity to your deadliest enemy? 🤔",
+  "comment": "What is your favorite moment from Michael Jackson - Moonwalker? 🎶",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/29TjL1CEjFM/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=29TjL1CEjFM",
-  "source_title": "The Odyssey Full Movie | Monsters, Magic and an Epic Fight to Return to His Wife ❤️⚔️",
-  "source_channel": "AIM Cinema",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=LhUVuGC62q8",
+  "source_title": "Michael Jackson - Moonwalker (Full Movie)",
+  "source_channel": "Michael Jackson (fan account)",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "The Odyssey Full Movie | Monsters, Magic and an Epic Fight to Return to His Wife ❤️⚔️",
+  "movie": "Michael Jackson - Moonwalker (Full Movie)",
   "scene": {
-    "start": 4929.47,
-    "end": 4974.47,
+    "start": 5203.27,
+    "end": 5248.27,
     "dur": 45.0,
     "cuts": [],
-    "score": 74.3
+    "score": 30.4
   },
   "moment": {
-    "start": 4929.47,
+    "start": 5203.27,
     "dur": 45.0
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/29TjL1CEjFM/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/thumb.png",
   "sync_report": {
     "engine": "movie-original-audio",
     "qa": {},
-    "words": 43
+    "words": 0
   },
   "music": {
     "source": "built-in synth",
@@ -45,5 +45,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 52.2,
-  "created_at": "2026-12-06T18:52:05Z"
+  "created_at": "2026-12-07T00:49:03Z"
 }
