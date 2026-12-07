@@ -1,7 +1,7 @@
 {
-  "ts": 1796604020.3973722,
+  "ts": 1796648904.681276,
   "region": "US",
-  "generated_at": "2026-12-07T00:40:20Z",
+  "generated_at": "2026-12-07T13:08:24Z",
   "movies": [
     {
       "title": "The Hunger Games: Sunrise on the Reaping",
@@ -20,20 +20,22 @@
       "bom_rank": 2
     },
     {
+      "title": "You Can See Everything",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 46.0,
+      "bom_rank": 4,
+      "news_hits": 1
+    },
+    {
       "title": "Godzilla Minus Zero",
       "sources": [
         "bom"
       ],
       "score": 44.0,
       "bom_rank": 3
-    },
-    {
-      "title": "You Can See Everything",
-      "sources": [
-        "bom"
-      ],
-      "score": 42.0,
-      "bom_rank": 4
     },
     {
       "title": "Clayface",
@@ -92,20 +94,22 @@
       "bom_rank": 11
     },
     {
+      "title": "The Odyssey",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 28.0,
+      "bom_rank": 13,
+      "news_hits": 1
+    },
+    {
       "title": "Spider-Man: Brand New Day",
       "sources": [
         "bom"
       ],
       "score": 26.0,
       "bom_rank": 12
-    },
-    {
-      "title": "The Odyssey",
-      "sources": [
-        "bom"
-      ],
-      "score": 24.0,
-      "bom_rank": 13
     },
     {
       "title": "Moana",
@@ -140,6 +144,16 @@
       "bom_rank": 17
     },
     {
+      "title": "Michael",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 16.0,
+      "bom_rank": 21,
+      "news_hits": 2
+    },
+    {
       "title": "Scary Movie",
       "sources": [
         "bom"
@@ -164,14 +178,6 @@
       "bom_rank": 20
     },
     {
-      "title": "Michael",
-      "sources": [
-        "bom"
-      ],
-      "score": 8.0,
-      "bom_rank": 21
-    },
-    {
       "title": "The Devil Wears Prada 2",
       "sources": [
         "bom"
@@ -180,20 +186,22 @@
       "bom_rank": 22
     },
     {
+      "title": "Project Hail Mary",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 6.0,
+      "bom_rank": 24,
+      "news_hits": 1
+    },
+    {
       "title": "The Super Mario Galaxy Movie",
       "sources": [
         "bom"
       ],
       "score": 4.0,
       "bom_rank": 23
-    },
-    {
-      "title": "Project Hail Mary",
-      "sources": [
-        "bom"
-      ],
-      "score": 2.0,
-      "bom_rank": 24
     },
     {
       "title": "Hoppers",
