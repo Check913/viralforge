@@ -1,42 +1,43 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/final_with_outro.mp4",
-  "title": "Did they really just say that in Michael Jackson - Moonwalker? 😱",
-  "description": "The shocking moment you missed in the classic film.\n\nWatch as the cleanup begins right after the performance.\n\nDrop a like if you love classic moments!\n\n#shorts #michaeljackson #moonwalker\n\nSource video: \"Michael Jackson - Moonwalker (Full Movie)\" (Michael Jackson (fan account)) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/final_with_outro.mp4",
+  "title": "You Can See Everything 2026: Is this persona real? 👁️",
+  "description": "The unsettling truth behind the documentary filmmaking process.\n\nWatch how a 34-day countdown transforms into an investigation of truth and performance.\n\nDrop your thoughts in the comments below!\n\n#shorts #ElizabethHolmes #NathanFielder\n\nSource video: \"You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary\" (Black Frames) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Michael Jackson - Moonwalker",
-    "Michael Jackson",
-    "Moonwalker Full Movie",
-    "classic movies",
-    "music legends",
-    "iconic scenes",
-    "retro films",
-    "pop culture moments"
+    "You Can See Everything 2026 Full Movie",
+    "Elizabeth Holmes",
+    "Nathan Fielder",
+    "documentary filmmaking",
+    "prison documentary",
+    "television interview",
+    "public persona",
+    "film investigation",
+    "true story"
   ],
-  "comment": "What do you think they are planning to do next in this scene? 🤔",
+  "comment": "Does the public persona ever truly disappear or does it just adapt to a different audience?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=LhUVuGC62q8",
-  "source_title": "Michael Jackson - Moonwalker (Full Movie)",
-  "source_channel": "Michael Jackson (fan account)",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=WdMG3ZIYVwE",
+  "source_title": "You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary",
+  "source_channel": "Black Frames",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Michael Jackson - Moonwalker (Full Movie)",
+  "movie": "You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary",
   "scene": {
-    "start": 2654.9,
-    "end": 2699.9,
+    "start": 5207.08,
+    "end": 5252.08,
     "dur": 45.0,
     "cuts": [],
-    "score": -8.6
+    "score": 72.0
   },
   "moment": {
-    "start": 2654.9,
+    "start": 5207.08,
     "dur": 45.0
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/LhUVuGC62q8/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/thumb.png",
   "sync_report": {
     "engine": "movie-original-audio",
     "qa": {},
-    "words": 17
+    "words": 122
   },
   "music": {
     "source": "built-in synth",
@@ -44,5 +45,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 52.2,
-  "created_at": "2026-12-07T13:17:05Z"
+  "created_at": "2026-12-08T03:26:22Z"
 }

@@ -263,11 +263,45 @@
      "Dr Andrawis"
     ]
    }
+  },
+  {
+   "ts": "2026-12-08T02:57:23Z",
+   "stats": {
+    "n": 78,
+    "title_len_median": 53,
+    "title_len_p10": 29,
+    "title_len_p90": 75,
+    "emoji_rate": 0.78,
+    "question_rate": 0.04,
+    "number_rate": 0.4,
+    "durations_median": 37,
+    "top_openers": [
+     "did",
+     "the",
+     "100",
+     "3",
+     "how",
+     "interesting",
+     "pentatonix",
+     "facts"
+    ],
+    "top_channels": [
+     "Sleepy Science Channel",
+     "Sleepy Science ",
+     "List 25",
+     "SciShow Kids",
+     "BRIGHT SIDE",
+     "Happy Learning English",
+     "WILLTECHEDUCATIONALCONSULTING",
+     "Pentatonix"
+    ]
+   }
   }
  ],
  "titles": [
   "#Shorts #Facts#CuriosityFacts#ScienceFacts #DidYouKnow #Octopus#Heart#Honey",
   "#Shorts Did you know? In The Lorax,",
+  "#Shorts​#HistoryFacts​#DidYouKnow​#ViralHistory​#IndiaHistoryShorts",
   "(Vertical)Did you miss me? | Intense fun games | CODM #shorts #shortslive #viral #verticallive",
   "100 History Facts | These Historical Facts Will Leave You Speechless !!",
   "100 Incredibly Interesting Geography Facts",
@@ -295,6 +329,7 @@
   "3 Fun Facts About Bats!  | SciShow Kids",
   "3 Hour Facts About Rivers to Fall Asleep To",
   "3 Hours Universe Facts to Help You Sleep | Late Night Science",
+  "3)Crazy Facts About America 🇺🇸#USAFacts #America #DidYouKnow #Shorts",
   "4 Hours Of Science Facts About Our Planet To Fall Asleep To",
   "4 Hours of Relaxing Ocean Facts to Fall Asleep To | Dreamy Science",
   "4 More Hours Of Amazing Space & Science Facts To Fall Asleep To",
@@ -330,11 +365,14 @@
   "Did You Know (feat. Debbie Winans)",
   "Did You Know 3.0 (Official Video Edition)",
   "Did You Know 3.0 (Officially updated for 2012) HD",
+  "Did You Know Nintendo Episode 2 #shorts",
   "Did You Know This About Elephants? 🐘 #Shorts",
   "Did You Know This? 🤯 | WillTech Facts #3 #Shorts",
+  "Did You Know This? 🤯 | WillTech Facts #4 #Shorts",
   "Did You Know Youtube Founder #Shorts",
   "Did You Know? #shorts #facts #youtube #interestingfacts #youtubeshorts",
   "Did You Know? / Shift Happens 2026",
+  "Did You Know? An Octopus Has 3 Hearts!#shorts #viral #trending #trivia #facts ",
   "Did You Know? Science Videos For Kids | Highlights | Fun with a Purpose",
   "Did You Know? This Fact Will Blow Your Mind #shorts #USA",
   "Did You Know? | Episode 1 | EcoTraining #shorts",
@@ -343,7 +381,10 @@
   "Did you know in I LOVE YOU, MAN? #shorts",
   "Did you know in JOKER? #shorts",
   "Did you know in THAT THING YOU DO!? #shorts",
+  "Did you know this about Dolphins? #Shorts",
+  "Did you know this about the flamingo?! #fun #shorts #kids #flamingoes #didyouknow",
   "Did you know this? #memes #kids #cocomelon #shorts  #trendingshorts  #now #new #facts  #disneyplus",
+  "Did you know this?? #shorts",
   "Did you know? #shorts",
   "Did you know? 🍌            #shorts ",
   "Diljit Dosanjh: Do You Know Lyric Video | Latest Punjabi Song",
@@ -352,6 +393,7 @@
   "Dreamy Forest Facts to Help You Unwind Before Bed",
   "Facts About Earth | Science for Kids | Educational Video | #PantsBear",
   "Facts About the Sun for Kids | What is the Sun? | Science Lesson for Kids | Twinkl USA",
+  "Facts That Will Make You Say 'I Had No Idea!'",
   "Fall Asleep Faster With These Honey Science Facts",
   "Fall Asleep To Science | 4 Hours of Facts About Ocean Life",
   "Fiji - Did You Know (Audio)",
@@ -373,6 +415,7 @@
   "Interesting facts about The Human Body | Educational Video for Kids.",
   "Interesting facts about The Moon | Educational Video for Kids.",
   "Jaxson Blue - Did You Know? (Official Lyrics Video)",
+  "K9 Keeps Barking at Hay Bales… Officer Turns Pale When He Cuts One Open",
   "Lana Del Rey - Did you know that there's a tunnel under Ocean Blvd (Audio)",
   "Lana Del Rey - Did you know that there's a tunnel under Ocean Blvd (Lyrics)",
   "Level 1 to 100 \"Impossible\" Science Tricks",
@@ -416,31 +459,34 @@
   "Volcanoes for Kids 🌋 | Fun Facts and Science Explained!",
   "What Is Genetics? | Science Facts For Kids | Learn About Genetics | Biology Facts For Kids",
   "YOUTUBE SHORTS DID YOU KNOW?",
+  "You From The Future | Sci-Fi Short Film | DUST",
   "chapter 11: Fun facts & Did you know \"Fire\" #shorts",
   "did you know that?#37 #shorts #astronomy",
+  "did you know this before ??🤔🤔vid by conggeshuoche #shorts  #trending #viral",
+  "how to get out of 30k view jail youtube shorts (i did it)",
   "इंसानी शरीर के ये २५ रहस्य आपके होश उड़ा देंगे । 25 Unbelievable Facts of Human",
   "“Ranking funniest ‘did you know’ moments” COMPILATION🤣🤣",
   "【ENG DUB】Sent to Kill Hades' Son—She Fell for Him in a Deadly School Trap!",
   "🧠 How Well Do You Know Animals? 🦁🦓✅ General Knowledge Trivia Quiz"
  ],
  "stats": {
-  "n": 79,
-  "title_len_median": 52,
-  "title_len_p10": 30,
+  "n": 78,
+  "title_len_median": 53,
+  "title_len_p10": 29,
   "title_len_p90": 75,
-  "emoji_rate": 0.8,
+  "emoji_rate": 0.78,
   "question_rate": 0.04,
-  "number_rate": 0.35,
-  "durations_median": 41,
+  "number_rate": 0.4,
+  "durations_median": 37,
   "top_openers": [
    "did",
    "the",
    "100",
    "3",
-   "pentatonix",
    "how",
-   "101",
-   "crazy"
+   "interesting",
+   "pentatonix",
+   "facts"
   ],
   "top_channels": [
    "Sleepy Science Channel",
@@ -448,10 +494,10 @@
    "List 25",
    "SciShow Kids",
    "BRIGHT SIDE",
-   "Sci Facts Info",
-   "Pentatonix",
-   "Dr Andrawis"
+   "Happy Learning English",
+   "WILLTECHEDUCATIONALCONSULTING",
+   "Pentatonix"
   ]
  },
- "ts": "2026-12-06T18:14:47Z"
+ "ts": "2026-12-08T02:57:23Z"
 }
