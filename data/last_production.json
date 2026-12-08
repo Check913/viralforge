@@ -1,42 +1,43 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/final_with_outro.mp4",
-  "title": "Did she really believe her own lies? 🤫 You Can See Everything",
-  "description": "How a young student convinced everyone she was a visionary.\n\nShe challenged an entire medical industry before anyone saw the truth.\n\nWhat would you have done in her place?\n#shorts #elizabethholmes #documentary\n\nSource video: \"You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary\" (Black Frames) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/uHBd_6oEFIQ/final_with_outro.mp4",
+  "title": "Did Resident Evil (2026) expose a total system collapse? 🧟",
+  "description": "When the system fails, ordinary work becomes a trap.\n\nWatch how the biological catastrophe changes everything.\n\nWhat would you do to survive?\n\n#shorts #ResidentEvil #AustinAbrams\n\nSource video: \"Resident Evil (2026) Horror/Action Full Movie in English HD Facts & Updates | Austin Abrams\" (Narrative Motion Studio) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "You Can See Everything",
-    "Elizabeth Holmes",
-    "You Can See Everything 2026",
-    "documentary",
-    "tech entrepreneur",
-    "medical industry",
-    "startup story",
-    "true crime documentary"
+    "Resident Evil 2026",
+    "Resident Evil full movie",
+    "Austin Abrams",
+    "horror action movies",
+    "biological catastrophe",
+    "movie facts",
+    "Resident Evil updates",
+    "action movie scenes",
+    "horror film analysis"
   ],
-  "comment": "Would you have believed her pitch if you were an investor? 🤔",
+  "comment": "Would you survive the biological catastrophe in Resident Evil (2026)? 🧟",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=WdMG3ZIYVwE",
-  "source_title": "You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary",
-  "source_channel": "Black Frames",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/uHBd_6oEFIQ/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=uHBd_6oEFIQ",
+  "source_title": "Resident Evil (2026) Horror/Action Full Movie in English HD Facts & Updates | Austin Abrams",
+  "source_channel": "Narrative Motion Studio",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary",
+  "movie": "Resident Evil (2026) Horror/Action Full Movie in English HD Facts & Updates | Austin Abrams",
   "scene": {
-    "start": 5403.58,
-    "end": 5448.58,
+    "start": 6207.81,
+    "end": 6252.81,
     "dur": 45.0,
     "cuts": [],
-    "score": 67.5
+    "score": 68.3
   },
   "moment": {
-    "start": 5403.58,
+    "start": 6207.81,
     "dur": 45.0
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/uHBd_6oEFIQ/thumb.png",
   "sync_report": {
     "engine": "movie-original-audio",
     "qa": {},
-    "words": 135
+    "words": 111
   },
   "music": {
     "source": "built-in synth",
@@ -44,5 +45,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 52.2,
-  "created_at": "2026-12-08T14:49:29Z"
+  "created_at": "2026-12-08T21:09:18Z"
 }
