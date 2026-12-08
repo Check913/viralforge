@@ -1,18 +1,8 @@
 {
-  "ts": 1796698733.4431574,
+  "ts": 1796739383.0881212,
   "region": "US",
-  "generated_at": "2026-12-08T02:58:53Z",
+  "generated_at": "2026-12-08T14:16:23Z",
   "movies": [
-    {
-      "title": "You Can See Everything",
-      "sources": [
-        "bom",
-        "news"
-      ],
-      "score": 50.0,
-      "bom_rank": 4,
-      "news_hits": 2
-    },
     {
       "title": "The Hunger Games: Sunrise on the Reaping",
       "sources": [
@@ -28,6 +18,16 @@
       ],
       "score": 46.0,
       "bom_rank": 2
+    },
+    {
+      "title": "You Can See Everything",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 46.0,
+      "bom_rank": 4,
+      "news_hits": 1
     },
     {
       "title": "Godzilla Minus Zero",
@@ -78,6 +78,16 @@
       "bom_rank": 9
     },
     {
+      "title": "The Odyssey",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 32.0,
+      "bom_rank": 13,
+      "news_hits": 2
+    },
+    {
       "title": "Resident Evil",
       "sources": [
         "bom"
@@ -92,16 +102,6 @@
       ],
       "score": 28.0,
       "bom_rank": 11
-    },
-    {
-      "title": "The Odyssey",
-      "sources": [
-        "bom",
-        "news"
-      ],
-      "score": 28.0,
-      "bom_rank": 13,
-      "news_hits": 1
     },
     {
       "title": "Spider-Man: Brand New Day",
@@ -120,22 +120,20 @@
       "bom_rank": 14
     },
     {
-      "title": "Toy Story 5",
-      "sources": [
-        "bom",
-        "news"
-      ],
-      "score": 22.0,
-      "bom_rank": 16,
-      "news_hits": 1
-    },
-    {
       "title": "Minions & Monsters",
       "sources": [
         "bom"
       ],
       "score": 20.0,
       "bom_rank": 15
+    },
+    {
+      "title": "Toy Story 5",
+      "sources": [
+        "bom"
+      ],
+      "score": 18.0,
+      "bom_rank": 16
     },
     {
       "title": "Disclosure Day",
@@ -162,20 +160,22 @@
       "bom_rank": 19
     },
     {
+      "title": "Michael",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 12.0,
+      "bom_rank": 21,
+      "news_hits": 1
+    },
+    {
       "title": "Star Wars: The Mandalorian and Grogu",
       "sources": [
         "bom"
       ],
       "score": 10.0,
       "bom_rank": 20
-    },
-    {
-      "title": "Michael",
-      "sources": [
-        "bom"
-      ],
-      "score": 8.0,
-      "bom_rank": 21
     },
     {
       "title": "The Devil Wears Prada 2",

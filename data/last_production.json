@@ -1,19 +1,18 @@
 {
   "video_path": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/final_with_outro.mp4",
-  "title": "You Can See Everything 2026: Is this persona real? 👁️",
-  "description": "The unsettling truth behind the documentary filmmaking process.\n\nWatch how a 34-day countdown transforms into an investigation of truth and performance.\n\nDrop your thoughts in the comments below!\n\n#shorts #ElizabethHolmes #NathanFielder\n\nSource video: \"You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary\" (Black Frames) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "title": "Did she really believe her own lies? 🤫 You Can See Everything",
+  "description": "How a young student convinced everyone she was a visionary.\n\nShe challenged an entire medical industry before anyone saw the truth.\n\nWhat would you have done in her place?\n#shorts #elizabethholmes #documentary\n\nSource video: \"You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary\" (Black Frames) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "You Can See Everything 2026 Full Movie",
+    "You Can See Everything",
     "Elizabeth Holmes",
-    "Nathan Fielder",
-    "documentary filmmaking",
-    "prison documentary",
-    "television interview",
-    "public persona",
-    "film investigation",
-    "true story"
+    "You Can See Everything 2026",
+    "documentary",
+    "tech entrepreneur",
+    "medical industry",
+    "startup story",
+    "true crime documentary"
   ],
-  "comment": "Does the public persona ever truly disappear or does it just adapt to a different audience?",
+  "comment": "Would you have believed her pitch if you were an investor? 🤔",
   "packaging_engine": "llm",
   "caption_srt": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/moment.srt",
   "source_url": "https://www.youtube.com/watch?v=WdMG3ZIYVwE",
@@ -23,21 +22,21 @@
   "channel_handle": "@unspoken1cases",
   "movie": "You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary",
   "scene": {
-    "start": 5207.08,
-    "end": 5252.08,
+    "start": 5403.58,
+    "end": 5448.58,
     "dur": 45.0,
     "cuts": [],
-    "score": 72.0
+    "score": 67.5
   },
   "moment": {
-    "start": 5207.08,
+    "start": 5403.58,
     "dur": 45.0
   },
   "thumbnail": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/thumb.png",
   "sync_report": {
     "engine": "movie-original-audio",
     "qa": {},
-    "words": 122
+    "words": 135
   },
   "music": {
     "source": "built-in synth",
@@ -45,5 +44,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 52.2,
-  "created_at": "2026-12-08T03:26:22Z"
+  "created_at": "2026-12-08T14:49:29Z"
 }
