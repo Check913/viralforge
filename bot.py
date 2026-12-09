@@ -727,6 +727,25 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
                        % vinfo["duration"])
     _validate_source(src, vinfo)
 
+    # REAL-FOOTAGE VERDICT (v5 - fixes the "published shorts were still
+    # images" defect): fake "full movie" uploads (AI-generated image
+    # slideshows, e.g. the Resident Evil 2026 "Narrative Motion Studio"
+    # source) must die HERE, before any ASR/scene compute is spent on them.
+    # Fail-closed: any probe anomaly rejects the candidate and auto_mode
+    # moves to the next ranked source ("REJECTED" wording contract).
+    if bool(mv.get("footage_check", True)):
+        import vf_footage as VF
+        verdict = VF.verify_footage(str(src), cfg, long_form=full_movie)
+        C.log("FOOTAGE VERDICT: %s | %s" % (
+            "OK - real footage" if verdict["ok"] else "FAKE",
+            json.dumps(verdict.get("metrics") or {})))
+        if not verdict["ok"]:
+            SC.mark_bad(meta["id"], cfg, vf_config.ROOT,
+                        note="footage check: %s | %s"
+                             % (verdict["reason"], meta.get("title", "")))
+            _reject_source(src, "not real movie footage (%s)"
+                           % verdict["reason"][:200])
+
     # FULL-MOVIE plan inputs (computed once; the ASR spans and the montage
     # scan spans are the SAME zones, so the partial transcript always
     # covers the feature shots the captions need).
