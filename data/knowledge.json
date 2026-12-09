@@ -298,35 +298,35 @@
    }
   },
   {
-   "ts": "2026-12-09T01:17:29Z",
+   "ts": "2026-12-09T01:48:38Z",
    "stats": {
-    "n": 77,
+    "n": 78,
     "title_len_median": 55,
-    "title_len_p10": 34,
-    "title_len_p90": 75,
-    "emoji_rate": 0.77,
-    "question_rate": 0.08,
-    "number_rate": 0.49,
-    "durations_median": 39,
+    "title_len_p10": 38,
+    "title_len_p90": 78,
+    "emoji_rate": 0.79,
+    "question_rate": 0.06,
+    "number_rate": 0.47,
+    "durations_median": 33,
     "top_openers": [
      "did",
      "100",
      "the",
      "3",
      "how",
+     "interesting",
      "pentatonix",
-     "facts",
      "101"
     ],
     "top_channels": [
      "Sleepy Science Channel",
-     "List 25",
      "Sleepy Science ",
+     "List 25",
      "WILLTECHEDUCATIONALCONSULTING",
      "SciShow Kids",
-     "BRIGHT SIDE",
      "Sci Facts Info",
-     "Jose Esteves"
+     "Happy Learning English",
+     "Pentatonix"
     ]
    }
   }
@@ -415,10 +415,12 @@
   "Did You Know? 🐙 Octopus Has 3 Hearts! 😱 | Amazing Facts #shorts",
   "Did You know About This Grave Digger In Outlast 2? #Shorts",
   "Did you Know? | Episode 2 | EcoTraining #shorts",
+  "Did you know cachalots sleep vertically? #shorts #fun #kids #didyouknow #cachalots #sleep #vertical",
   "Did you know in I LOVE YOU, MAN? #shorts",
   "Did you know in JOKER? #shorts",
   "Did you know in THAT THING YOU DO!? #shorts",
   "Did you know this about Dolphins? #Shorts",
+  "Did you know this about cabbage? #shorts",
   "Did you know this about the flamingo?! #fun #shorts #kids #flamingoes #didyouknow",
   "Did you know this? #memes #kids #cocomelon #shorts  #trendingshorts  #now #new #facts  #disneyplus",
   "Did you know this?? #shorts",
@@ -464,6 +466,7 @@
   "Mary Did You Know? (Official Music Video) | One Voice Children's Choir cover",
   "Mary Did You know? 🎄 NEW 🔔 #Christmas Carols & Songs for #kids #choirs and #families",
   "Mary, Did You Know with Lyrics",
+  "Nature is full of unbelievable secrets🤯 #didyouknow #amazingfacts #jellyfish #shorts #youtubeshorts ",
   "NickEh30 plays GTA 6! (Final Day)",
   "No Views? No Subscribers? TURN THIS OFF NOW!",
   "OFFICIAL PILOT | Did You Know | รักครั้งไหน ก็ใช่เธอ",
@@ -476,6 +479,7 @@
   "Rainbows Demystified: Soothing Facts for Restful Sleep",
   "Run Away! Dangerous Animals! | Pinkfong, Did You Know That? | Pinkfong Official",
   "SANTA (2026) | Christmas Horror Short Film",
+  "SEC Shorts - Teams hold retirement party for Championship Game",
   "Science Facts For Kids",
   "Squash - Did You Know (Official Audio)",
   "Ten of the Top Scientific Facts in the Bible",
@@ -495,12 +499,13 @@
   "The last fact about cranberries is wild! Did you know? #shorts",
   "Things You Are Doing Wrong | It's Fact",
   "Tornado Facts for Kids!",
+  "Totally Incorrect Facts Everyone Still Believes",
   "Unbelievable Space Facts That Are Both Terrifying and Cool",
   "Volcanoes for Kids 🌋 | Fun Facts and Science Explained!",
   "What Is Genetics? | Science Facts For Kids | Learn About Genetics | Biology Facts For Kids",
-  "Why Does It Rain Glass on This Planet? 🤯 | #shorts",
   "Why Octopuses Are Basically Aliens 🐙 #shorts #octopus #oceanfacts #wildlife",
   "YOUTUBE SHORTS DID YOU KNOW?",
+  "You Eat This... But Did You Know It Has 3 Hearts?",
   "You From The Future | Sci-Fi Short Film | DUST",
   "chapter 11: Fun facts & Did you know \"Fire\" #shorts",
   "did you know that?#37 #shorts #astronomy",
@@ -512,14 +517,14 @@
   "🧠 How Well Do You Know Animals? 🦁🦓✅ General Knowledge Trivia Quiz"
  ],
  "stats": {
-  "n": 77,
+  "n": 78,
   "title_len_median": 55,
-  "title_len_p10": 34,
-  "title_len_p90": 75,
-  "emoji_rate": 0.77,
-  "question_rate": 0.08,
-  "number_rate": 0.49,
-  "durations_median": 39,
+  "title_len_p10": 38,
+  "title_len_p90": 78,
+  "emoji_rate": 0.79,
+  "question_rate": 0.06,
+  "number_rate": 0.47,
+  "durations_median": 33,
   "top_openers": [
    "did",
    "100",
@@ -527,19 +532,17 @@
    "3",
    "how",
    "pentatonix",
-   "facts",
    "101"
   ],
   "top_channels": [
    "Sleepy Science Channel",
    "List 25",
-   "Sleepy Science ",
    "WILLTECHEDUCATIONALCONSULTING",
    "SciShow Kids",
-   "BRIGHT SIDE",
    "Sci Facts Info",
-   "Jose Esteves"
+   "Happy Learning English",
+   "Pentatonix"
   ]
  },
- "ts": "2026-12-09T01:17:29Z"
+ "ts": "2026-12-09T01:48:38Z"
 }

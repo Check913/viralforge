@@ -1,48 +1,89 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/yazwABLLEhg/final_with_outro.mp4",
-  "title": "Did Mario just enter the ultimate game room? 🍄",
-  "description": "Watch Mario explore the secret game room in The Super Mario Galaxy Movie.\n\nMario follows the mysterious path into the powered-up room and meets Odo.\n\nLike and subscribe for more epic movie clips!\n#shorts #supermario #familyadventure\n\nSource video: \"The Super Mario Galaxy Movie 2026 Full Movie ||4K ULTRA HD|| ENGLISH 2026 | Family/Adventure Movie |\" (TheBossM7) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/final_short.mp4",
+  "title": "You Can See Everything reveals the truth 🧐",
+  "description": "Inside the domestic life you never expected to see.\nWatch how her own perspective changes everything.\nComment your thoughts below!\n#shorts #elizabethholmes #documentary\n\nSource video: \"You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary\" (Black Frames) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "The Super Mario Galaxy Movie 2026",
-    "Mario game room",
-    "Super Mario scene",
-    "family adventure movie",
-    "Mario and Odo",
-    "4K movie clips",
-    "Super Mario Galaxy 2026",
-    "Mario English movie"
+    "You Can See Everything 2026 Full Movie",
+    "Elizabeth Holmes",
+    "Nathan Fielder",
+    "corporate fraud",
+    "documentary",
+    "billionaire valuations",
+    "true story",
+    "investigative documentary",
+    "corporate scandal",
+    "real events"
   ],
-  "comment": "Which character was your favorite in this secret game room scene?",
+  "comment": "Team Elizabeth or Team Reality? Who is more responsible for this impossible dream? 🤔",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/yazwABLLEhg/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=yazwABLLEhg",
-  "source_title": "The Super Mario Galaxy Movie 2026 Full Movie ||4K ULTRA HD|| ENGLISH 2026 | Family/Adventure Movie |",
-  "source_channel": "TheBossM7",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=WdMG3ZIYVwE",
+  "source_title": "You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary",
+  "source_channel": "Black Frames",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "The Super Mario Galaxy Movie 2026 Full Movie ||4K ULTRA HD|| ENGLISH 2026 | Family/Adventure Movie |",
+  "movie": "You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary",
   "scene": {
-    "start": 5024.7,
-    "end": 5069.7,
-    "dur": 45.0,
-    "cuts": [],
-    "score": -2.9
+    "engine": "montage",
+    "n_shots": 13,
+    "roles": [
+      "hook",
+      "feature",
+      "feature",
+      "build",
+      "build",
+      "build",
+      "build",
+      "build",
+      "peak",
+      "peak",
+      "peak",
+      "outro",
+      "outro"
+    ],
+    "montage_total": 24.48,
+    "card": "ELIZABETH HOLMES",
+    "card_seconds": 3.0
   },
   "moment": {
-    "start": 5024.7,
-    "dur": 45.0
+    "start": 0.0,
+    "dur": 27.48
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/yazwABLLEhg/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/thumb.png",
   "sync_report": {
-    "engine": "movie-original-audio",
-    "qa": {},
-    "words": 25
+    "engine": "montage-beat-locked",
+    "qa": {
+      "bpm": 166.7,
+      "lag_s": 0.36,
+      "offset_s": 0.45,
+      "boundaries_moved": 12,
+      "n_cuts": 13,
+      "mean_err_halfbeat_ms": 81.0,
+      "pct_cuts_le80ms_halfbeat": 0.0,
+      "pct_cuts_le80ms_beat": 0.0,
+      "free_running": false
+    },
+    "words": 0
   },
   "music": {
-    "source": "built-in synth",
-    "title": "Deep Storyteller"
+    "key": "ncs:cradles",
+    "source": "ncs",
+    "slug": "Cradles",
+    "title": "Cradles",
+    "artists": [
+      "Sub Urban"
+    ],
+    "ncs_downloads": 280647,
+    "spotify_plays": 999611169,
+    "genre": "",
+    "mood": "",
+    "duration": 210.0,
+    "page_url": "https://ncs.io/Cradles",
+    "instrumental_url": "https://ncs.io/api/download/cradles?v=instrumental",
+    "file": "ncs_Cradles.inst.mp3",
+    "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 52.2,
-  "created_at": "2026-12-09T01:45:46Z"
+  "final_duration": 27.48,
+  "created_at": "2026-12-09T02:14:49Z"
 }
