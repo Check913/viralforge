@@ -561,8 +561,18 @@ def add_to_playlist(yt, video_id, playlist_title, cfg=None):
                 plid = item.get("id")
                 break
         if not plid:
-            C.log("[upload] playlist %r not found - create it in Studio" % playlist_title)
-            return None
+            # v5.1-viralite : CREER la playlist automatiquement quand elle
+            # manque (le temps de session / la lecture en chaine est un
+            # signal algorithmique majeur ; une etape manuelle Studio n'a
+            # jamais lieu dans la CI -> la playlist restait desactivee).
+            created = yt.playlists().insert(
+                part="snippet,status",
+                body={"snippet": {"title": playlist_title,
+                                  "description": "Every iconic movie "
+                                                 "scene, in one place."},
+                      "status": {"privacyStatus": "public"}}).execute()
+            plid = created.get("id")
+            C.log("[upload] playlist %r created (%s)" % (playlist_title, plid))
         yt.playlistItems().insert(
             part="snippet",
             body={"snippet": {"playlistId": plid,

@@ -266,6 +266,58 @@ class CacheYearPolicy(unittest.TestCase):
         self.assertIn("Recent Hit", titles)
 
 
+class PlaylistAutoCreate(unittest.TestCase):
+    """v5.1-viralite: the playlist is CREATED when missing (CI never creates
+    it in Studio -> with an empty config the playlist lever was silently
+    dead: 'playlist not found - create it in Studio')."""
+
+    class _Req:
+        def __init__(self, data): self._d = data
+        def execute(self): return self._d
+
+    def _fake_yt(self, state):
+        this = self
+        class PL:
+            def list(self, **kw):
+                return this._Req({"items": list(state["existing"])})
+            def insert(self, part=None, body=None):
+                state["created"] += 1
+                state["title"] = body["snippet"]["title"]
+                return this._Req({"id": "PL_NEW"})
+        class IT:
+            def insert(self, part=None, body=None):
+                state["added"] += 1
+                state["plid"] = body["snippet"]["playlistId"]
+                return this._Req({"id": "ITEM"})
+        class YT:
+            def playlists(self): return PL()
+            def playlistItems(self): return IT()
+        return YT()
+
+    def test_missing_playlist_is_created_then_used(self):
+        import vf_upload as U
+        state = {"existing": [], "created": 0, "added": 0,
+                 "title": None, "plid": None}
+        plid = U.add_to_playlist(self._fake_yt(state), "vid123",
+                                 "Iconic Movie Scenes")
+        self.assertEqual(plid, "PL_NEW")
+        self.assertEqual(state["created"], 1)
+        self.assertEqual(state["title"], "Iconic Movie Scenes")
+        self.assertEqual(state["added"], 1)
+        self.assertEqual(state["plid"], "PL_NEW")
+
+    def test_existing_playlist_not_recreated(self):
+        import vf_upload as U
+        state = {"existing": [{"id": "PL_OLD",
+                               "snippet": {"title": "Iconic Movie Scenes"}}],
+                 "created": 0, "added": 0, "title": None, "plid": None}
+        plid = U.add_to_playlist(self._fake_yt(state), "vid456",
+                                 "Iconic Movie Scenes")
+        self.assertEqual(plid, "PL_OLD")
+        self.assertEqual(state["created"], 0)
+        self.assertEqual(state["added"], 1)
+
+
 class FullQueriesYear(unittest.TestCase):
     """v5.1: the discovery year pins the actual film in full-movie queries."""
 

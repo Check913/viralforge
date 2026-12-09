@@ -52,7 +52,10 @@ metadata_language = "en-US"
 made_for_kids = false
 client_secrets = ""      # "" = auto-detect (local AutoPipe install or repo root)
 token_file = ""          # "" = auto-detect (local AutoPipe install or repo root)
-playlist_title = ""
+playlist_title = "Iconic Movie Scenes"  # v5.1-viralite : chaque upload
+                         # rejoint une playlist PUBLIQUE (auto-creee si
+                         # absente) -> lecture en chaine = temps de session,
+                         # le signal n.1 de l'algo Shorts (2026).
 auto_comment = true
 comment_template = ""    # "" = built-in education & science engagement template
 daily_limit = 24         # plafond theorique; le VRAI plafond = quota API + fenetres
