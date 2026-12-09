@@ -703,6 +703,14 @@ def _movie_title_v5(movie_title, hook):
     return title
 
 
+def _movie_hashtag(movie_title):
+    """Franchise hashtag (recherche 2026 : les hashtags SPECIFIques
+    surperforment les generiques ; '#TheHoliday'-style est la convention
+    YouTube). Vide si le titre normalise fait < 4 caracteres."""
+    t = re.sub(r"[^a-z0-9]+", "", str(movie_title or "").lower())
+    return ("#" + t[:20]) if len(t) >= 4 else ""
+
+
 def _movie_packaging_heuristic(movie_title, scene_text, dur):
     movie_title = str(movie_title or "").strip() or "This Movie"
     hook = _movie_hook_fallback(movie_title, scene_text)
@@ -711,17 +719,23 @@ def _movie_packaging_heuristic(movie_title, scene_text, dur):
     tags = [t for t in _MOVIE_TAG_BASE]
     clean = re.sub(r"[^a-z0-9 ]+", " ", movie_title.lower()).strip()
     clean = re.sub(r"\s+", " ", clean)
-    if len(clean) >= 6 and " " in clean:
+    # v5.1-viralite : les titres d'un SEUL mot ('Dune') sont des mots-cles
+    # de recherche majeurs - l'ancienne regle (>=6 chars ET multi-mots) les
+    # laissait tomber.
+    if len(clean) >= 4 and clean not in tags:
         tags.insert(0, clean)
     tags = tags[:14]
+    fht = _movie_hashtag(movie_title)
     description = (
         "%s — the scene from %s everyone keeps replaying, cut in 4K for "
         "Shorts.\n\n"
         "The moment fans can't stop watching - in the sharpest cut. Watch "
         "till the last second: the ending flips it.\n\n"
         "Which moment hit hardest? Comment your pick - I read every reply.\n\n"
-        "#shorts #movie #edit"
-        % (hook.title() if hook.isupper() else hook, movie_title))
+        "Subscribe for the next iconic scene - a new cut every hour.\n\n"
+        "#shorts #movie #edit%s"
+        % (hook.title() if hook.isupper() else hook, movie_title,
+           (" %s" % fht) if fht else ""))
     if len(description.strip()) < 80:
         description += "\n\nThe most talked-about scene of the moment, edited for Shorts."
     c_idx = _stable_day_index(movie_title, "comment", n=len(_MOVIE_COMMENT_POOL))

@@ -383,9 +383,12 @@ def _bold_font(fonts_dir):
     return cands[0]
 
 
-def render_outro_card(text, out_png, fonts_dir, accent="#E8B23A"):
+def render_outro_card(text, out_png, fonts_dir, accent="#E8B23A", cta=None):
     """End card 1080x1920 NATIF, layout professionnel (standards end-card
     2026: hierarchie eyebrow -> titre -> accent -> marque -> 1 seul CTA ;
+    le CTA par defaut est l'ABONNEMENT (objectif chaine : "pousse les gens
+    a s'abonner") - recherche 2026 : un seul CTA precis dans les 3 dernieres
+    secondes, jamais au debut ;
     tout le contenu dans la safe-zone Shorts, centre-haut y~450-1250, rien
     sous y=1490 (bas 430 px = handle/titre/description UI) ; rendu SANS
     upscale ni recadrage (l'ancien chemin 1350x2400 + zoompan floutait et
@@ -447,7 +450,11 @@ def render_outro_card(text, out_png, fonts_dir, accent="#E8B23A"):
     cta_size = 32 * SS
     cta_font = (ImageFont.truetype(ttf, cta_size) if ttf
                 else ImageFont.load_default())
-    cta_txt = "Watch the full movie - link in description"
+    # v5.1-viralite : le seul CTA de la carte pousse l'ABONNEMENT (la
+    # recherche 2026 montre qu'un CTA unique et precis surprime les listes ;
+    # l'ancien 'Watch the full movie - link in description' envoyait hors
+    # de la chaine au moment le plus engage de la video).
+    cta_txt = (cta or "Subscribe - the next scene is even crazier")
 
     stack = (ey_size + 56 * SS + block_h + 52 * SS + bar_h
              + 74 * SS + brand_size + 46 * SS + cta_size)

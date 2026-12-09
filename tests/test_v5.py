@@ -144,6 +144,30 @@ class PackagingV5(unittest.TestCase):
         self.assertTrue(c.endswith(("?", "!")), pack["comment"])
         self.assertLessEqual(len(pack["comment"]), 160)
 
+    def test_movie_pack_subscribe_and_franchise_hashtag(self):
+        # v5.1-viralite: the SUBSCRIBE ask lives in the description (it costs
+        # no on-video retention) + a SPECIFIC franchise hashtag beats generic
+        # ones (2026 research; #TheHoliday-style, <=5 hashtags total).
+        pack = M._movie_packaging_heuristic("The Holiday", "the ending", 26.0)
+        self.assertIn("#theholiday", pack["description"])
+        self.assertIn("Subscribe", pack["description"])
+        self.assertLessEqual(len(re.findall(r"#\w+", pack["description"])), 5)
+
+    def test_single_word_franchise_tag_included(self):
+        # 'Dune' (4 chars, single word) used to be dropped from the tag list
+        # (old rule: >=6 chars AND multi-word) - it is a major search keyword.
+        pack = M._movie_packaging_heuristic("Dune", "sandworm attack", 26.0)
+        self.assertIn("dune", [t.strip() for t in pack["tags"].split(",")])
+        self.assertIn("#dune", pack["description"])
+
+    def test_outro_card_renders_with_cta_param(self):
+        # the end card accepts an optional CTA override and renders fine
+        import vf_edit as ED
+        import tempfile as tf
+        out = Path(tf.mkdtemp()) / "card.png"
+        ED.render_outro_card("THE HOLIDAY", out, "fonts")
+        self.assertTrue(out.exists() and out.stat().st_size > 10000)
+
 
 class ReplayCurve(unittest.TestCase):
     """v5.1: _replay_curve maps yt-dlp Most-Replayed points per second."""
