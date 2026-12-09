@@ -55,6 +55,16 @@ jobs:
           pip install --force-reinstall "yt-dlp[default] @ https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt-dlp.tar.gz"
           python -m yt_dlp --version
 
+      # Cache OMNI : evite de re-frapper Wikidata/Wikipedia/Wikiquote/
+      # RT/Metacritic/JustWatch/archive.org a chaque generation manuelle.
+      - name: Restaurer le cache OMNI (vf_omni)
+        uses: actions/cache@v4
+        with:
+          path: data/omni_cache
+          key: omni-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            omni-${{ runner.os }}-
+
       - name: Installer Deno (runtime JS pour le challenge de yt-dlp)
         uses: denoland/setup-deno@v2
         with:
@@ -151,7 +161,7 @@ jobs:
         run: |
           git config user.name "viralforge-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f data 2>/dev/null || true
+          git add -f data ':!data/omni_cache' 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "Etat inchange"
           else

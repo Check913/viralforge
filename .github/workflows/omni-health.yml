@@ -1,0 +1,53 @@
+# Surveillant de la couche OMNI (vf_omni) : verifie depuis un runner GitHub
+# que les 7 fournisseurs publics repondent encore (Wikidata, Wikipedia,
+# Wikiquote, Rotten Tomatoes, Metacritic, JustWatch, archive.org).
+#
+# Aucune dependance lourde : vf_omni n'utilise que la stdlib + vf_common.
+# AUCUN cache n'est restaure ici : un cache chaud repondrait "ok" meme si le
+# fournisseur est mort, ce qui rendrait la sonde inutile.
+name: omni-health
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Chaque lundi 05:17 UTC : detecte la casse d'un parseur avant qu'elle ne
+    # degrade silencieusement la qualite des videos de la semaine.
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sonder les fournisseurs OMNI
+        env:
+          PYTHONIOENCODING: utf-8
+          PYTHONUNBUFFERED: "1"
+        run: |
+          set -o pipefail
+          python vf_omni.py --health | tee omni_health.json
+          ok=$(grep -c ': "ok"' omni_health.json || true)
+          total=$(grep -cE '^  "[a-z]' omni_health.json || true)
+          echo "Fournisseurs OK : $ok / $total"
+          if [ "$ok" -lt 4 ]; then
+            echo "::error::Moins de 4 fournisseurs OMNI sur $total repondent -> couche d'acquisition degradee"
+            exit 1
+          fi
+
+      - name: Archiver le rapport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: omni-health
+          path: omni_health.json
+          if-no-files-found: warn
+          retention-days: 30

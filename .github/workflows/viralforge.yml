@@ -196,6 +196,27 @@ jobs:
           pip install --force-reinstall "yt-dlp[default] @ https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt-dlp.tar.gz"
           python -m yt_dlp --version
 
+      # REGRESSION GATE : les suites offline (71 tests, ~12 s, zero reseau)
+      # doivent passer AVANT de depenser 60+ min de pipeline. Une regression
+      # de parseur (ex. v7 omni) est ainsi attrapee en secondes.
+      - name: Tests offline (v5 + v6 + v7)
+        if: steps.gate.outputs.go == 'yes'
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python -m unittest tests.test_v5 tests.test_v6 tests.test_v7
+
+      # Cache OMNI : data/omni_cache (1 JSON par film, TTL 24-168 h) evite de
+      # re-frapper 7 fournisseurs a chaque fenetre horaire. CACHE uniquement :
+      # il ne doit jamais partir dans git (voir le pathspec du commit d'etat).
+      - name: Restaurer le cache OMNI (vf_omni)
+        if: steps.gate.outputs.go == 'yes'
+        uses: actions/cache@v4
+        with:
+          path: data/omni_cache
+          key: omni-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            omni-${{ runner.os }}-
+
       # Runtime JS requis par la nightly yt-dlp pour resoudre le challenge
       # "n" : sans lui, "n challenge solving failed" -> formats jetes ->
       # "Requested format is not available" meme avec cookies + PO token.
@@ -392,7 +413,10 @@ jobs:
         run: |
           git config user.name "viralforge-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f data 2>/dev/null || true
+          # ':!data/omni_cache' : le cache OMNI est un CACHE (restaure par
+          # actions/cache), jamais un artefact d'etat -> il ne doit pas
+          # gonfler le depot a chaque run.
+          git add -f data ':!data/omni_cache' 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "Etat inchange"
           else
