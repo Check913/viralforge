@@ -36,6 +36,33 @@ sources 100 % EN, audience ciblée US. Rien d'autre n'est jamais scrapé.
 
 ---
 
+## v5 — la niche FILMS devient propre (post-mortem des 5 publications ratées)
+
+Le pivot films (v4) a produit 5 Shorts à 0–107 vues. Cause racine prouvée
+(`data/last_production.json`) : des faux « full movie » générés par IA
+(`Narrative Motion Studio`) et des films NON SORTIS (Toy Story 5, Spider-Man:
+Brand New Day) — les seules sources disponibles. v5 ferme chaque trou :
+
+| Garantie | Ce que ça change |
+|---|---|
+| **Gate « vraie footage »** (`vf_footage.py`, fail-closed) | Paires d'images espacées 0,35 s / 2,5 s analysées avant TOUTE dépense (ASR, rendu) : slideshow statique et zoom Ken-Burns = REJET, vraie vidéo = OK. Réglable dans `[movies] footage_*` (`footage_check = false` pour désactiver). |
+| **Gate « film sorti »** (`vf_movies._is_released`) | Un film n'est éditable que si le public US peut le REGARDER : date de sortie passée, ou année passée, ou (année courante) présence BoxOfficeMojo / TMDB now_playing. La gate s'applique AUSSI au cache de tendances (10 h). |
+| **Anti-confusion de titres** (`_same_movie`, Jaccard ≥ 0.6) | « Moonwalker » et « Michael Jackson - Moonwalker » ne sont plus deux entrées du classement (bug des 5 vidéos identiques en ~34 h). |
+| **Cooldown par film** (~20 h, `data/movie_runs.json`) | `record_movie_run()` est appelé après chaque rendu réussi : `next_batch` saute le film fraîchement monté ; en cas d'épuisement, on retombe sur les films les MOINS récents. |
+| **Vélocité des trailers** | 1 sonde yt-dlp (métadonnées, sans téléchargement) sur « {titre} official trailer » pour le top du classement : bonus vues/jour plafonné à 40 pts. `VF_TRAILER_VELOCITY=0` désactive, `VF_VELOCITY_TOP` (défaut 12) borne le nombre de sondes. |
+| **Échelle de sources** | Film complet d'abord ; si AUCUN upload complet valide n'existe, **replie automatique sur les clips officiels** (Movieclips, studios) au lieu d'un run mort. |
+| **Filtres anti-IA-slop** (`vf_scrape.py`) | `narrative motion`, « AI film/generated », « concept trailer », « fan film », `midjourney`, `sora` = rejet au titre. « A.I. Rising » (vrai film) passe. |
+| **Montage pro activé** | `montage = true` + `cut_points = 3` zoom-punches calés sur le beat + dialogue subs : l'arc hook→build→peak→outro existait mais était désactivé (chaque Short = un plan unique de 45 s). |
+| **Musique** | `rotate_days = 21 → 7` : la fenêtre 21 jours épuisait le pool (~40 titres) → tout finissait sur le synthé intégré. |
+| **Catégorie** | `category_id = 27 (Education) → 24 (Entertainment)` : un Short film étiqueté Éducation n'atteint jamais l'audience films. |
+| **Packaging v5** (`vf_meta.py`) | 6 formats de titres en rotation déterministe (CRC32 par film+jour), CTA polarisés en pool, hook ≤ 42 chars, contrat OPEN LOOP (le titre promet, la scène paie à la fin). |
+
+Setup v5 : `gh secret set TMDB_API_KEY < clé` (gratuite sur themoviedb.org) —
+injectée dans le step « Produire et publier ». Tests hors-ligne :
+`python -m unittest tests.test_v5 -v`.
+
+---
+
 ## Architecture
 
 | Module | Rôle |
@@ -250,6 +277,8 @@ de config) ; les clés LLM restent dans l'environnement
 - `scrape_report.json` — détail du dernier scraping (top candidats + scores)
 - `channel_identity.json` — identité de chaîne résolue (watermark + signatures)
 - `last_production.json` — descriptif de la dernière vidéo produite
+- `movie_cursor.json` / `movie_runs.json` — v5 : curseur de rotation du
+  classement films + cooldown par film (record_movie_run après chaque rendu OK)
 
 ## Dépendances
 

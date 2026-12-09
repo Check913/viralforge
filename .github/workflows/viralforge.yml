@@ -345,6 +345,7 @@ jobs:
           PYTHONUNBUFFERED: "1"
           VF_GEO_CHECK: strict
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             # Dispatch manuel : publication IMMEDIATE directement public

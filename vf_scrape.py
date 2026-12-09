@@ -918,9 +918,9 @@ MOVIE_EDIT_CHANNELS = ["Legacy Edit", "edit", "4K Edit", "Cine_edit"]
 # "fan film" or by tool names. "AI" alone is NOT matched (real films carry it:
 # 'A.I. Rising'...) - only when tied to generation/fake-film wording.
 _MOVIE_AI_SLOP = (
-    r"narrative motion|ai[- ]?(generated|film|movie|short|version)|"
+    r"narrative motion|a\.?i\.?[- ]?(generated|film|movie|short|version)|"
     r"(generated|made) (by|with) (ai|midjourney|sora)|concept (trailer|film)|"
-    r"fan (film|made)|midjourney|\bsora\b")
+    r"fan (film|made)|midjourney|sora[- ]?(generated|film|movie)")
 MOVIE_REJECT_TITLE = re.compile(
     r"\b(theory|explained|recap|recaps|review|reaction|breakdown|"
     r"ending explai|full movie|everything wrong|trivia|top \d+|"
