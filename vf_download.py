@@ -31,6 +31,29 @@ def _video_id(url):
 # Best video <=1080p + best audio, merged to mp4, with robust fallbacks.
 FMT = "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080][ext=mp4]/bv*[height<=1080]+ba/b"
 
+# v6 QUALITE MAX: une source 4K est enfin exploitable. Pourquoi ca compte :
+# le Short est un recadrage 9:16 d'une frame 16:9, donc on ne garde que
+# ~56 % de la largeur. Un film 1080p ne donne que 607x1080 de pixels utiles
+# (sous la norme Shorts 1080x1920), un 2160p donne 1215x2160. Mais un long
+# metrage 4K de 2 h peut peser 20+ Go et faire exploser le disque du runner :
+# chaque palier est donc borne par filesize et retombe sur 1440/1080 au lieu
+# d'echouer.
+_SIZE_CAP = {2160: "[filesize<7000M]", 1440: "[filesize<6000M]"}
+
+
+def _fmt(height):
+    """Echelle de formats du meilleur au plus sur, bornee en taille."""
+    h = max(360, int(height or 1080))
+    tiers = [t for t in (2160, 1440, 1080, 720) if t <= h] or [h]
+    parts = []
+    for t in tiers:
+        cap = _SIZE_CAP.get(t, "")
+        parts.append("bv*[height<=%d][ext=mp4]%s+ba[ext=m4a]" % (t, cap))
+        parts.append("bv*[height<=%d]%s+ba" % (t, cap))
+    parts.append("b[height<=%d]" % tiers[-1])
+    parts.append("b")
+    return "/".join(parts)
+
 # Player-client ladder: each entry is
 # (label, extractor-args or None, anon, fmt_override or None).
 # yt-dlp issue #17389 (updated 2026-11-19): tv_downgraded (the default
@@ -135,8 +158,8 @@ def probe(url, extra=None):
 def download(url, outdir, extra=None, height=1080):
     """Download the FULL video to outdir/source.mp4 (best <=height).
 
-    height < 1080 caps BOTH layers (multi-backend fetch and yt-dlp format
-    ladder) - used by full-movie mode (720p) to fit the CI time budget.
+    `height` plafonne les DEUX couches (fetch multi-backends et echelle de
+    formats yt-dlp). 2160 = 4K (recadrage 9:16 natif), 1080 = repli.
     """
     outdir = Path(outdir)
     outdir.mkdir(parents=True, exist_ok=True)
@@ -152,7 +175,8 @@ def download(url, outdir, extra=None, height=1080):
         except Exception as exc:  # noqa: BLE001
             C.log("[download] backends KO -> passage yt-dlp: %s" % str(exc)[:200])
     # Couche 2 : echelle de clients yt-dlp.
-    fmt = FMT.replace("1080", str(height)) if height != 1080 else FMT
+    fmt = _fmt(height)
+    C.log("[download] format ladder cap %dp: %s" % (height, fmt[:180]))
     tmpl = str(outdir / "source.%(ext)s")
     base = C.ytdlp_cmd() + [
         "--no-playlist",

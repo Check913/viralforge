@@ -1010,6 +1010,19 @@ def _movie_score(meta, movie_title, kind="clip"):
     eng = float(meta.get("like_count") or 0)
     if views > 0:
         score += min(6.0, 100.0 * eng / views)           # engagement bonus
+    # v6 QUALITY-FIRST: a 4K upload of the SAME film beats a 1080p one. The
+    # Short is a 9:16 crop (~56 % of a 16:9 width), so 1080p yields a 607px
+    # wide crop (below Shorts' 1080) while 2160p yields 1215px. Height is a
+    # probe field: unknown (0) is neutral, never penalized.
+    h = int(float(meta.get("height") or 0))
+    if h >= 2160:
+        score += 14.0
+    elif h >= 1440:
+        score += 8.0
+    elif h >= 1080:
+        score += 3.0
+    elif h and h < 720:
+        score -= 10.0
     return round(score, 1)
 
 

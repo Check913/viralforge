@@ -203,10 +203,63 @@ def _words_in(transcript, start, end):
     return [w for w in words if w]
 
 
+# ------------------------------------------------- buzz: scene polemique --
+# v6 : la scene a monter est celle dont le PUBLIC PARLE (Reddit / commentaires
+# YouTube), pas seulement la plus bruyante. Deux signaux complementaires :
+#   - `phrases` : repliques citees dans les discussions, ancrees dans le
+#     transcript Whisper -> timestamps exacts (vf_buzz.phrase_anchors) ;
+#   - `moments` : zones du film dont parlent les fils (ending/opening/...).
+# Une polemique sur la FIN ne se monte pas sur l'acte 1 : la zone pese donc
+# dans le score, meme quand aucune replique n'a pu etre ancree.
+_ZONE_SPAN = {"ending": (0.74, 1.01), "opening": (0.0, 0.17),
+              "credits": (0.92, 1.01), "middle": (0.32, 0.68)}
+_ANCHOR_BONUS = 26.0          # une replique citee EST le moment
+_ZONE_BONUS = 13.0            # la zone du debat oriente le choix
+
+
+def buzz_anchors(transcript, buzz):
+    """Repliques du deep buzz -> ancres temporelles absolues (best-effort)."""
+    quotes = (buzz or {}).get("quotes") or []
+    if not quotes:
+        return []
+    try:
+        import vf_buzz as B
+        return B.phrase_anchors(transcript or {}, quotes)
+    except Exception as exc:  # noqa: BLE001
+        C.log("[scenes] buzz anchors KO: %s" % str(exc)[:120])
+        return []
+
+
+def _zone_bonus(t, dur, moments):
+    """Bonus de zone : le debat porte sur la fin -> la fin est privilegiee."""
+    if not moments or dur <= 0:
+        return 0.0
+    pos = max(0.0, min(1.0, float(t) / float(dur)))
+    best = 0.0
+    for zone, weight in moments.items():
+        a, b = _ZONE_SPAN.get(zone, (0.0, 1.01))
+        if a <= pos < b:
+            best = max(best, _ZONE_BONUS * float(weight))
+    return best
+
+
+def _anchor_overlap(a, b, anchors, pad=6.0):
+    """Meilleure ancre chevauchant [a, b] -> (bonus, phrase, ratio)."""
+    best = (0.0, "", 0.0)
+    for an in anchors:
+        if an["end"] + pad < a or an["start"] - pad > b:
+            continue
+        val = _ANCHOR_BONUS * float(an.get("ratio") or 0.0)
+        if val > best[0]:
+            best = (val, an.get("phrase") or "", float(an.get("ratio") or 0.0))
+    return best
+
+
 # ------------------------------------------------------------------ scoring --
 
 def score_windows(src, dur, transcript, cfg, window_len=45.0, max_windows=6,
-                  movie_title="", spans=None, heatmap=None):
+                  movie_title="", spans=None, heatmap=None, phrases=None,
+                  moments=None):
     """Ranked striking windows of the WHOLE source, best first.
 
     spans: optional [(a, b), ...] full-movie scan spans. When given, the
@@ -271,6 +324,10 @@ def score_windows(src, dur, transcript, cfg, window_len=45.0, max_windows=6,
     # span (its scoring slices exist; a window straddling a non-decoded gap
     # would read stitched zeros and lie about the film).
     rc = _replay_curve(dur, heatmap)
+    # ANCRES DE REPLIQUES : une ligne citee sur Reddit/YouTube est localisee
+    # dans le film via le transcript, puis une fenetre est placee pour
+    # l'AMENER (38 % avant, comme les pics de replay).
+    anchors = buzz_anchors(transcript, {"quotes": phrases or []})
     starts = []
     for sa, sb in (span_list or [(lo, hi)]):
         seg_hi = sb - window_len
@@ -290,6 +347,15 @@ def score_windows(src, dur, transcript, cfg, window_len=45.0, max_windows=6,
                 starts.append(st)
                 C.log("[scenes] heatmap peak %.0fs (%.2f) -> aligned window at "
                       "%.0fs" % (p, hi_v, st))
+    for an in anchors:
+        st = min(max(an["start"] - window_len * 0.38, 0.0),
+                 max(0.0, dur - window_len))
+        if span_list and not any(sa - 1 <= st <= sb - window_len + 1
+                                for sa, sb in span_list):
+            continue
+        starts.append(st)
+        C.log("[scenes] quote anchor %.0fs (%s) -> window at %.0fs"
+              % (an["start"], an["phrase"][:48], st))
     cands = []
     for s in starts:
         e = s + window_len
@@ -311,6 +377,10 @@ def score_windows(src, dur, transcript, cfg, window_len=45.0, max_windows=6,
         score = 100.0 * (0.28 * energy + 0.18 * peak + 0.12 * dyn
                          + 0.22 * cuts_n + 0.20 * speech + 0.02 * min(2, excl)
                          + 0.30 * replay)
+        # v6 BUZZ: ce dont le public parle pese PLUS que la simple energie
+        abonus, aphrase, aratio = _anchor_overlap(s, e, anchors)
+        zbonus = _zone_bonus(s + window_len / 2.0, dur, moments)
+        score += abonus + zbonus
         # HEAD STATIC penalty: dead frames at the window head = logo/black/
         # establishing shot - the Short must open ON the moment, not on a logo.
         hseg = diff[j0:j0 + max(1, int(4.0 * dfps))] if j1 > j0 else np.zeros(1)
@@ -340,6 +410,8 @@ def score_windows(src, dur, transcript, cfg, window_len=45.0, max_windows=6,
                         "words_per_sec": round(wps, 2), "exclamations": excl,
                         "replay": round(replay, 3)},
             "head_static": static, "text": text,
+            "phrase": aphrase, "anchor": round(aratio, 3),
+            "zone_bonus": round(zbonus, 1),
         })
     # dedup: windows overlapping a BETTER window by >60% are dropped
     cands.sort(key=lambda w: -w["score"])
@@ -569,7 +641,7 @@ def _replay_curve(dur, heatmap):
 
 
 def _montage_candidates(src, vinfo, transcript, cfg, movie_title, spans=None,
-                        heatmap=None):
+                        heatmap=None, buzz=None):
     """Fused impact candidates (motion spikes x fine audio bursts x dialogue
     x MOST REPLAYED audience signal).
 
@@ -631,6 +703,14 @@ def _montage_candidates(src, vinfo, transcript, cfg, movie_title, spans=None,
         else:
             fused[round(t, 2)] = {"m": 0.0, "a": s / amax}
 
+    # BUZZ (v6): la scene dont le public PARLE gagne sur la scene juste
+    # bruyante. Echelle des candidats ~0..1.5, d'ou les poids ci-dessous
+    # (0.60 = meme ordre que le signal replay 0.45).
+    anchors = buzz_anchors(transcript, buzz)
+    moments = (buzz or {}).get("moments") or {}
+    if anchors or moments:
+        C.log("[scenes] montage buzz: %d ancre(s) de replique, zones=%s"
+              % (len(anchors), ",".join(sorted(moments)) or "none"))
     cands = []
     for t, v in sorted(fused.items()):
         if t < 2.0 or t > dur - 3.0:
@@ -642,9 +722,15 @@ def _montage_candidates(src, vinfo, transcript, cfg, movie_title, spans=None,
         # them (a static but rewound zone can still win, never silently).
         replay = rc[int(min(t, len(rc) - 1))] if rc else 0.0
         score = 0.62 * v["m"] + 0.38 * v["a"] + boost + 0.45 * replay
+        ab, aphrase, aratio = _anchor_overlap(t - 1.0, t + 6.0, anchors)
+        zb = _zone_bonus(t, dur, moments)
+        if ab or zb:
+            score += 0.60 * (ab / _ANCHOR_BONUS) + 0.24 * (zb / _ZONE_BONUS)
         cands.append({"t": t, "score": round(score, 3),
                       "motion": round(v["m"], 3), "audio": round(v["a"], 3),
-                      "replay": round(replay, 3), "text": txt[:220]})
+                      "replay": round(replay, 3), "text": txt[:220],
+                      "phrase": aphrase,
+                      "anchor": round(aratio, 3)})
     # NMS by time (keep the strongest of each 2.2 s cluster)
     cands.sort(key=lambda c: -c["score"])
     kept = []
@@ -800,7 +886,8 @@ def _assign_roles(cands, movie_title, fan_intel=None, feature_zone=None):
 
 
 def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
-                       fan_intel=None, scan_spans=None, heatmap=None):
+                       fan_intel=None, scan_spans=None, heatmap=None,
+                       buzz=None):
     """MONTAGE shot plan: impact-driven multi-scene arc (hook -> feature ->
     build -> peak slow-mo -> black separator -> outro) + end-card name.
 
@@ -811,7 +898,8 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
     """
     try:
         cands = _montage_candidates(src, vinfo, transcript, cfg, movie_title,
-                                    spans=scan_spans, heatmap=heatmap)
+                                    spans=scan_spans, heatmap=heatmap,
+                                    buzz=buzz)
         if len(cands) < 6:
             C.log("[scenes] montage: only %d candidates -> single-window fallback"
                   % len(cands))
@@ -1015,7 +1103,7 @@ def fit_shots_to_grid(shots, lag, tolerance=0.13, min_shot=0.42):
 
 
 def pick_striking_windows(src, vinfo, transcript, cfg, movie_title,
-                          spans=None, heatmap=None):
+                          spans=None, heatmap=None, buzz=None):
     """Full engine: score -> anti-reuse -> LLM arbiter -> cut points.
 
     Returns ranked window dicts, each carrying "cuts" (relative punch times
@@ -1028,7 +1116,10 @@ def pick_striking_windows(src, vinfo, transcript, cfg, movie_title,
                                      window_len=float((cfg.get("movies") or {})
                                                       .get("window_len", 45.0)),
                                      movie_title=movie_title, spans=spans,
-                                     heatmap=heatmap)
+                                     heatmap=heatmap,
+                                     phrases=(buzz or {}).get("quotes")
+                                     if (buzz or {}).get("quotes") else None,
+                                     moments=(buzz or {}).get("moments"))
     except Exception as exc:  # noqa: BLE001
         C.log("[scenes] scoring failed: %s" % str(exc)[:160])
         return []

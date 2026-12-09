@@ -440,6 +440,27 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
         transcript = TR.transcribe(str(src), model_size=args.model)
         TR.save(transcript, outdir)
 
+    # v6 AUDIENCE BUZZ: ce dont le public US PARLE et se DISPUTE (Reddit
+    # OAuth -> PullPush -> commentaires YouTube), avec cache disque. Le deep
+    # buzz fournit les repliques citees (ancrees dans le transcript) et la
+    # ZONE du film dont on parle (fin/ouverture/post-generique). Best-effort :
+    # un echec laisse la production continuer sur les signaux mesures.
+    buzz = None
+    if bool(mv.get("reddit_buzz", True)):
+        try:
+            import vf_buzz
+            buzz = vf_buzz.movie_deep_buzz(movie.get("title") or "",
+                                           movie.get("year"),
+                                           root=vf_config.ROOT)
+            C.log("BUZZ: %d fil(s) | polemique=%.2f | repliques=%d | zones=%s"
+                  % (int(buzz.get("matches") or 0),
+                     float(buzz.get("controversy") or 0.0),
+                     len(buzz.get("quotes") or []),
+                     ",".join(sorted(buzz.get("moments") or {})) or "none"))
+        except Exception as exc:  # noqa: BLE001
+            C.log("[buzz] unavailable (%s) - continuing without it"
+                  % str(exc)[:120])
+
     moment = pick_moment(transcript, vinfo, args.min_sec, args.max_sec)
     C.log("MOMENT [%.1fs -> %.1fs] (%.1fs): %s"
           % (moment["start"], moment["end"], moment["dur"], moment["text"][:110]))
@@ -875,7 +896,7 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
         montage_shots, mmeta = SCN.pick_montage_shots(
             src, vinfo, transcript, cfg, movie.get("title") or "",
             fan_intel=fan_intel, scan_spans=scan_spans,
-            heatmap=src_heatmap)
+            heatmap=src_heatmap, buzz=buzz)
         if not montage_shots:
             # NO single-window fallback for a full film: that path cuts one
             # 45 s clip out of a 2-hour file and silently loses the
@@ -886,7 +907,8 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
         montage_shots, mmeta = SCN.pick_montage_shots(src, vinfo, transcript,
                                                       cfg,
                                                       movie.get("title") or "",
-                                                      heatmap=src_heatmap)
+                                                      heatmap=src_heatmap,
+                                                      buzz=buzz)
 
     if montage_shots:
         montage_text = " ".join(x.get("text") or ""
@@ -908,7 +930,7 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
         wins = SCN.pick_striking_windows(src, vinfo, transcript, cfg,
                                          movie.get("title") or "",
                                          spans=scan_spans,
-                                         heatmap=src_heatmap)
+                                         heatmap=src_heatmap, buzz=buzz)
         if not wins:
             raise RuntimeError("source REJECTED: no striking scene found (%s)"
                                % (movie.get("title") or ""))

@@ -246,6 +246,10 @@ DEFAULTS = {
         # des films montes (0 = pas de plancher) + bonus fraicheur.
         "min_source_height": 720,
         "min_year": 2015,
+        # v6 BUZZ US : ce dont le public parle/se dispute (Reddit OAuth ->
+        # PullPush -> commentaires YouTube) pese dans la decouverte ET dans
+        # le choix de la scene (repliques ancrees + zone du film).
+        "reddit_buzz": True,
         # v5 REAL-FOOTAGE GATE (vf_footage): thresholds for the slideshow
         # detector. Fixtures (static slideshow / Ken-Burns slop / testsrc2)
         # land far from these boundaries; re-tune only with measured data.
@@ -293,7 +297,11 @@ DEFAULTS = {
         "full_movie_source": True,
         "full_min_duration": 2400.0,   # 40 min listed duration = a real film
         "full_max_duration": 14400.0,  # 4 h hard cap
-        "height": 1080,                # download cap in full-movie mode (quality)
+        # v6 : 2160 = 4K. Le Short etant un recadrage 9:16 (~56 % de la
+        # largeur), un 1080p ne laisse que 607px utiles ; un 2160p en laisse
+        # 1215. L'echelle de formats (vf_download._fmt) plafonne la taille du
+        # fichier et retombe sur 1440/1080 si le 4K est trop gros.
+        "height": 2160,
         "scene_transcribe_margin": 45.0,  # ASR pad around each scan span
     },
     "paths": {

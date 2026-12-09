@@ -378,6 +378,36 @@ def _apply_year_policy(ranked, min_year=0, boost=True):
     return kept, dropped
 
 
+def from_reddit():
+    """Fils US qui parlent des films en ce moment (vf_buzz, best-effort).
+
+    Renvoie [] si Reddit/PullPush sont injoignables : la decouverte garde
+    alors ses signaux historiques (BOM, Trends, News, TMDB).
+    """
+    try:
+        import vf_buzz
+        return vf_buzz.from_reddit()
+    except Exception as exc:  # noqa: BLE001
+        C.log("[movies] reddit sweep KO: %s" % str(exc)[:120])
+        return []
+
+
+def _match_thread(thread_title, keys):
+    """Cle du film le plus LONG present dans un titre de fil.
+
+    "Dune" matche 'Dune Part Two' ? Non : on garde la cle la plus longue
+    contenue, sinon le fil 'Dune Part Two ending' alimenterait 'Dune'.
+    """
+    t = " %s " % _norm(thread_title)
+    best = ""
+    for k in keys:
+        if len(k) < 4:
+            continue
+        if (" %s " % k) in t and len(k) > len(best):
+            best = k
+    return best
+
+
 def discover_movies(max_movies=25):
     """Merge every reachable signal into one ranked US trending list."""
     table = {}
@@ -412,6 +442,39 @@ def discover_movies(max_movies=25):
                 e["tmdb_rank_day"] = rank
             elif kind == "trending/movie/week":
                 e["tmdb_rank_week"] = rank
+    # REDDIT BUZZ + CONTROVERSY (v6, US-first): ce dont les Americains
+    # PARLENT et se DISPUTENT, pas seulement ce qui est au box-office. Un
+    # balayage unique (5 fils) est apparie aux candidats par titre ; le
+    # score recompense le volume ET la polemique (une polemique = du clic).
+    rthreads = from_reddit() if _movies_cfg().get("reddit_buzz", True) else []
+    if rthreads:
+        keys = list(table)
+        by_movie = {}
+        for t in rthreads:
+            k = _match_thread(t["title"], keys)
+            if k:
+                by_movie.setdefault(k, []).append(t)
+        for k, rows in by_movie.items():
+            e = table[k]
+            e["reddit_mentions"] = len(rows)
+            e["reddit_upvotes"] = int(sum(r["score"] for r in rows))
+            import vf_buzz
+            contra = vf_buzz.controversy_score(
+                [r["title"] + " " + r["text"] for r in rows])
+            e["controversy"] = contra
+            # log : 1 fil a 500 upvotes < 6 fils a 300 (consensus > coup)
+            bump = min(45.0, 14.0 * len(rows) ** 0.5
+                       + 0.9 * (e["reddit_upvotes"] ** 0.5) / 3.0)
+            e["score"] = round(e["score"] + bump + 18.0 * contra, 1)
+            e["sources"].append("reddit")
+        C.log("[movies] reddit: %d thread(s) -> %d movie(s) scored"
+              % (len(rthreads), len(by_movie)))
+        for k, rows in sorted(by_movie.items(),
+                              key=lambda kv: -len(kv[1]))[:5]:
+            C.log("  reddit %-30s %2d fil(s) contra=%.2f | %s"
+                  % (table[k].get("title", k)[:30], len(rows),
+                     table[k].get("controversy") or 0.0,
+                     rows[0]["title"][:60]))
     _consolidate(table)   # one film must never hold two ranking entries
     ranked = []
     dropped = []
