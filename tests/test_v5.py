@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import vf_movies as MOV            # noqa: E402
 import vf_meta as M                # noqa: E402
 import vf_scrape as SC             # noqa: E402
+import vf_scenes as SCN            # noqa: E402
 
 
 class ReleaseGate(unittest.TestCase):
@@ -142,6 +143,79 @@ class PackagingV5(unittest.TestCase):
                    "", pack["comment"].strip())
         self.assertTrue(c.endswith(("?", "!")), pack["comment"])
         self.assertLessEqual(len(pack["comment"]), 160)
+
+
+class ReplayCurve(unittest.TestCase):
+    """v5.1: _replay_curve maps yt-dlp Most-Replayed points per second."""
+
+    def test_empty_and_none_return_none(self):
+        self.assertIsNone(SCN._replay_curve(100.0, []))
+        self.assertIsNone(SCN._replay_curve(100.0, None))
+
+    def test_point_maps_inside_interval_only(self):
+        rc = SCN._replay_curve(100.0, [{"start_time": 10.0, "end_time": 12.0,
+                                        "value": 0.8}])
+        self.assertEqual(rc[11], 0.8)      # inside [10, 12]
+        self.assertEqual(rc[9], 0.0)       # before
+        self.assertEqual(rc[13], 0.0)      # after (end exclusive)
+
+    def test_malformed_entries_skipped(self):
+        rc = SCN._replay_curve(60.0, [
+            {"x": 1},
+            {"start_time": 5, "end_time": 1, "value": 0.9},   # b <= a
+            {"start_time": 20, "end_time": 22, "value": "bad"}])
+        self.assertIsNone(rc)
+
+    def test_highest_value_wins_on_overlap(self):
+        rc = SCN._replay_curve(60.0, [
+            {"start_time": 0, "end_time": 30, "value": 0.2},
+            {"start_time": 10, "end_time": 20, "value": 0.9}])
+        self.assertEqual(rc[15], 0.9)
+        self.assertEqual(rc[5], 0.2)
+
+
+class YearPolicy(unittest.TestCase):
+    """v5.1: old movies dropped, fresh hits boosted (the 'toujours de vieux
+    films' complaint)."""
+
+    def test_old_dropped_recent_boosted(self):
+        this = MOV.time.gmtime().tm_year
+        ranked = [
+            {"title": "Ancient", "year": str(this - 20), "score": 50.0},
+            {"title": "Hot", "year": str(this), "score": 50.0},
+            {"title": "Recent", "year": str(this - 3), "score": 50.0},
+            {"title": "Unknown", "score": 50.0},
+        ]
+        kept, dropped = MOV._apply_year_policy(ranked, 2015)
+        self.assertEqual(dropped, ["Ancient"])
+        by = {e["title"]: e for e in kept}
+        self.assertEqual(by["Hot"]["recency"], "hot")
+        self.assertEqual(by["Hot"]["score"], 68.0)
+        self.assertEqual(by["Recent"]["recency"], "recent")
+        self.assertEqual(by["Recent"]["score"], 60.0)
+        self.assertNotIn("recency", by["Unknown"])
+
+    def test_zero_floor_keeps_everything(self):
+        kept, dropped = MOV._apply_year_policy(
+            [{"title": "X", "year": "1994"}], 0)
+        self.assertEqual(dropped, [])
+        self.assertEqual(len(kept), 1)
+
+
+class FullQueriesYear(unittest.TestCase):
+    """v5.1: the discovery year pins the actual film in full-movie queries."""
+
+    def test_year_pinned_queries(self):
+        qs = MOV.full_movie_queries("Dune", "2024")
+        self.assertEqual(qs[0], "Dune 2024 full movie")
+        self.assertIn("Dune 2024 full movie english", qs)
+        self.assertIn("Dune full movie", qs)
+
+    def test_no_year_unchanged(self):
+        self.assertEqual(
+            MOV.full_movie_queries("Dune", None),
+            ["Dune full movie english", "Dune full movie",
+             "Dune free full movie"])
 
 
 if __name__ == "__main__":

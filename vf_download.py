@@ -121,6 +121,10 @@ def probe(url, extra=None):
                 "duration": float(meta.get("duration") or 0.0),
                 "webpage_url": meta.get("webpage_url") or url,
                 "upload_date": meta.get("upload_date") or "",
+                # v5.1: YouTube Most-Replayed audience signal + probe height
+                # (image-quality floor). Empty/0 when the backend lacks them.
+                "heatmap": meta.get("heatmap") or [],
+                "height": int(float(meta.get("height") or 0)),
             }
         except Exception as exc:  # noqa: BLE001
             last = "%s\nparse error: %s" % ((out or "")[-800:], exc)

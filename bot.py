@@ -279,6 +279,50 @@ def _transcribe_spans_into(transcript, res):
     return out
 
 
+def _replace_span_words(transcript, a, b, res):
+    """Replace scan-ASR words inside [a, b) with a PRECISE re-ASR of it.
+
+    The scan transcript comes from wide 45 s ASR chunks whose word
+    timestamps drift up to ~0.5 s - exactly the "subtitles not on the
+    voice" defect. Re-anchoring only the KEPT dialogue shots gives every
+    burned caption a tight, full-precision timing while the rest of the
+    film keeps its (good-enough) scan transcript.
+    """
+    out = dict(transcript or {})
+    a, b = float(a), float(b)
+
+    def _st(w):
+        try:
+            return float(w.get("start") if isinstance(w, dict) else w[0])
+        except (KeyError, TypeError, ValueError, IndexError):
+            return None
+
+    kept = [w for w in (out.get("words") or [])
+            if _st(w) is None or not (a - 0.05 <= _st(w) < b - 0.05)]
+    new = [w for w in (res or {}).get("words") or []
+           if _st(w) is not None and a - 0.05 <= _st(w) < b - 0.05]
+    out["words"] = sorted(kept + new, key=_w_start)
+    segs = []
+    for s in (out.get("segments") or []):
+        try:
+            ss, se = float(s.get("start") or 0.0), float(s.get("end") or 0.0)
+        except (TypeError, ValueError, AttributeError):
+            segs.append(s)
+            continue
+        if ss >= a - 0.05 and se <= b + 0.05:
+            continue
+        segs.append(s)
+    for s in (res or {}).get("segments") or []:
+        try:
+            ss, se = float(s.get("start") or 0.0), float(s.get("end") or 0.0)
+        except (TypeError, ValueError, AttributeError):
+            continue
+        if ss >= a - 0.05 and se <= b + 0.05:
+            segs.append(s)
+    out["segments"] = sorted(segs, key=lambda s: float(s.get("start") or 0.0))
+    return out
+
+
 def _scan_spans(duration, mv):
     """Feature-zone scan spans [(a, b), ...] for the FULL-MOVIE source.
 
@@ -359,6 +403,10 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
             "duration": float(fallback_meta.get("duration") or 0.0),
             "webpage_url": fallback_meta.get("webpage_url") or url,
             "upload_date": fallback_meta.get("upload_date") or "",
+            # v5.1: discovery probes already carry the Most-Replayed heatmap
+            # and probe height - keep them through the fallback path too.
+            "heatmap": fallback_meta.get("heatmap") or [],
+            "height": int(float(fallback_meta.get("height") or 0)),
         }
     C.log("Source: %s | %s | %.0fs | %s" % (meta["title"], meta["channel"],
                                             meta["duration"], meta["webpage_url"]))
@@ -709,6 +757,22 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     outdir.mkdir(parents=True, exist_ok=True)
 
     src = outdir / "source.mp4"
+    # v5.1 AUDIENCE TRUTH: yt-dlp exposes YouTube's Most-Replayed heatmap
+    # (where viewers REWIND) - the measurable form of "the part people
+    # loved". Empty when the probe backend lacks it (graceful degradation).
+    src_heatmap = meta.get("heatmap") or []
+    if src_heatmap:
+        C.log("MOST REPLAYED heatmap: %d point(s)" % len(src_heatmap))
+    # v5.1 IMAGE-QUALITY FLOOR: reject KNOWN too-low probe heights BEFORE
+    # the download; unknown height (0) passes (post-download checks apply).
+    src_h = int(float(meta.get("height") or 0))
+    min_h = int(mv.get("min_source_height", 720) or 0)
+    if min_h > 0 and src_h and src_h < min_h:
+        SC.mark_bad(meta["id"], cfg, vf_config.ROOT,
+                    note="probe height %dp < floor %dp | %s"
+                         % (src_h, min_h, meta.get("title", "")))
+        _reject_source(src, "image quality %dp < floor %dp (%s)"
+                       % (src_h, min_h, (meta.get("title") or "")[:60]))
     full_movie = bool(mv.get("full_movie_source", True))
     if not src.exists():
         dl_height = int(mv.get("height", 720)) if full_movie else 1080
@@ -810,7 +874,8 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     if full_movie and bool(mv.get("montage", True)):
         montage_shots, mmeta = SCN.pick_montage_shots(
             src, vinfo, transcript, cfg, movie.get("title") or "",
-            fan_intel=fan_intel, scan_spans=scan_spans)
+            fan_intel=fan_intel, scan_spans=scan_spans,
+            heatmap=src_heatmap)
         if not montage_shots:
             # NO single-window fallback for a full film: that path cuts one
             # 45 s clip out of a 2-hour file and silently loses the
@@ -820,7 +885,8 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     elif bool(mv.get("montage", True)):
         montage_shots, mmeta = SCN.pick_montage_shots(src, vinfo, transcript,
                                                       cfg,
-                                                      movie.get("title") or "")
+                                                      movie.get("title") or "",
+                                                      heatmap=src_heatmap)
 
     if montage_shots:
         montage_text = " ".join(x.get("text") or ""
@@ -841,7 +907,8 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
         # full file; `if not wins:` below stays the fail-closed gate.
         wins = SCN.pick_striking_windows(src, vinfo, transcript, cfg,
                                          movie.get("title") or "",
-                                         spans=scan_spans)
+                                         spans=scan_spans,
+                                         heatmap=src_heatmap)
         if not wins:
             raise RuntimeError("source REJECTED: no striking scene found (%s)"
                                % (movie.get("title") or ""))
@@ -1071,6 +1138,26 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     # AFTER the grid fit so every boundary change is reflected.
     montage_cap_words = []
     _subs_on = bool(mv.get("dialogue_subs", True))
+    # v5.1 SUBTITLE SYNC: re-transcribe ONLY the kept dialogue shots at
+    # full precision and REPLACE those words, so the burned captions land
+    # ON the voice instead of ~0.5 s off (scan-chunk drift). Failure keeps
+    # the scan transcript (graceful, never blocks the render).
+    if montage_shots and _subs_on:
+        _dlg = [x for x in montage_shots
+                if str(x.get("role") or "") in ("feature", "hook", "peak")]
+        if _dlg:
+            _a = max(0.0, min(float(x["src_start"]) for x in _dlg) - 1.0)
+            _b = min(float(vinfo["duration"]) - 0.2,
+                     max(float(x["src_end"]) for x in _dlg) + 1.0)
+            if _b - _a >= 1.0:
+                try:
+                    _res = TR.transcribe_span(str(src), _a, _b)
+                    transcript = _replace_span_words(transcript, _a, _b, _res)
+                    C.log("[captions] precise dialogue ASR %.1f-%.1fs: "
+                          "%d word(s)" % (_a, _b, len(_res.get("words") or [])))
+                except Exception as exc:  # noqa: BLE001
+                    C.log("[captions] precise dialogue ASR failed (%s) - "
+                          "scan transcript kept" % str(exc)[:120])
     if montage_shots and _subs_on:
         try:
             montage_cap_words = montage_words(transcript, montage_shots,

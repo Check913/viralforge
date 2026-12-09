@@ -1059,7 +1059,8 @@ def discover_movies(cfg=None, root=None, batch_n=None, limit_per_query=8,
         if not title:
             continue
         if is_full:
-            pairs = [("full", q) for q in vf_movies.full_movie_queries(title)]
+            pairs = [("full", q) for q in
+                     vf_movies.full_movie_queries(title, movie.get("year"))]
         else:
             pairs = list(zip(_MOVIE_KINDS, vf_movies.search_queries(title)))
         for kind, q in pairs:
@@ -1097,12 +1098,21 @@ def discover_movies(cfg=None, root=None, batch_n=None, limit_per_query=8,
     pre.sort(key=_views_of, reverse=True)
     probe_n = int(mv.get("probe_max", 10))
     ranked = []
+    lowq = 0
     for e in pre[:probe_n]:
         meta = _probe_meta("https://www.youtube.com/watch?v=" + e["id"])
         if not meta:
             continue
         dur = float(meta.get("duration") or 0)
         if dur < min_dur or dur > max_dur:
+            continue
+        # v5.1 IMAGE-QUALITY FLOOR: reject KNOWN too-low probe heights
+        # BEFORE any download (the user saw blurry sources). Unknown
+        # height (0) passes - run_pipeline_movie re-checks post-download.
+        mh = int(float(meta.get("height") or 0))
+        min_h = int(mv.get("min_source_height", 720) or 0)
+        if min_h > 0 and mh and mh < min_h:
+            lowq += 1
             continue
         if not _is_english(meta, cfg):
             continue
@@ -1120,10 +1130,18 @@ def discover_movies(cfg=None, root=None, batch_n=None, limit_per_query=8,
             "upload_date": meta.get("upload_date") or "",
             "movie": e.get("movie"),
             "kind": e.get("kind"),
+            # v5.1: Most-Replayed heatmap + probe height carried to the
+            # pipeline (fallback metadata keeps the audience signal even if
+            # the pipeline's own probe fails).
+            "heatmap": meta.get("heatmap") or [],
+            "height": mh,
         }
         m["_score"] = _movie_score(meta, e.get("movie"), kind=e.get("kind") or "clip")
         ranked.append(m)
         time.sleep(0.6)                                  # paced probing
+    if lowq:
+        C.log("[scrape] image-quality floor: %d candidate(s) skipped (<%dp)"
+              % (lowq, int(mv.get("min_source_height", 720) or 0)))
     ranked.sort(key=lambda m: -m["_score"])
     C.log("[scrape] movie ranking: %d valid source(s)" % len(ranked))
     for i, m in enumerate(ranked[:5], start=1):

@@ -206,7 +206,7 @@ def _words_in(transcript, start, end):
 # ------------------------------------------------------------------ scoring --
 
 def score_windows(src, dur, transcript, cfg, window_len=45.0, max_windows=6,
-                  movie_title="", spans=None):
+                  movie_title="", spans=None, heatmap=None):
     """Ranked striking windows of the WHOLE source, best first.
 
     spans: optional [(a, b), ...] full-movie scan spans. When given, the
@@ -214,6 +214,11 @@ def score_windows(src, dur, transcript, cfg, window_len=45.0, max_windows=6,
     timeline, and the window enumeration is restricted to inside each span -
     a 2-hour film is scored from ~25 min of decoded material, never the
     whole file.
+    heatmap: optional yt-dlp Most-Replayed list ({start_time, end_time,
+    value 0-1}) - the AUDIENCE'S OWN replay signal. Windows covering the
+    rewound moments get a dominant bonus and extra peak-aligned candidates
+    are enumerated so a peak can be CENTERED, not just crossed by the 4 s
+    grid (audience truth beats a merely loud moment).
     """
     import numpy as np
     if dur < window_len + 10:
@@ -265,12 +270,26 @@ def score_windows(src, dur, transcript, cfg, window_len=45.0, max_windows=6,
     # span-aware enumeration: every window sits ENTIRELY inside one scan
     # span (its scoring slices exist; a window straddling a non-decoded gap
     # would read stitched zeros and lie about the film).
+    rc = _replay_curve(dur, heatmap)
     starts = []
     for sa, sb in (span_list or [(lo, hi)]):
         seg_hi = sb - window_len
         if seg_hi <= sa:
             continue
         starts += [sa + i * step for i in range(int((seg_hi - sa) / step) + 1)]
+        if rc is not None:
+            # PEAK-ALIGNED candidates: place a window so its head sits ~35 %
+            # before each strong replay peak (peak lands mid-first-act, the
+            # arc can breathe). Without this the fixed 4 s grid often only
+            # CLIPS the peak instead of featuring it.
+            seg_rc = rc[int(sa):int(sb) + 1]
+            hi_v = max(seg_rc) if seg_rc else 0.0
+            if hi_v >= 0.55:
+                p = seg_rc.index(hi_v) + int(sa)
+                st = min(max(p - window_len * 0.35, sa), seg_hi)
+                starts.append(st)
+                C.log("[scenes] heatmap peak %.0fs (%.2f) -> aligned window at "
+                      "%.0fs" % (p, hi_v, st))
     cands = []
     for s in starts:
         e = s + window_len
@@ -287,8 +306,11 @@ def score_windows(src, dur, transcript, cfg, window_len=45.0, max_windows=6,
         wps = len(words) / window_len
         speech = min(1.0, wps / 2.2)
         excl = sum(1 for w in words if w.rstrip(",.")[-1:] in "!?")
+        replay = (sum(rc[int(s):int(e) + 1]) / max(1, int(e) - int(s) + 1)) \
+            if rc is not None else 0.0
         score = 100.0 * (0.28 * energy + 0.18 * peak + 0.12 * dyn
-                         + 0.22 * cuts_n + 0.20 * speech + 0.02 * min(2, excl))
+                         + 0.22 * cuts_n + 0.20 * speech + 0.02 * min(2, excl)
+                         + 0.30 * replay)
         # HEAD STATIC penalty: dead frames at the window head = logo/black/
         # establishing shot - the Short must open ON the moment, not on a logo.
         hseg = diff[j0:j0 + max(1, int(4.0 * dfps))] if j1 > j0 else np.zeros(1)
@@ -315,7 +337,8 @@ def score_windows(src, dur, transcript, cfg, window_len=45.0, max_windows=6,
             "score": round(score, 1),
             "signals": {"energy": round(energy, 3), "peak": round(peak, 3),
                         "dynamics": round(dyn, 3), "cuts_per_min": round(cuts, 1),
-                        "words_per_sec": round(wps, 2), "exclamations": excl},
+                        "words_per_sec": round(wps, 2), "exclamations": excl,
+                        "replay": round(replay, 3)},
             "head_static": static, "text": text,
         })
     # dedup: windows overlapping a BETTER window by >60% are dropped
@@ -518,8 +541,37 @@ def _dialogue_snippet(transcript, a, b):
     return " ".join(p for p in parts if p).strip()
 
 
-def _montage_candidates(src, vinfo, transcript, cfg, movie_title, spans=None):
-    """Fused impact candidates (motion spikes x fine audio bursts x dialogue).
+def _replay_curve(dur, heatmap):
+    """Per-second MOST REPLAYED lookup from a yt-dlp `heatmap` list.
+
+    YouTube 'Most Replayed' (exposed by yt-dlp as heatmap entries
+    {start_time, end_time, value}, value 0-1) marks where VIEWERS actually
+    rewind - the closest measurable proxy to 'the part the audience loved'.
+    Returns None when no usable data (old behavior then: zero effect).
+    """
+    rc = [0.0] * (int(float(dur)) + 2)
+    used = 0
+    for h in (heatmap or []):
+        try:
+            a, b, v = float(h["start_time"]), float(h["end_time"]), \
+                float(h["value"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if b <= a:
+            continue
+        used += 1
+        for i in range(max(0, int(a)), min(len(rc) - 1, int(b)) + 1):
+            if v > rc[i]:
+                rc[i] = v
+    if not used:
+        return None
+    return rc
+
+
+def _montage_candidates(src, vinfo, transcript, cfg, movie_title, spans=None,
+                        heatmap=None):
+    """Fused impact candidates (motion spikes x fine audio bursts x dialogue
+    x MOST REPLAYED audience signal).
 
     spans=None scans the clip head (max_source_decode_s). A spans list of
     [(a, b), ...] scans each span separately and shifts the detected times
@@ -561,6 +613,9 @@ def _montage_candidates(src, vinfo, transcript, cfg, movie_title, spans=None):
 
     amax = max((s for _, s in audio_events), default=1.0) or 1.0
     mmax = max((s for _, s in motion_events), default=1.0) or 1.0
+    rc = _replay_curve(dur, heatmap)
+    if rc is None:
+        C.log("[scenes] no most-replayed heatmap for this source")
 
     fused = {}
     for t, s in motion_events:
@@ -582,10 +637,14 @@ def _montage_candidates(src, vinfo, transcript, cfg, movie_title, spans=None):
             continue
         txt = _dialogue_snippet(transcript, t - 2.5, t + 2.5)
         boost = 0.25 if re.search(r"[!?]", txt) else 0.0
-        score = 0.62 * v["m"] + 0.38 * v["a"] + boost
+        # AUDIENCE TRUTH weight: a moment viewers REWIND beats a merely loud
+        # moment. 0.45 dominates the motion/audio weights without erasing
+        # them (a static but rewound zone can still win, never silently).
+        replay = rc[int(min(t, len(rc) - 1))] if rc else 0.0
+        score = 0.62 * v["m"] + 0.38 * v["a"] + boost + 0.45 * replay
         cands.append({"t": t, "score": round(score, 3),
                       "motion": round(v["m"], 3), "audio": round(v["a"], 3),
-                      "text": txt[:220]})
+                      "replay": round(replay, 3), "text": txt[:220]})
     # NMS by time (keep the strongest of each 2.2 s cluster)
     cands.sort(key=lambda c: -c["score"])
     kept = []
@@ -741,7 +800,7 @@ def _assign_roles(cands, movie_title, fan_intel=None, feature_zone=None):
 
 
 def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
-                       fan_intel=None, scan_spans=None):
+                       fan_intel=None, scan_spans=None, heatmap=None):
     """MONTAGE shot plan: impact-driven multi-scene arc (hook -> feature ->
     build -> peak slow-mo -> black separator -> outro) + end-card name.
 
@@ -752,7 +811,7 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
     """
     try:
         cands = _montage_candidates(src, vinfo, transcript, cfg, movie_title,
-                                    spans=scan_spans)
+                                    spans=scan_spans, heatmap=heatmap)
         if len(cands) < 6:
             C.log("[scenes] montage: only %d candidates -> single-window fallback"
                   % len(cands))
@@ -956,7 +1015,7 @@ def fit_shots_to_grid(shots, lag, tolerance=0.13, min_shot=0.42):
 
 
 def pick_striking_windows(src, vinfo, transcript, cfg, movie_title,
-                          spans=None):
+                          spans=None, heatmap=None):
     """Full engine: score -> anti-reuse -> LLM arbiter -> cut points.
 
     Returns ranked window dicts, each carrying "cuts" (relative punch times
@@ -968,7 +1027,8 @@ def pick_striking_windows(src, vinfo, transcript, cfg, movie_title,
                                      transcript, cfg,
                                      window_len=float((cfg.get("movies") or {})
                                                       .get("window_len", 45.0)),
-                                     movie_title=movie_title, spans=spans)
+                                     movie_title=movie_title, spans=spans,
+                                     heatmap=heatmap)
     except Exception as exc:  # noqa: BLE001
         C.log("[scenes] scoring failed: %s" % str(exc)[:160])
         return []

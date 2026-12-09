@@ -240,6 +240,12 @@ DEFAULTS = {
         "probe_max": 10,            # paced full-metadata probes per discovery
         "max_source_decode_s": 1500.0,  # scene-scan decode cap
         "scan_step_s": 4.0,         # window scan step
+        # v5.1 QUALITE IMAGE + RECENCE (retours utilisateur) : plancher de
+        # resolution des sources (rejet si la sonde connait une hauteur
+        # video < plancher ; hauteur inconnue = passee) et annee minimale
+        # des films montes (0 = pas de plancher) + bonus fraicheur.
+        "min_source_height": 720,
+        "min_year": 2015,
         # v5 REAL-FOOTAGE GATE (vf_footage): thresholds for the slideshow
         # detector. Fixtures (static slideshow / Ken-Burns slop / testsrc2)
         # land far from these boundaries; re-tune only with measured data.

@@ -155,6 +155,9 @@ music_volume = 0.11       # ducked bed: the ORIGINAL movie audio is the star
 layout = "crop"           # full-bleed 9:16 (movie-edit aesthetic)
 montage = true            # v5 : arc montage pro (hook->build->peak->outro)
 card_seconds = 3.0        # outro title card length
+# v5.1 : qualite image + films recents (retours utilisateur)
+min_source_height = 720   # plancher de resolution (rejet si sonde < 720p)
+min_year = 2015           # annee minimale du film monte (0 = pas de plancher)
 # OUTRO images reelles : les stills de la scene gardee fondent vers la
 # carte-titre du film (0 = desactive)
 outro_stills = 3

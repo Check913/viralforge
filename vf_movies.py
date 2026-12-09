@@ -338,6 +338,44 @@ def trailer_velocity(movie_title):
 
 # ------------------------------------------------------------------ merge --
 
+def _movies_cfg():
+    """Merged [movies] config (DEFAULTS + TOML) - best effort, never raises."""
+    try:
+        import vf_config
+        return ((vf_config.load_config() or {}).get("movies") or {})
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _apply_year_policy(ranked, min_year=0):
+    """Recency policy (v5.1): drop films older than min_year, boost fresh hits.
+
+    The user kept getting OLD movies edited while RECENT favorites trended.
+    Bonus: +18 for the current or previous year ('hot'), +10 within 3 years
+    ('recent') - enough to flip a tie, never enough to wash out the
+    multi-source chart consensus. Unknown years pass unboosted (the release
+    gate already vetted them). Returns (kept, dropped_titles).
+    """
+    this_year = time.gmtime().tm_year
+    kept, dropped = [], []
+    for e in ranked:
+        try:
+            y = int(str(e.get("year") or "")[:4])
+        except (TypeError, ValueError):
+            y = 0
+        if min_year and y and y < min_year:
+            dropped.append(e.get("title") or "?")
+            continue
+        if y >= this_year - 1:
+            e["score"] = round(float(e.get("score") or 0.0) + 18.0, 1)
+            e["recency"] = "hot"
+        elif y >= this_year - 3:
+            e["score"] = round(float(e.get("score") or 0.0) + 10.0, 1)
+            e["recency"] = "recent"
+        kept.append(e)
+    return kept, dropped
+
+
 def discover_movies(max_movies=25):
     """Merge every reachable signal into one ranked US trending list."""
     table = {}
@@ -387,6 +425,14 @@ def discover_movies(max_movies=25):
         C.log("[movies] release gate dropped %d (unreleased/no watchable "
               "release): %s" % (len(dropped), ", ".join(dropped[:6])
                                 + ("..." if len(dropped) > 6 else "")))
+    # RECENCY POLICY (v5.1): apply BEFORE velocity probing so the paced
+    # trailer probes follow the recency-boosted ranking.
+    _min_year = int(_movies_cfg().get("min_year", 2015) or 0)
+    ranked, ydrop = _apply_year_policy(ranked, _min_year)
+    if ydrop:
+        C.log("[movies] year policy dropped %d (before %s): %s"
+              % (len(ydrop), _min_year or "any", ", ".join(ydrop[:5])
+                 + ("..." if len(ydrop) > 5 else "")))
     # TRAILER VELOCITY (top candidates, 1 paced probe each): converts 'on a
     # chart' into 'audiences are watching it right now'. Bonus is capped so
     # one mega-trailer cannot wash out multi-source chart consensus.
@@ -523,19 +569,25 @@ def search_queries(movie_title):
     ]
 
 
-def full_movie_queries(movie_title):
+def full_movie_queries(movie_title, year=None):
     """YouTube source queries targeting FULL movie uploads, not clips.
 
     The pro edit pipeline needs the actual film so montage shots are taken
     from the movie itself (a part that touched the audience across the whole
-    runtime), never from a fan-made "clip/scene/edit" excerpt.
+    runtime), never from a fan-made "clip/scene/edit" excerpt. The year
+    (when known from discovery) pins the ACTUAL film: 'Movie 2025 full
+    movie' stops the search drifting to remakes or same-name older films
+    (the 'toujours de vieux films' complaint).
     """
     t = movie_title.strip()
-    return [
-        "%s full movie english" % t,
-        "%s full movie" % t,
-        "%s free full movie" % t,
-    ]
+    y = str(year or "").strip()
+    qs = ["%s full movie english" % t,
+          "%s full movie" % t,
+          "%s free full movie" % t]
+    if y and y.isdigit():
+        qs.insert(0, "%s %s full movie" % (t, y))
+        qs.append("%s %s full movie english" % (t, y))
+    return qs
 
 
 if __name__ == "__main__":
