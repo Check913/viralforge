@@ -1,43 +1,42 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/uHBd_6oEFIQ/final_with_outro.mp4",
-  "title": "Did Resident Evil (2026) expose a total system collapse? 🧟",
-  "description": "When the system fails, ordinary work becomes a trap.\n\nWatch how the biological catastrophe changes everything.\n\nWhat would you do to survive?\n\n#shorts #ResidentEvil #AustinAbrams\n\nSource video: \"Resident Evil (2026) Horror/Action Full Movie in English HD Facts & Updates | Austin Abrams\" (Narrative Motion Studio) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/yazwABLLEhg/final_with_outro.mp4",
+  "title": "Did Mario just enter the ultimate game room? 🍄",
+  "description": "Watch Mario explore the secret game room in The Super Mario Galaxy Movie.\n\nMario follows the mysterious path into the powered-up room and meets Odo.\n\nLike and subscribe for more epic movie clips!\n#shorts #supermario #familyadventure\n\nSource video: \"The Super Mario Galaxy Movie 2026 Full Movie ||4K ULTRA HD|| ENGLISH 2026 | Family/Adventure Movie |\" (TheBossM7) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Resident Evil 2026",
-    "Resident Evil full movie",
-    "Austin Abrams",
-    "horror action movies",
-    "biological catastrophe",
-    "movie facts",
-    "Resident Evil updates",
-    "action movie scenes",
-    "horror film analysis"
+    "The Super Mario Galaxy Movie 2026",
+    "Mario game room",
+    "Super Mario scene",
+    "family adventure movie",
+    "Mario and Odo",
+    "4K movie clips",
+    "Super Mario Galaxy 2026",
+    "Mario English movie"
   ],
-  "comment": "Would you survive the biological catastrophe in Resident Evil (2026)? 🧟",
+  "comment": "Which character was your favorite in this secret game room scene?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/uHBd_6oEFIQ/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=uHBd_6oEFIQ",
-  "source_title": "Resident Evil (2026) Horror/Action Full Movie in English HD Facts & Updates | Austin Abrams",
-  "source_channel": "Narrative Motion Studio",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/yazwABLLEhg/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=yazwABLLEhg",
+  "source_title": "The Super Mario Galaxy Movie 2026 Full Movie ||4K ULTRA HD|| ENGLISH 2026 | Family/Adventure Movie |",
+  "source_channel": "TheBossM7",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Resident Evil (2026) Horror/Action Full Movie in English HD Facts & Updates | Austin Abrams",
+  "movie": "The Super Mario Galaxy Movie 2026 Full Movie ||4K ULTRA HD|| ENGLISH 2026 | Family/Adventure Movie |",
   "scene": {
-    "start": 6207.81,
-    "end": 6252.81,
+    "start": 5024.7,
+    "end": 5069.7,
     "dur": 45.0,
     "cuts": [],
-    "score": 68.3
+    "score": -2.9
   },
   "moment": {
-    "start": 6207.81,
+    "start": 5024.7,
     "dur": 45.0
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/uHBd_6oEFIQ/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/yazwABLLEhg/thumb.png",
   "sync_report": {
     "engine": "movie-original-audio",
     "qa": {},
-    "words": 111
+    "words": 25
   },
   "music": {
     "source": "built-in synth",
@@ -45,5 +44,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 52.2,
-  "created_at": "2026-12-08T21:09:18Z"
+  "created_at": "2026-12-09T01:45:46Z"
 }

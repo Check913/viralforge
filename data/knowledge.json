@@ -296,6 +296,39 @@
      "Pentatonix"
     ]
    }
+  },
+  {
+   "ts": "2026-12-09T01:17:29Z",
+   "stats": {
+    "n": 77,
+    "title_len_median": 55,
+    "title_len_p10": 34,
+    "title_len_p90": 75,
+    "emoji_rate": 0.77,
+    "question_rate": 0.08,
+    "number_rate": 0.49,
+    "durations_median": 39,
+    "top_openers": [
+     "did",
+     "100",
+     "the",
+     "3",
+     "how",
+     "pentatonix",
+     "facts",
+     "101"
+    ],
+    "top_channels": [
+     "Sleepy Science Channel",
+     "List 25",
+     "Sleepy Science ",
+     "WILLTECHEDUCATIONALCONSULTING",
+     "SciShow Kids",
+     "BRIGHT SIDE",
+     "Sci Facts Info",
+     "Jose Esteves"
+    ]
+   }
   }
  ],
  "titles": [
@@ -329,6 +362,7 @@
   "3 Fun Facts About Bats!  | SciShow Kids",
   "3 Hour Facts About Rivers to Fall Asleep To",
   "3 Hours Universe Facts to Help You Sleep | Late Night Science",
+  "3 Hours of Prehistoric Ocean Facts to Fall Asleep To",
   "3)Crazy Facts About America 🇺🇸#USAFacts #America #DidYouKnow #Shorts",
   "4 Hours Of Science Facts About Our Planet To Fall Asleep To",
   "4 Hours of Relaxing Ocean Facts to Fall Asleep To | Dreamy Science",
@@ -362,6 +396,7 @@
   "Create A Faceless Space Facts Channel By Using Free AI Tools!",
   "DID YOU KNOW 2025",
   "DID YOU KNOW 2026",
+  "Did Aliens Cut This Rock In Half? #DidYouKnow #Shorts #Facts",
   "Did You Know (feat. Debbie Winans)",
   "Did You Know 3.0 (Official Video Edition)",
   "Did You Know 3.0 (Officially updated for 2012) HD",
@@ -369,6 +404,7 @@
   "Did You Know This About Elephants? 🐘 #Shorts",
   "Did You Know This? 🤯 | WillTech Facts #3 #Shorts",
   "Did You Know This? 🤯 | WillTech Facts #4 #Shorts",
+  "Did You Know This? 🤯 | WillTech Facts #5 #Shorts",
   "Did You Know Youtube Founder #Shorts",
   "Did You Know? #shorts #facts #youtube #interestingfacts #youtubeshorts",
   "Did You Know? / Shift Happens 2026",
@@ -376,6 +412,7 @@
   "Did You Know? Science Videos For Kids | Highlights | Fun with a Purpose",
   "Did You Know? This Fact Will Blow Your Mind #shorts #USA",
   "Did You Know? | Episode 1 | EcoTraining #shorts",
+  "Did You Know? 🐙 Octopus Has 3 Hearts! 😱 | Amazing Facts #shorts",
   "Did You know About This Grave Digger In Outlast 2? #Shorts",
   "Did you Know? | Episode 2 | EcoTraining #shorts",
   "Did you know in I LOVE YOU, MAN? #shorts",
@@ -385,6 +422,7 @@
   "Did you know this about the flamingo?! #fun #shorts #kids #flamingoes #didyouknow",
   "Did you know this? #memes #kids #cocomelon #shorts  #trendingshorts  #now #new #facts  #disneyplus",
   "Did you know this?? #shorts",
+  "Did you know you blink 14.000 times a day? #shorts #fun #kids #eyes #blink",
   "Did you know? #shorts",
   "Did you know? 🍌            #shorts ",
   "Diljit Dosanjh: Do You Know Lyric Video | Latest Punjabi Song",
@@ -406,6 +444,7 @@
   "How Did al-Kisai Get His Name? #DidYouKnow #shorts",
   "How I Make VIRAL Horror Shorts Using FREE AI Tools (FULL COURSE)",
   "How To Make Science Facts Shorts Video",
+  "How to Actually Go Viral on YouTube Shorts (Real Data)",
   "How to Make Mind-Blowing Skeleton Science Facts YouTube Shorts Using Only AI (Faceless Tutorial)",
   "Human Body Facts You Didn't Know!🧬🧠 #humanbody #didyouknow #shorts",
   "I Chased My Childhood Love for Years in Vain, Then Married His Rival! Now He Regrets It!",
@@ -431,6 +470,7 @@
   "Ocean Facts for Kids | Learn interesting facts about the world's largest pool!",
   "Pentatonix - Mary, Did You Know? (Lyrics)",
   "Pentatonix - Mary, Did You Know? (Official Video)",
+  "Pixar Short Films Collection Vol. 3 | Pixar Did You Know by Disney•Pixar",
   "Pixar Shorts | Pixar Did You Know? by Disney•Pixar",
   "RT Shorts - What Do You Know About Science?",
   "Rainbows Demystified: Soothing Facts for Restful Sleep",
@@ -458,6 +498,8 @@
   "Unbelievable Space Facts That Are Both Terrifying and Cool",
   "Volcanoes for Kids 🌋 | Fun Facts and Science Explained!",
   "What Is Genetics? | Science Facts For Kids | Learn About Genetics | Biology Facts For Kids",
+  "Why Does It Rain Glass on This Planet? 🤯 | #shorts",
+  "Why Octopuses Are Basically Aliens 🐙 #shorts #octopus #oceanfacts #wildlife",
   "YOUTUBE SHORTS DID YOU KNOW?",
   "You From The Future | Sci-Fi Short Film | DUST",
   "chapter 11: Fun facts & Did you know \"Fire\" #shorts",
@@ -470,34 +512,34 @@
   "🧠 How Well Do You Know Animals? 🦁🦓✅ General Knowledge Trivia Quiz"
  ],
  "stats": {
-  "n": 78,
-  "title_len_median": 53,
-  "title_len_p10": 29,
+  "n": 77,
+  "title_len_median": 55,
+  "title_len_p10": 34,
   "title_len_p90": 75,
-  "emoji_rate": 0.78,
-  "question_rate": 0.04,
-  "number_rate": 0.4,
-  "durations_median": 37,
+  "emoji_rate": 0.77,
+  "question_rate": 0.08,
+  "number_rate": 0.49,
+  "durations_median": 39,
   "top_openers": [
    "did",
-   "the",
    "100",
+   "the",
    "3",
    "how",
-   "interesting",
    "pentatonix",
-   "facts"
+   "facts",
+   "101"
   ],
   "top_channels": [
    "Sleepy Science Channel",
-   "Sleepy Science ",
    "List 25",
+   "Sleepy Science ",
+   "WILLTECHEDUCATIONALCONSULTING",
    "SciShow Kids",
    "BRIGHT SIDE",
-   "Happy Learning English",
-   "WILLTECHEDUCATIONALCONSULTING",
-   "Pentatonix"
+   "Sci Facts Info",
+   "Jose Esteves"
   ]
  },
- "ts": "2026-12-08T02:57:23Z"
+ "ts": "2026-12-09T01:17:29Z"
 }

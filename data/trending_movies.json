@@ -1,7 +1,7 @@
 {
-  "ts": 1796739383.0881212,
+  "ts": 1796779120.079623,
   "region": "US",
-  "generated_at": "2026-12-08T14:16:23Z",
+  "generated_at": "2026-12-09T01:18:40Z",
   "movies": [
     {
       "title": "The Hunger Games: Sunrise on the Reaping",
@@ -20,22 +20,20 @@
       "bom_rank": 2
     },
     {
-      "title": "You Can See Everything",
-      "sources": [
-        "bom",
-        "news"
-      ],
-      "score": 46.0,
-      "bom_rank": 4,
-      "news_hits": 1
-    },
-    {
       "title": "Godzilla Minus Zero",
       "sources": [
         "bom"
       ],
       "score": 44.0,
       "bom_rank": 3
+    },
+    {
+      "title": "You Can See Everything",
+      "sources": [
+        "bom"
+      ],
+      "score": 42.0,
+      "bom_rank": 4
     },
     {
       "title": "Clayface",
@@ -78,16 +76,6 @@
       "bom_rank": 9
     },
     {
-      "title": "The Odyssey",
-      "sources": [
-        "bom",
-        "news"
-      ],
-      "score": 32.0,
-      "bom_rank": 13,
-      "news_hits": 2
-    },
-    {
       "title": "Resident Evil",
       "sources": [
         "bom"
@@ -104,12 +92,32 @@
       "bom_rank": 11
     },
     {
+      "title": "The Odyssey",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 28.0,
+      "bom_rank": 13,
+      "news_hits": 1
+    },
+    {
       "title": "Spider-Man: Brand New Day",
       "sources": [
         "bom"
       ],
       "score": 26.0,
       "bom_rank": 12
+    },
+    {
+      "title": "Michael",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 24.0,
+      "bom_rank": 21,
+      "news_hits": 4
     },
     {
       "title": "Moana",
@@ -158,16 +166,6 @@
       ],
       "score": 12.0,
       "bom_rank": 19
-    },
-    {
-      "title": "Michael",
-      "sources": [
-        "bom",
-        "news"
-      ],
-      "score": 12.0,
-      "bom_rank": 21,
-      "news_hits": 1
     },
     {
       "title": "Star Wars: The Mandalorian and Grogu",
