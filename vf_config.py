@@ -250,6 +250,14 @@ DEFAULTS = {
         # PullPush -> commentaires YouTube) pese dans la decouverte ET dans
         # le choix de la scene (repliques ancrees + zone du film).
         "reddit_buzz": True,
+        # v7 OMNI ('scrape tout') : couche d'acquisition universelle
+        # (Wikiquote -> repliques canoniques, Wikipedia -> Reception/
+        # Controversy, RT/Metacritic -> verdict presse, JustWatch -> dispo
+        # legale US, archive.org -> footage domaine public). Enrichit chaque
+        # film ET elargit la decouverte hors charts.
+        "omni_enrich": True,
+        "omni_discovery": True,
+        "omni_discovery_max": 40,   # nouveaux candidats hors charts max
         # v5 REAL-FOOTAGE GATE (vf_footage): thresholds for the slideshow
         # detector. Fixtures (static slideshow / Ken-Burns slop / testsrc2)
         # land far from these boundaries; re-tune only with measured data.
@@ -293,7 +301,7 @@ DEFAULTS = {
         "dialogue_fontsize": 74,
         # FULL-MOVIE SOURCE mode: discovery targets actual full-film uploads
         # ("... full movie") and the engine reads the WHOLE runtime, never
-        # a fan-made clip. height=1080 = best quality within the CI budget.
+        # a fan-made clip. height=2160 = 4K (voir v6 ci-dessous).
         "full_movie_source": True,
         "full_min_duration": 2400.0,   # 40 min listed duration = a real film
         "full_max_duration": 14400.0,  # 4 h hard cap

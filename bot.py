@@ -461,6 +461,28 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
             C.log("[buzz] unavailable (%s) - continuing without it"
                   % str(exc)[:120])
 
+    # v7 OMNI: dossier public complet (Wikiquote = repliques canoniques,
+    # Wikipedia = Reception/Controversy, RT/MC = verdict presse, JustWatch =
+    # dispo legale US, archive.org = footage domaine public). Les repliques
+    # Wikiquote sont fusionnees dans buzz["quotes"] : ce sont elles qui
+    # s'ancrent le plus precisement dans le transcript, donc la scene gardee
+    # tombe sur la replique dont on parle au lieu d'un pic sonore.
+    omni = None
+    if bool(mv.get("omni_enrich", True)):
+        try:
+            import vf_omni
+            omni = vf_omni.dossier(movie.get("title") or "",
+                                   movie.get("year"), root=vf_config.ROOT)
+        except Exception as exc:  # noqa: BLE001
+            C.log("[omni] unavailable (%s) - continuing without it"
+                  % str(exc)[:120])
+    if omni:
+        buzz = vf_omni.merge_buzz(buzz, omni)
+        C.log("OMNI: repliques=%d | polemique=%.2f | zones=%s | offres=%s"
+              % (len(buzz["quotes"]), buzz["controversy"],
+                 ",".join(sorted(buzz["moments"])) or "none",
+                 ",".join(buzz["omni"]["offers"][:4]) or "none"))
+
     moment = pick_moment(transcript, vinfo, args.min_sec, args.max_sec)
     C.log("MOMENT [%.1fs -> %.1fs] (%.1fs): %s"
           % (moment["start"], moment["end"], moment["dur"], moment["text"][:110]))

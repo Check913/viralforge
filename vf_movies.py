@@ -442,6 +442,40 @@ def discover_movies(max_movies=25):
                 e["tmdb_rank_day"] = rank
             elif kind == "trending/movie/week":
                 e["tmdb_rank_week"] = rank
+    # OMNI (v7): catalogue large hors charts - liste Wikipedia des films US
+    # de l'annee + popularite US JustWatch. Un titre ne rentre comme NOUVEAU
+    # candidat que si son annee de sortie est connue et passee (le release gate
+    # reste seul juge) ; les autres enrichissent un film deja classe.
+    if _movies_cfg().get("omni_discovery", True):
+        try:
+            import vf_omni
+            budget = int(_movies_cfg().get("omni_discovery_max", 40) or 0)
+            this_year = time.gmtime().tm_year
+            added = enriched = 0
+            for item in vf_omni.discovery_titles(limit=140):
+                key = _norm(item.get("title") or "")
+                if not key:
+                    continue
+                if key in table:
+                    if item.get("from") == "justwatch":
+                        table[key]["score"] = round(
+                            table[key].get("score", 0.0) + 8.0, 1)
+                        table[key].setdefault("sources", []).append("justwatch")
+                        enriched += 1
+                    continue
+                year = str(item.get("year") or "")
+                if (added >= budget or not year.isdigit()
+                        or int(year) > this_year
+                        or item.get("from") != "justwatch"):
+                    continue
+                table[key] = {"title": item["title"].strip(), "year": year,
+                              "sources": ["omni_justwatch"], "score": 10.0}
+                added += 1
+            C.log("[movies] omni: +%d hors charts, %d enrichi(s) JustWatch"
+                  % (added, enriched))
+        except Exception as exc:  # noqa: BLE001
+            C.log("[movies] omni discovery unavailable (%s)" % str(exc)[:100])
+
     # REDDIT BUZZ + CONTROVERSY (v6, US-first): ce dont les Americains
     # PARLENT et se DISPUTENT, pas seulement ce qui est au box-office. Un
     # balayage unique (5 fils) est apparie aux candidats par titre ; le
@@ -455,7 +489,9 @@ def discover_movies(max_movies=25):
             if k:
                 by_movie.setdefault(k, []).append(t)
         for k, rows in by_movie.items():
-            e = table[k]
+            e = table.get(k)
+            if not e:
+                continue
             e["reddit_mentions"] = len(rows)
             e["reddit_upvotes"] = int(sum(r["score"] for r in rows))
             import vf_buzz

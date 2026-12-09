@@ -176,12 +176,19 @@ dialogue_subs = true
 dialogue_fontsize = 74
 # Mode FILM COMPLET : la decouverte vise de vrais films entiers
 # ("... full movie") et le moteur lit TOUT le runtime, jamais un extrait
-# de fan. height = 1080 : meilleure qualite dans le budget CI.
+# de fan. height = 2160 : 4K natif, indispensable car un Short 9:16 ne
+# garde que ~56 % de la largeur (1080p -> 607 px utiles, 2160p -> 1215 px).
 full_movie_source = true
 full_min_duration = 2400.0   # 40 min listees = un vrai film
 full_max_duration = 14400.0  # 4 h max
-height = 1080                # cap de telechargement (qualite max CI)
+height = 2160                # 4K (repli auto 1440/1080 si trop lourd)
 scene_transcribe_margin = 45.0  # marge ASR autour de chaque span de scan
+# OMNI (v7) : acquisition universelle - Wikiquote (repliques canoniques),
+# Wikipedia (Reception/Controversy), RT/Metacritic, JustWatch (dispo US),
+# archive.org (domaine public). omni_discovery elargit la decouverte.
+omni_enrich = true
+omni_discovery = true
+omni_discovery_max = 40
 min_source_duration = 90.0
 max_source_duration = 1200.0
 probe_max = 10
