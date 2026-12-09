@@ -253,6 +253,12 @@ def _is_released(movie):
 
 # ------------------------------------------------------- per-movie cooldown --
 
+def _cursor_path(root=None):
+    """Rotation cursor file - injectable for tests (never touch repo state)."""
+    root = Path(root) if root else Path(__file__).parent
+    return root / "data" / "movie_cursor.json"
+
+
 def _runs_path(root=None):
     root = Path(root) if root else Path(__file__).parent
     return root / "data" / "movie_runs.json"
@@ -463,7 +469,7 @@ def next_batch(movies, n=3, cooldown_hours=20.0):
     padded with the LEAST recently run movies (never the same film twice).
     """
     root = Path(__file__).parent
-    cur_path = root / "data" / "movie_cursor.json"
+    cur_path = _cursor_path(root)
     try:
         cur = int(json.loads(cur_path.read_text(encoding="utf-8")).get("cursor", 0))
     except (OSError, ValueError, json.JSONDecodeError):

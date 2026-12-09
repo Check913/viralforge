@@ -67,18 +67,26 @@ class Cooldown(unittest.TestCase):
         (tmp / "data").mkdir()
         (tmp / "data" / "movie_cursor.json").write_text(
             json.dumps({"cursor": 0}), encoding="utf-8")
-        orig = MOV._runs_path
+        # BOTH persistent paths are injected: next_batch must never touch the
+        # repo's data/ (the rotation cursor there is production state)
+        orig_runs, orig_cursor = MOV._runs_path, MOV._cursor_path
         MOV._runs_path = lambda root=None: tmp / "data" / "movie_runs.json"
+        MOV._cursor_path = lambda root=None: tmp / "data" / "movie_cursor.json"
         try:
             MOV.record_movie_run("Film A", root=tmp)
             ms = [{"title": "Film A"}, {"title": "Film B"}, {"title": "Film C"}]
             batch = [m["title"] for m in
                      MOV.next_batch(ms, n=2, cooldown_hours=20.0)]
+            # cursor pinned at 0 -> deterministic rotation order
             self.assertEqual(batch, ["Film B", "Film C"])
             # same-movie variants cannot dodge the cooldown either
             self.assertFalse(any(MOV._same_movie(t, "Film A") for t in batch))
+            # no repo-state side effect: the cursor advanced ONLY in tmp
+            self.assertEqual(
+                json.loads((tmp / "data" / "movie_cursor.json")
+                           .read_text(encoding="utf-8"))["cursor"], 2)
         finally:
-            MOV._runs_path = orig
+            MOV._runs_path, MOV._cursor_path = orig_runs, orig_cursor
 
 
 class AiSlopFilters(unittest.TestCase):
