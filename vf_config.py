@@ -87,7 +87,10 @@ DEFAULTS = {
         "enabled": True,
         "privacy": "public",           # direct public when not scheduling
         "force_public": True,          # never private unless scheduled window
-        "category_id": "27",           # 27 = Education (education & science shorts)
+        "category_id": "24",           # 24 = Entertainment (movie-scene Shorts:
+                                       # Education mislabels film content and
+                                       # suppresses the movie/entertainment
+                                       # audience surface)
         "metadata_language": "en-US",  # US localization (a tout prix)
         "made_for_kids": False,
         "client_secrets": "",          # empty = auto-detect (AutoPipe install)
@@ -179,7 +182,10 @@ DEFAULTS = {
         # ALWAYS stays the loudest element (renderer sidechain ducking).
         "max_tracks": 40,            # manifest size (popularity-ranked)
         "manifest_max_age_days": 14, # rebuild cadence (CI commits it back)
-        "rotate_days": 21,           # no track repeats inside this window
+        "rotate_days": 7,            # v5: pool of ~40 tracks; 21d exhausted the
+                                     # pool (music_manifest) -> builtin synth
+                                     # fallback made every Short sound alike.
+                                     # 7d reuses a track only after 6 others.
         "prefer_instrumental": True, # no vocal competition under the VO
         "min_track_seconds": 65,     # must cover a full 58 s Short
         "max_track_seconds": 420,
@@ -222,7 +228,10 @@ DEFAULTS = {
         # movie_mode itself lives in [niche]; everything engine-side is here.
         "per_run": 3,               # trending-movie batch size per discovery
         "window_len": 45.0,         # scene window seconds (Short length)
-        "cut_points": 0,            # zoom-punches OFF: ONE continuous scene, no random cuts
+        "cut_points": 3,            # v5: 3 beat-locked zoom-punches per Short
+                                     # (visual change every ~10s + hook = the
+                                     # 2026 retention contract; research:
+                                     # visual variation every 3-5s minimum)
         "llm_arbiter": True,        # LLM picks THE striking scene among finalists
         "music_volume": 0.11,       # ducked music bed (movie audio is the star)
         "layout": "crop",           # full-bleed 9:16 (movie-edit aesthetic)
@@ -231,7 +240,26 @@ DEFAULTS = {
         "probe_max": 10,            # paced full-metadata probes per discovery
         "max_source_decode_s": 1500.0,  # scene-scan decode cap
         "scan_step_s": 4.0,         # window scan step
-        "montage": False,           # ONE continuous scene (user spec), no montage arc
+        # v5 REAL-FOOTAGE GATE (vf_footage): thresholds for the slideshow
+        # detector. Fixtures (static slideshow / Ken-Burns slop / testsrc2)
+        # land far from these boundaries; re-tune only with measured data.
+        "footage_check": True,
+        "footage_gap_short": 0.35,
+        "footage_gap_long": 2.5,
+        "footage_pairs": 16,
+        "footage_pairs_long": 10,
+        "footage_static_thr": 0.8,
+        "footage_alive_thr": 2.6,
+        "footage_cut_thr": 12.0,
+        "footage_max_static_ratio": 0.72,
+        "footage_min_alive_ratio": 0.15,
+        "footage_min_mean_motion": 0.9,
+        "footage_cut_suspect_motion": 2.2,
+        "footage_min_cut_spike_ratio": 0.03,
+        "montage": True,            # v5: multi-shot montage arc (hook shot ->
+                                     # build -> peak -> outro). The pro engine
+                                     # existed but was OFF, so every Short was
+                                     # ONE static 45s take - flat retention.
         "card_seconds": 3.0,        # outro title card length
         # REAL-FRAME OUTRO: stills of the KEPT scene cross-fade onto the
         # movie title card (0 stills = disabled).

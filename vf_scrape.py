@@ -911,11 +911,20 @@ MOVIE_TRUSTED_CHANNELS = [
 MOVIE_EDIT_CHANNELS = ["Legacy Edit", "edit", "4K Edit", "Cine_edit"]
 
 # obvious NON-clip results (video-essay/recap channels) - dropped BEFORE the
-# paced probing to save quota and time
+# paced probing to save quota and time.
+# v5: AI-SLOP markers added (the production defect - fake "movie" uploads
+# built from AI-generated images, e.g. the 'Narrative Motion Studio' source):
+# they advertise themselves as "AI film/movie", "generated", "concept trailer",
+# "fan film" or by tool names. "AI" alone is NOT matched (real films carry it:
+# 'A.I. Rising'...) - only when tied to generation/fake-film wording.
+_MOVIE_AI_SLOP = (
+    r"narrative motion|ai[- ]?(generated|film|movie|short|version)|"
+    r"(generated|made) (by|with) (ai|midjourney|sora)|concept (trailer|film)|"
+    r"fan (film|made)|midjourney|\bsora\b")
 MOVIE_REJECT_TITLE = re.compile(
     r"\b(theory|explained|recap|recaps|review|reaction|breakdown|"
     r"ending explai|full movie|everything wrong|trivia|top \d+|"
-    r"ranked|tier list|watch along|commentary)\b", re.I)
+    r"ranked|tier list|watch along|commentary)\b|" + _MOVIE_AI_SLOP, re.I)
 
 _MOVIE_KINDS = ["clip", "scene", "trailer", "edit"]  # = vf_movies.search_queries order
 _MOVIE_KIND_BONUS = {"clip": 9.0, "scene": 8.0, "trailer": 3.0, "edit": 5.0,
@@ -929,7 +938,7 @@ _FULL_REJECT_TITLE = re.compile(
     r"watch along|everything wrong|trailer|teaser|clip|scene|edit|amv|"
     r"soundtrack|score|behind the scenes|making of|cast|interview|"
     r"game movie|gameplay|longplay|playthrough|walkthrough|compilation|"
-    r"top \d+|ranked)\b", re.I)
+    r"top \d+|ranked)\b|" + _MOVIE_AI_SLOP, re.I)
 
 # Junk CHANNEL names: gameplay/longplay channels upload "(Game Movie)"
 # compilations and montage packs whose title can look like a real film

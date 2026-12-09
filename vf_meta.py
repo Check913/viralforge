@@ -6,6 +6,7 @@ set, an LLM rewrites everything with viral-copy craft while staying grounded.
 """
 import json
 import re
+import time
 
 import vf_common as C
 
@@ -598,6 +599,46 @@ _MOVIE_FALLBACK_HOOKS = [
 _MOVIE_TAG_BASE = ["movie scene", "movie edit", "movie clip", "4k edit",
                    "movie shorts", "iconic scene"]
 
+# v5 TITLE ROTATION: the old heuristic emitted ONE title shape
+# ("{movie} | {hook} | 4K Edit") for every video - five 'Moonwalker' uploads
+# in ~34 h looked near-identical (repetition kills CTR for returning
+# viewers AND YouTube's title-similarity handling). Six distinct formats,
+# deterministic per (movie, day) so consecutive videos of the same film
+# differ and the same video keeps its title across retries (stable CRC32,
+# NOT randomized hash()). Formats come from the 2026 Shorts research:
+# curiosity gap, open loop, POV framing, social proof.
+_MOVIE_TITLE_TEMPLATES = [
+    "{hook} — {movie} 4K",
+    "{movie}: {hook}",
+    "POV: {hook_lower} — {movie}",
+    "The {movie} scene nobody saw coming",
+    "{hook}? Watch what happens next ({movie})",
+    "{movie} — this scene broke everyone",
+]
+
+# v5 COMMENT ROTATION: polarized choice questions (research: binary/ranking
+# CTAs drive the reply rate; a single repeated question reads as spam).
+_MOVIE_COMMENT_POOL = [
+    "Which moment hit harder - this scene or the sequel? 👇",
+    "Be honest: did you catch this detail the first time? 👇",
+    "Where does this rank among the best scenes of the year? 👇",
+    "Would you have made the same choice? Yes or no? 👇",
+    "What is the ONE scene that tops this? 👇",
+    "Who was right here - and who crossed the line? 👇",
+]
+
+
+def _stable_day_index(*parts, n=1, salt=""):
+    """Deterministic per-day rotation index (stable across processes).
+
+    Python's hash() is per-process randomized; CRC32 is not. Same movie on
+    the same day = same index everywhere; a new day = a new format.
+    """
+    import zlib
+    key = "|".join(str(p) for p in parts) + "|" + salt
+    day = int(time.time() // 86400)
+    return (zlib.crc32(key.encode("utf-8")) + day) % max(1, int(n))
+
 LLM_MOVIE_PACK_PROMPT = """You are a world-class YouTube Shorts packaging expert (US audience).
 Below is the transcript of the chosen SCENE of the trending movie "%s" (the edit runs %.0f seconds).
 Write the packaging for the Short.
@@ -609,15 +650,21 @@ GROUNDING RULES:
 CRAFT RULES (2026 Shorts research - follow exactly):
 - title: <= 70 chars, a COMPLETE thought (never truncated), the movie keyword
   in the first 40 chars, one clear curiosity gap. At most one emoji.
+- OPEN LOOP contract: the title + hook promise a payoff that the SCENE only
+  delivers at its END - never spoil the payoff in the title (completion is
+  the #1 Shorts ranking signal; a spoiled payoff kills watch-through).
 - description: line 1 = the hook promise (<= 90 chars), then ONE grounded
   teaser from the scene, then one follow CTA line, then 3 hashtags max
   (first one #shorts, others real topic words - no #fyp junk).
 - tags: comma-separated 8-14 TOPIC tags (multi-word phrases, MUST include the
   movie title), <= 480 chars, no '#', no junk tags (no viral/fyp/mustwatch).
-- comment: ONE complete engagement question (<= 160 chars) that makes viewers
-  reply. It must end with a question mark. No truncation, max one emoji.
-- hook: the burned on-screen text of the first 2 seconds (<= 42 chars,
-  UPPERCASE, maximum punch, no quotes).
+- comment: ONE POLARIZED engagement question (<= 160 chars) - binary choices
+  (team A vs team B, yes/no, rank it) drive the reply rate far more than
+  open questions. It must end with a question mark. No truncation, max one
+  emoji. NEVER reuse a phrasing that asks viewers to 'subscribe' or 'like'
+  (dead CTAs on Shorts; the reply is the signal).
+- hook: the burned on-screen text of the first 1.5 seconds (<= 42 chars,
+  UPPERCASE, maximum punch, no quotes) - retention is decided before 2s.
 
 SCENE TRANSCRIPT:
 %s
@@ -636,20 +683,31 @@ def _movie_hook_fallback(movie_title, scene_text):
         h = ""
     if h and len(h) >= 8 and not h.lower().startswith("this video"):
         return h.upper()
-    import time as _time
-    day = int(_time.time() // 86400)
-    idx = (abs(hash(str(movie_title))) + day) % len(_MOVIE_FALLBACK_HOOKS)
+    idx = _stable_day_index(movie_title, "hook", n=len(_MOVIE_FALLBACK_HOOKS))
     return _MOVIE_FALLBACK_HOOKS[idx]
+
+
+def _movie_title_v5(movie_title, hook):
+    """Rotating title formats (validate_package-safe: >=15 chars, <=100)."""
+    mt = _fit_sentence(movie_title, 48)
+    hk = _fit_sentence(hook.rstrip("!?,.:; \"'"), 42)
+    hk_lower = (hk[:1].lower() + hk[1:]) if hk else hk
+    idx = _stable_day_index(movie_title, "title", n=len(_MOVIE_TITLE_TEMPLATES))
+    title = _MOVIE_TITLE_TEMPLATES[idx].format(movie=mt, hook=hk,
+                                               hook_lower=hk_lower)
+    title = title.rstrip(" !?.,:;-")
+    if len(title) < 15 or title.count(" ") < 2:
+        title = "%s — %s" % (hk, mt)               # safe rebuild
+    if len(title) > 100:
+        title = ("%s — %s 4K" % (hk, mt))[:100].rstrip(" !?.,:;-")
+    return title
 
 
 def _movie_packaging_heuristic(movie_title, scene_text, dur):
     movie_title = str(movie_title or "").strip() or "This Movie"
     hook = _movie_hook_fallback(movie_title, scene_text)
     hook = hook.rstrip("!?,.:; \"'").strip() or "THE SCENE EVERYONE IS TALKING ABOUT"
-    title = "%s | %s | 4K Edit" % (_fit_sentence(movie_title, 60), hook)
-    if len(title) > 100:
-        title = "%s | 4K Edit" % _fit_sentence(movie_title, 60)
-    title = title.rstrip("!?.,:;- ")
+    title = _movie_title_v5(movie_title, hook)
     tags = [t for t in _MOVIE_TAG_BASE]
     clean = re.sub(r"[^a-z0-9 ]+", " ", movie_title.lower()).strip()
     clean = re.sub(r"\s+", " ", clean)
@@ -657,14 +715,19 @@ def _movie_packaging_heuristic(movie_title, scene_text, dur):
         tags.insert(0, clean)
     tags = tags[:14]
     description = (
-        "%s — the boldest moment of %s, cut in 4K for Shorts.\n\n"
-        "The scene fans keep replaying, in the sharpest cut. Watch till the "
-        "last second.\n\n#shorts #movie #edit" % (hook.title() if hook.isupper() else hook, movie_title))
+        "%s — the scene from %s everyone keeps replaying, cut in 4K for "
+        "Shorts.\n\n"
+        "The moment fans can't stop watching - in the sharpest cut. Watch "
+        "till the last second: the ending flips it.\n\n"
+        "Which moment hit hardest? Comment your pick - I read every reply.\n\n"
+        "#shorts #movie #edit"
+        % (hook.title() if hook.isupper() else hook, movie_title))
     if len(description.strip()) < 80:
         description += "\n\nThe most talked-about scene of the moment, edited for Shorts."
-    comment = "Which moment hit harder - this scene or the sequel? 👇"
+    c_idx = _stable_day_index(movie_title, "comment", n=len(_MOVIE_COMMENT_POOL))
+    comment = _MOVIE_COMMENT_POOL[c_idx]
     return {"title": title, "description": description, "tags": ", ".join(tags),
-            "comment": comment, "hook": hook, "engine": "heuristic"}
+            "comment": comment, "hook": hook, "engine": "heuristic-v5"}
 
 
 def llm_movie_packaging(movie_title, scene_text, dur=45.0):

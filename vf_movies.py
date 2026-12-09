@@ -32,6 +32,7 @@ import os
 import re
 import time
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 import vf_common as C
@@ -157,6 +158,7 @@ def from_tmdb():
             year = (it.get("release_date") or "")[:4]
             out.setdefault(_norm(title), {
                 "title": title, "year": year,
+                "release_date": (it.get("release_date") or ""),
                 "overview": (it.get("overview") or "")[:300],
                 "popularity": float(it.get("popularity") or 0.0),
                 "ranks": [],
@@ -164,6 +166,168 @@ def from_tmdb():
         time.sleep(0.4)
     C.log("[movies] TMDB: %d unique title(s)" % len(out))
     return out
+
+
+# ------------------------------------------------------------ entity logic --
+_STOP_TOKENS = {"the", "and", "official", "movie", "trailer", "film",
+                "part", "hd", "4k", "full", "video", "watch", "free"}
+
+
+def _tokens(title):
+    """Significant lowercase tokens of a movie title (stop words dropped)."""
+    return {w for w in re.findall(r"[a-z0-9]+", (title or "").lower())
+            if len(w) >= 3 and w not in _STOP_TOKENS}
+
+
+def _same_movie(a, b):
+    """True when two titles refer to the same film (token overlap).
+
+    Fixes the production bug behind 5 'Moonwalker' videos in ~34 h:
+    'Michael Jackson - Moonwalker' and 'Moonwalker' carry different _norm
+    keys, so the old ranking held TWO entries for ONE film and the rotating
+    batch kept re-serving it. Jaccard-style overlap on significant tokens:
+    the smaller set mostly contained in the other one means the same movie.
+    """
+    ta, tb = _tokens(a), _tokens(b)
+    if not ta or not tb:
+        return False
+    return len(ta & tb) / min(len(ta), len(tb)) >= 0.6
+
+
+def _consolidate(table):
+    """Merge table entries that are the same movie under different keys."""
+    keep = []
+    for key, e in list(table.items()):
+        target = None
+        for k2, e2 in keep:
+            if _same_movie(e.get("title") or "", e2.get("title") or ""):
+                target = (k2, e2)
+                break
+        if target is None:
+            keep.append((key, e))
+            continue
+        _, t2 = target
+        t2["score"] = t2.get("score", 0.0) + e.get("score", 0.0)
+        t2["sources"] = sorted(set(t2.get("sources") or [])
+                               | set(e.get("sources") or []))
+        for f in ("bom_rank", "trends_hit", "news_hits",
+                  "tmdb_rank_day", "tmdb_rank_week"):
+            if e.get(f) and not t2.get(f):
+                t2[f] = e[f]
+        t2["popularity"] = max(t2.get("popularity") or 0.0,
+                               e.get("popularity") or 0.0)
+        if len(e.get("title") or "") > len(t2.get("title") or ""):
+            t2["title"] = e["title"]
+        table.pop(key, None)
+
+
+def _is_released(movie):
+    """Usable only when US audiences can already WATCH the film.
+
+    Cuts the class of defects where the only YouTube sources of an UNRELEASED
+    movie are fake 'full movie' AI uploads (Toy Story 5, Spider-Man BND...
+    seen in data/last_production.json). Evidence ladder: an explicit TMDB
+    release date in the past = out; a past year = out; the CURRENT year needs
+    corroboration that it is actually in theaters/streaming (BoxOfficeMojo
+    chart or TMDB now_playing); no year at all = only BOM corroboration.
+    """
+    today = datetime.now(timezone.utc).date()
+    rd = (movie.get("release_date") or "").strip()
+    if rd:
+        try:
+            return datetime.strptime(rd, "%Y-%m-%d").date() <= today
+        except ValueError:
+            pass
+    year = str(movie.get("year") or "").strip()[:4]
+    if year.isdigit():
+        y = int(year)
+        if y < today.year:
+            return True
+        if y > today.year:
+            return False
+        # current year: real availability must be corroborated
+        return bool(movie.get("bom_rank")) \
+            or "now_playing" in (movie.get("sources") or [])
+    return bool(movie.get("bom_rank"))
+
+
+# ------------------------------------------------------- per-movie cooldown --
+
+def _runs_path(root=None):
+    root = Path(root) if root else Path(__file__).parent
+    return root / "data" / "movie_runs.json"
+
+
+def _load_runs(root=None):
+    try:
+        return json.loads(_runs_path(root).read_text(encoding="utf-8"))
+    except (OSError, ValueError, json.JSONDecodeError):
+        return {}
+
+
+def record_movie_run(title, root=None):
+    """Cooldown bookkeeping - call AFTER a successful render of this movie.
+
+    bot.py calls this so the same film cannot be re-picked by next_batch
+    until the cooldown expires (a re-run WITH a different striking part is
+    still possible later - scene-level anti-reuse lives in vf_scenes).
+    """
+    path = _runs_path(root)
+    path.parent.mkdir(exist_ok=True)
+    runs = _load_runs(root)
+    key = _norm(title)
+    e = runs.get(key) or {"runs": 0}
+    e["runs"] = int(e.get("runs") or 0) + 1
+    e["ts"] = time.time()
+    e["last_title"] = title
+    runs[key] = e
+    path.write_text(json.dumps(runs, ensure_ascii=False, indent=2),
+                    encoding="utf-8")
+    return e
+
+
+def _cooling_down(entry, cooldown_h):
+    try:
+        return (time.time() - float((entry or {}).get("ts") or 0)) \
+            < float(cooldown_h) * 3600.0
+    except (TypeError, ValueError):
+        return False
+
+
+# --------------------------------------------------------- trailer velocity --
+
+def trailer_velocity(movie_title):
+    """Views-per-day of the top '{title} official trailer' YouTube result.
+
+    The chart-based cascade above can lag a viral trailer by days; trailer
+    velocity is the fastest measurable 'people care RIGHT NOW' signal.
+    One paced yt-dlp metadata probe per call (NO download, no API quota).
+    Returns 0.0 on any failure - the bonus is opportunistic, never blocking.
+    VF_TRAILER_VELOCITY=0 disables (e.g. quota-preservation runs).
+    """
+    if os.environ.get("VF_TRAILER_VELOCITY", "1") == "0":
+        return 0.0
+    q = "ytsearch1:%s official trailer" % (movie_title or "").strip()
+    try:
+        import yt_dlp
+        opts = {"quiet": True, "no_warnings": True, "skip_download": True,
+                "socket_timeout": 20}
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(q, download=False)
+        entries = (info or {}).get("entries") or []
+        e = entries[0] if entries else None
+        if not e:
+            return 0.0
+        views = float(e.get("view_count") or 0)
+        ts = float(e.get("timestamp") or e.get("release_timestamp") or 0)
+        if views <= 0 or ts <= 0:
+            return 0.0
+        age_days = max(1.0, (time.time() - ts) / 86400.0)
+        return views / age_days
+    except Exception as exc:  # noqa: BLE001
+        C.log("[movies] trailer velocity failed (%s): %s"
+              % ((movie_title or "")[:40], str(exc)[:90]))
+        return 0.0
 
 
 # ------------------------------------------------------------------ merge --
@@ -202,12 +366,32 @@ def discover_movies(max_movies=25):
                 e["tmdb_rank_day"] = rank
             elif kind == "trending/movie/week":
                 e["tmdb_rank_week"] = rank
+    _consolidate(table)   # one film must never hold two ranking entries
     ranked = []
+    dropped = []
     for e in table.values():
         if not e.get("title") or not e["sources"]:
             continue
+        if not _is_released(e):
+            dropped.append(e.get("title") or "?")
+            continue
         e["score"] = round(e["score"], 1)
         ranked.append(e)
+    if dropped:
+        C.log("[movies] release gate dropped %d (unreleased/no watchable "
+              "release): %s" % (len(dropped), ", ".join(dropped[:6])
+                                + ("..." if len(dropped) > 6 else "")))
+    # TRAILER VELOCITY (top candidates, 1 paced probe each): converts 'on a
+    # chart' into 'audiences are watching it right now'. Bonus is capped so
+    # one mega-trailer cannot wash out multi-source chart consensus.
+    vel_n = int(os.environ.get("VF_VELOCITY_TOP", "12"))
+    for e in ranked[:max(0, vel_n)]:
+        vpd = trailer_velocity(e.get("title") or "")
+        if vpd > 0:
+            e["trailer_vpd"] = int(vpd)
+            e["score"] = round(e["score"] + min(40.0, vpd / 4000.0), 1)
+            e["sources"].append("trailer_velocity")
+            time.sleep(0.8)          # paced probing
     ranked.sort(key=lambda e: (-e["score"], (e.get("bom_rank") or 99)))
     ranked = ranked[:max_movies]
     C.log("[movies] merged ranking: %d movie(s)" % len(ranked))
@@ -244,25 +428,39 @@ def save_cache(movies, root=None):
 
 
 def discover_cached(force=False, root=None):
-    """Fresh-enough cached ranking, else discover and persist."""
+    """Fresh-enough cached ranking, else discover and persist.
+
+    The release gate ALSO applies to the cache: a ranking written before a
+    code update (or by a run whose signals disagreed) must never re-serve an
+    unreleased film for TREND_CACHE_HOURS - the cache is convenience, not a
+    bypass of the watchability contract.
+    """
     if not force:
         cached = load_cache(root)
         if cached:
+            keep = [m for m in cached["movies"] if _is_released(m)]
+            if len(keep) != len(cached["movies"]):
+                C.log("[movies] cache: release gate dropped %d stale/unreleased "
+                      "entr(y/ies)" % (len(cached["movies"]) - len(keep)))
             C.log("[movies] cache fresh (%d movie(s) from %s)"
-                  % (len(cached["movies"]), cached.get("generated_at", "?")))
-            return cached["movies"]
+                  % (len(keep), cached.get("generated_at", "?")))
+            return keep
     movies = discover_movies()
     if movies:
         save_cache(movies, root)
     return movies
 
 
-def next_batch(movies, n=3):
-    """Rotating window over the ranking: run 1 -> #1-3, run 2 -> #4-6, ...
+def next_batch(movies, n=3, cooldown_hours=20.0):
+    """Rotating window over the ranking, WITH a per-movie cooldown.
 
-    A cursor file (data/movie_cursor.json) survives runs, so successive runs
-    cover the WHOLE trend chart instead of hammering only #1 (and the scene
-    anti-reuse memory lets the same movie return with a NEW striking part).
+    Cursor file data/movie_cursor.json survives runs so successive runs
+    cover the WHOLE chart. Cooldown bookkeeping lives in data/movie_runs.json
+    (record_movie_run is called by bot.py after each successful render): a
+    movie just edited is skipped until the cooldown expires, and same-movie
+    title variants cannot dodge it (_same_movie collapse inside the window).
+    When every candidate is cooling down, availability wins: the batch is
+    padded with the LEAST recently run movies (never the same film twice).
     """
     root = Path(__file__).parent
     cur_path = root / "data" / "movie_cursor.json"
@@ -271,10 +469,35 @@ def next_batch(movies, n=3):
     except (OSError, ValueError, json.JSONDecodeError):
         cur = 0
     n = max(1, min(int(n), len(movies)))
-    batch = [movies[(cur + i) % len(movies)] for i in range(n)]
+    runs = _load_runs(root)
+    fresh = [m for m in movies
+             if not _cooling_down(runs.get(_norm(m.get("title") or "")),
+                                  cooldown_hours)]
+    batch, seen = [], []
+
+    def _take(pool):
+        for i in range(len(pool)):
+            m = pool[(cur + i) % len(pool)]
+            t = m.get("title") or ""
+            if any(_same_movie(t, s) for s in seen):
+                continue
+            batch.append(m)
+            seen.append(t)
+            if len(batch) >= n:
+                return True
+        return False
+
+    _take(fresh)
+    if len(batch) < n:
+        # availability beats freshness: pad with least-recently-run movies
+        cooling = [m for m in movies if m not in fresh]
+        cooling.sort(key=lambda m: float(
+            (runs.get(_norm(m.get("title") or "")) or {}).get("ts") or 0))
+        _take(cooling)
     cur_path.parent.mkdir(exist_ok=True)
-    cur_path.write_text(json.dumps({"cursor": (cur + n) % max(1, len(movies))}),
-                        encoding="utf-8")
+    cur_path.write_text(
+        json.dumps({"cursor": (cur + max(1, len(batch))) % max(1, len(movies))}),
+        encoding="utf-8")
     return batch
 
 

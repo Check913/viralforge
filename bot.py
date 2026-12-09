@@ -36,6 +36,7 @@ import vf_download as DL
 import vf_edit as ED
 import vf_learn as LE
 import vf_meta as M
+import vf_movies as MOV
 import vf_music as MU
 import vf_scrape as SC
 import vf_scenes as SCN
@@ -1264,6 +1265,17 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     else:
         SCN.mark_used(movie.get("title") or "", win["start"], win["end"],
                       video_id=meta["id"])
+    # PER-MOVIE COOLDOWN bookkeeping (v5): only after a successful render,
+    # so next_batch stops re-serving this film for the cooldown window
+    # (production bug: 5 'Moonwalker' videos published within ~34 h).
+    # Non-blocking: a bookkeeping failure can never undo a good render.
+    try:
+        runinfo = MOV.record_movie_run(movie.get("title") or "")
+        C.log("[movies] cooldown registered: '%s' (run #%s)"
+              % (movie.get("title"), runinfo.get("runs")))
+    except Exception as exc:  # noqa: BLE001
+        C.log("[movies] cooldown bookkeeping failed (non-blocking): %s"
+              % str(exc)[:120])
 
     thumbnail_path = None
     if cfg.get("thumbnail", {}).get("enabled", True):
@@ -1338,39 +1350,60 @@ def auto_mode_movies(args, cfg):
     education auto_mode).
     """
     attempts, last_err, failed_ids = 0, None, set()
+
+    def _candidates(kinds):
+        """One ranked candidate sweep for a source kind (full movie or clips)."""
+        best, ranked = SC.pick_best_movie(
+            cfg, vf_config.ROOT, skip_ids=failed_ids, kinds=kinds)
+        urls = [best] + [r for r in ranked[1:] if r.get("url") or r.get("id")]
+        return urls
+
+    # SOURCE LADDER (v5): the full-movie tier first (the pro edit pipeline
+    # needs the actual film), then OFFICIAL CLIPS as the fallback tier.
+    # Fixes the all-or-nothing failure mode: when every "full movie" upload
+    # of a trending film is a fake slideshow (now caught by the footage
+    # gate), the run previously died entirely; it now falls back to studio/
+    # Movieclips-grade official clips instead of publishing nothing.
+    full_first = bool((cfg.get("movies") or {}).get("full_movie_source", True))
+    ladders = [["full"], None] if full_first else [None]
     while attempts < 3:
         attempts += 1
         try:
-            best, ranked = SC.pick_best_movie(
-                cfg, vf_config.ROOT, skip_ids=failed_ids,
-                kinds=["full"] if bool((cfg.get("movies") or {})
-                                       .get("full_movie_source", True))
-                else None)
-            urls = [best] + [r for r in ranked[1:]
-                             if r.get("url") or r.get("id")]
-            for cand in urls:
-                vid = cand.get("id")
-                if vid and vid in failed_ids:
-                    continue
-                url = cand.get("url") or ("https://www.youtube.com/watch?v=" + vid)
+            ladder_err = None
+            for kinds in ladders:
                 try:
-                    production = run_pipeline_movie(url, args, cfg, cand,
-                                                    fallback_meta=cand)
+                    urls = _candidates(kinds)
                 except RuntimeError as exc:
-                    msg = str(exc)
-                    if "burned" in msg or "REJECTED" in msg:
-                        if vid:
-                            failed_ids.add(vid)
-                        C.log("candidate rejected (%s) -> next candidate" % msg[:120])
+                    # scrape exhausted for THIS tier -> try the next tier
+                    ladder_err = exc
+                    C.log("movie tier exhausted (kinds=%s): %s"
+                          % (kinds, str(exc)[:120]))
+                    continue
+                for cand in urls:
+                    vid = cand.get("id")
+                    if vid and vid in failed_ids:
                         continue
-                    raise
-                if args.publish == "yes" and cfg["publish"].get("enabled", True):
-                    production.update(publish_now(production, cfg))
-                elif args.publish == "defer":
-                    production["note"] = "deferred - the scheduler publishes at the window"
-                C.log("MOVIE AUTO RUN OK (attempt %d/3): %s"
-                      % (attempts, production["title"]))
-                return production
+                    url = cand.get("url") or ("https://www.youtube.com/watch?v=" + vid)
+                    try:
+                        production = run_pipeline_movie(url, args, cfg, cand,
+                                                        fallback_meta=cand)
+                    except RuntimeError as exc:
+                        msg = str(exc)
+                        if "burned" in msg or "REJECTED" in msg:
+                            if vid:
+                                failed_ids.add(vid)
+                            C.log("candidate rejected (%s) -> next candidate" % msg[:120])
+                            continue
+                        raise
+                    if args.publish == "yes" and cfg["publish"].get("enabled", True):
+                        production.update(publish_now(production, cfg))
+                    elif args.publish == "defer":
+                        production["note"] = "deferred - the scheduler publishes at the window"
+                    C.log("MOVIE AUTO RUN OK (attempt %d/3): %s"
+                          % (attempts, production["title"]))
+                    return production
+            if ladder_err is not None:
+                raise ladder_err
             raise RuntimeError("all movie candidates exhausted")
         except Exception as exc:  # noqa: BLE001
             last_err = exc

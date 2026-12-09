@@ -46,7 +46,8 @@ tagline = ""
 enabled = true
 privacy = "public"
 force_public = true
-category_id = "27"       # 27 = Education (education & science shorts)
+category_id = "24"       # v5 : 24 = Entertainment (les Shorts films en
+                         # "Education" n'atteignent jamais l'audience films)
 metadata_language = "en-US"
 made_for_kids = false
 client_secrets = ""      # "" = auto-detect (local AutoPipe install or repo root)
@@ -118,7 +119,7 @@ music = "trending"     # CHAQUE video recoit une chanson POPULAIRE reelle (voir 
 # la chanson sous la narration, elle ne fait que captiver.
 max_tracks = 40
 manifest_max_age_days = 14
-rotate_days = 21         # pas de repetition de titre dans cette fenetre
+rotate_days = 7          # v5 : pool ~40 titres ; 21j = pool epuise -> synthé
 prefer_instrumental = true
 min_track_seconds = 65
 max_track_seconds = 420
@@ -148,11 +149,11 @@ local_num_predict = 900    # plafond anti-rumination (modeles "thinking")
 # MOVIE NICHE engine (see vf_scrape.discover_movies / vf_scenes / vf_edit.render_final_movie)
 per_run = 3               # trending-movie batch per discovery run
 window_len = 45.0         # scene window (the Short length)
-cut_points = 0            # zoom-punches OFF : UNE scene continue, pas de coupes hasard
+cut_points = 3            # v5 : 3 zoom-punches calés sur le beat (retention)
 llm_arbiter = true        # LLM picks THE striking scene among finalists
 music_volume = 0.11       # ducked bed: the ORIGINAL movie audio is the star
 layout = "crop"           # full-bleed 9:16 (movie-edit aesthetic)
-montage = false           # UNE scene continue (consigne), pas d'arc montage
+montage = true            # v5 : arc montage pro (hook->build->peak->outro)
 card_seconds = 3.0        # outro title card length
 # OUTRO images reelles : les stills de la scene gardee fondent vers la
 # carte-titre du film (0 = desactive)
