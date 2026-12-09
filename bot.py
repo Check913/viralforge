@@ -1358,8 +1358,16 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     # Non-blocking: a bookkeeping failure can never undo a good render.
     try:
         runinfo = MOV.record_movie_run(movie.get("title") or "")
-        C.log("[movies] cooldown registered: '%s' (run #%s)"
-              % (movie.get("title"), runinfo.get("runs")))
+        # v5.1 CRITICAL: ALSO record the TRENDING movie title. next_batch
+        # looks the cooldown up by the TRENDING title ('the holiday'), the
+        # source title alone ('fake yourself a merry little christmas...')
+        # can never match - the cooldown was silently void and the same film
+        # re-batched back to back (Moonwalker x5, The Holiday 15:03 -> 16:35).
+        _trend_title = (movie.get("movie") or "").strip()
+        if _trend_title:
+            MOV.record_movie_run(_trend_title)
+        C.log("[movies] cooldown registered: '%s' + trend '%s' (run #%s)"
+              % (movie.get("title"), _trend_title, runinfo.get("runs")))
     except Exception as exc:  # noqa: BLE001
         C.log("[movies] cooldown bookkeeping failed (non-blocking): %s"
               % str(exc)[:120])

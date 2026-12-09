@@ -201,6 +201,46 @@ class YearPolicy(unittest.TestCase):
         self.assertEqual(dropped, [])
         self.assertEqual(len(kept), 1)
 
+    def test_drop_only_mode_no_double_boost(self):
+        # cache path: a v5.1 cache was already boosted at discovery -
+        # boost=False must ONLY drop old entries, never boost again.
+        this = MOV.time.gmtime().tm_year
+        kept, dropped = MOV._apply_year_policy(
+            [{"title": "Old", "year": "2006", "score": 10.0},
+             {"title": "Fresh", "year": str(this), "score": 50.0}],
+            2015, boost=False)
+        self.assertEqual(dropped, ["Old"])
+        self.assertEqual(kept[0]["score"], 50.0)      # unchanged
+        self.assertNotIn("recency", kept[0])          # no boost applied
+
+
+class CacheYearPolicy(unittest.TestCase):
+    """v5.1: discover_cached must apply the year policy too - a pre-v5.1
+    cache re-served 'The Holiday' (2006) at 16:06 after the fix landed."""
+
+    def test_cache_drops_old_films(self):
+        import tempfile as tf
+        import time as _t
+        tmp = Path(tf.mkdtemp())
+        this = _t.gmtime().tm_year
+        cache = {"ts": _t.time(), "region": "US", "generated_at": "now",
+                 "movies": [
+                     {"title": "The Holiday", "year": "2006",
+                      "score": 10.0, "sources": ["tmdb"]},
+                     # past year -> the RELEASE gate keeps it (tmdb-only is
+                     # only rejected for the CURRENT year); the drop must
+                     # come from the YEAR policy alone.
+                     {"title": "Recent Hit", "year": str(this - 3),
+                      "score": 20.0, "sources": ["tmdb"]}]}
+        d = tmp / "data"
+        d.mkdir()
+        (d / "trending_movies.json").write_text(
+            json.dumps(cache), encoding="utf-8")
+        kept = MOV.discover_cached(root=tmp)
+        titles = [m["title"] for m in kept]
+        self.assertNotIn("The Holiday", titles)
+        self.assertIn("Recent Hit", titles)
+
 
 class FullQueriesYear(unittest.TestCase):
     """v5.1: the discovery year pins the actual film in full-movie queries."""

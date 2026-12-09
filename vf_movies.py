@@ -347,14 +347,16 @@ def _movies_cfg():
         return {}
 
 
-def _apply_year_policy(ranked, min_year=0):
+def _apply_year_policy(ranked, min_year=0, boost=True):
     """Recency policy (v5.1): drop films older than min_year, boost fresh hits.
 
     The user kept getting OLD movies edited while RECENT favorites trended.
-    Bonus: +18 for the current or previous year ('hot'), +10 within 3 years
-    ('recent') - enough to flip a tie, never enough to wash out the
-    multi-source chart consensus. Unknown years pass unboosted (the release
-    gate already vetted them). Returns (kept, dropped_titles).
+    Bonus (boost=True): +18 for the current or previous year ('hot'), +10
+    within 3 years ('recent') - enough to flip a tie, never enough to wash
+    out the multi-source chart consensus. Unknown years pass unboosted (the
+    release gate already vetted them). boost=False = DROP-ONLY mode for the
+    CACHE path (a v5.1 cache was already boosted at discovery time -
+    re-boosting would double-count). Returns (kept, dropped_titles).
     """
     this_year = time.gmtime().tm_year
     kept, dropped = [], []
@@ -366,10 +368,10 @@ def _apply_year_policy(ranked, min_year=0):
         if min_year and y and y < min_year:
             dropped.append(e.get("title") or "?")
             continue
-        if y >= this_year - 1:
+        if boost and y >= this_year - 1:
             e["score"] = round(float(e.get("score") or 0.0) + 18.0, 1)
             e["recency"] = "hot"
-        elif y >= this_year - 3:
+        elif boost and y >= this_year - 3:
             e["score"] = round(float(e.get("score") or 0.0) + 10.0, 1)
             e["recency"] = "recent"
         kept.append(e)
@@ -494,6 +496,18 @@ def discover_cached(force=False, root=None):
             if len(keep) != len(cached["movies"]):
                 C.log("[movies] cache: release gate dropped %d stale/unreleased "
                       "entr(y/ies)" % (len(cached["movies"]) - len(keep)))
+            # v5.1: the year policy must hold on the CACHE path too - a cache
+            # written before the policy existed (or by a run whose discovery
+            # lacked years) would otherwise re-serve pre-min_year films for
+            # TREND_CACHE_HOURS ('The Holiday' 2006 re-batched at 16:06).
+            # Drop-only: a v5.1 cache was already boosted at discovery.
+            _min_year = int(_movies_cfg().get("min_year", 2015) or 0)
+            if _min_year:
+                keep, ydrop = _apply_year_policy(keep, _min_year, boost=False)
+                if ydrop:
+                    C.log("[movies] cache: year policy dropped %d (before %s): %s"
+                          % (len(ydrop), _min_year, ", ".join(ydrop[:5])
+                             + ("..." if len(ydrop) > 5 else "")))
             C.log("[movies] cache fresh (%d movie(s) from %s)"
                   % (len(keep), cached.get("generated_at", "?")))
             return keep
