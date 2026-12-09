@@ -56,7 +56,10 @@ jobs:
     runs-on: ubuntu-latest
     # pregen (H-20) + upload publishAt (fini l'attente de 20 min) ; le main
     # peut refaire le pipeline complet en cas d'echec du pregen.
-    timeout-minutes: 60
+    # v5.1: 90 min - la chaine de repli a 3 candidats film complet
+    # (telechargement ~20 min + scan + gates chacun) a depasse l'ancien
+    # plafond de 60 min (run 48329307869 tue a 16:03:35 = 60 min pile).
+    timeout-minutes: 90
 
     steps:
       - uses: actions/checkout@v4
