@@ -1477,10 +1477,14 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     US.remember_title(title, vf_config.ROOT)
 
     ass_path = outdir / "captions.ass"
-    CAP.write_ass(cap_words, str(ass_path), fontsize=args.font_size,
+    # Same rule as the short path: dialogue burned on a montage is set in the
+    # reference's big bold dialogue size, never in the small B-roll size.
+    CAP.write_ass(cap_words, str(ass_path),
+                  fontsize=int(cfg["movies"].get("dialogue_fontsize", 74))
+                  if (montage_shots and cap_words) else int(args.font_size),
                   marginv=args.marginv, highlight=args.highlight, pop=True,
                   hook=hook_text or None,
-                  hook_until=float(cfg["pipeline"].get("hook_until", 2.2)),
+                  hook_until=float(cfg["movies"].get("hook_until", 2.2)),
                   hook_fontsize=int(cfg["pipeline"].get("hook_fontsize", 64)),
                   hook_marginv=int(cfg["pipeline"].get("hook_marginv", 880)))
     # libass resolves fontsdir=fonts relative to ffmpeg's CWD (outdir): ship
