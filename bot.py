@@ -381,6 +381,64 @@ def _scan_spans(duration, mv):
     return [first] + mids + [last]
 
 
+def _audience_buzz(movie, mv, root=None):
+    """v6+v7 : signal d'audience pour UN film (jamais bloquant).
+
+    Etage 1 - v6 BUZZ : ce dont le public US PARLE et se DISPUTE (Reddit
+    OAuth -> PullPush -> commentaires YouTube), cache disque. Le deep buzz
+    fournit les repliques citees (ancrees dans le transcript) et la ZONE du
+    film dont on parle (fin/ouverture/post-generique).
+
+    Etage 2 - v7 OMNI : dossier public complet (Wikiquote = repliques
+    canoniques, Wikipedia = Reception/Controversy, RT/MC = verdict presse,
+    JustWatch = dispo legale US, archive.org = footage domaine public).
+    Les repliques Wikiquote sont FUSIONNEES dans buzz["quotes"] : ce sont
+    elles qui s'ancrent le plus precisement dans le transcript, donc la
+    scene gardee tombe sur la replique dont on parle.
+
+    Retourne None si tout echoue : le pipeline continue sur les signaux
+    mesures (aucune exception ne remonte).
+    """
+    root = root or vf_config.ROOT
+    buzz = None
+    if bool(mv.get("reddit_buzz", True)):
+        try:
+            import vf_buzz
+            buzz = vf_buzz.movie_deep_buzz(movie.get("title") or "",
+                                           movie.get("year"),
+                                           root=root)
+            if not isinstance(buzz, dict):     # rien trouve -> pas de buzz
+                buzz = None
+            else:
+                C.log("BUZZ: %d fil(s) | polemique=%.2f | repliques=%d | zones=%s"
+                      % (int(buzz.get("matches") or 0),
+                         float(buzz.get("controversy") or 0.0),
+                         len(buzz.get("quotes") or []),
+                         ",".join(sorted(buzz.get("moments") or {})) or "none"))
+        except Exception as exc:  # noqa: BLE001
+            C.log("[buzz] unavailable (%s) - continuing without it"
+                  % str(exc)[:120])
+    omni = None
+    if bool(mv.get("omni_enrich", True)):
+        try:
+            import vf_omni
+            omni = vf_omni.dossier(movie.get("title") or "",
+                                   movie.get("year"), root=root)
+        except Exception as exc:  # noqa: BLE001
+            C.log("[omni] unavailable (%s) - continuing without it"
+                  % str(exc)[:120])
+    if omni:
+        try:
+            buzz = vf_omni.merge_buzz(buzz, omni)
+            C.log("OMNI: repliques=%d | polemique=%.2f | zones=%s | offres=%s"
+                  % (len(buzz["quotes"]), buzz["controversy"],
+                     ",".join(sorted(buzz["moments"])) or "none",
+                     ",".join(buzz["omni"]["offers"][:4]) or "none"))
+        except Exception as exc:  # noqa: BLE001
+            C.log("[omni] merge failed (%s) - buzz inchange" % str(exc)[:120])
+    return buzz
+
+
 def run_pipeline(url, args, cfg, fallback_meta=None):
     outroot = Path(args.out)
     outroot.mkdir(parents=True, exist_ok=True)
@@ -440,48 +498,17 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
         transcript = TR.transcribe(str(src), model_size=args.model)
         TR.save(transcript, outdir)
 
-    # v6 AUDIENCE BUZZ: ce dont le public US PARLE et se DISPUTE (Reddit
-    # OAuth -> PullPush -> commentaires YouTube), avec cache disque. Le deep
-    # buzz fournit les repliques citees (ancrees dans le transcript) et la
-    # ZONE du film dont on parle (fin/ouverture/post-generique). Best-effort :
-    # un echec laisse la production continuer sur les signaux mesures.
+    # Mode EDUCATION : aucun dossier film ici (pas de metadonnees TMDB), donc
+    # pas de buzz Reddit/Wikiquote a ancrer -> buzz reste None et le pipeline
+    # garde les signaux mesures. (v6 avait colle ici le bloc du mode FILM :
+    # `movie`/`mv` n'existent pas dans cette fonction -> NameError.)
     buzz = None
-    if bool(mv.get("reddit_buzz", True)):
-        try:
-            import vf_buzz
-            buzz = vf_buzz.movie_deep_buzz(movie.get("title") or "",
-                                           movie.get("year"),
-                                           root=vf_config.ROOT)
-            C.log("BUZZ: %d fil(s) | polemique=%.2f | repliques=%d | zones=%s"
-                  % (int(buzz.get("matches") or 0),
-                     float(buzz.get("controversy") or 0.0),
-                     len(buzz.get("quotes") or []),
-                     ",".join(sorted(buzz.get("moments") or {})) or "none"))
-        except Exception as exc:  # noqa: BLE001
-            C.log("[buzz] unavailable (%s) - continuing without it"
-                  % str(exc)[:120])
-
-    # v7 OMNI: dossier public complet (Wikiquote = repliques canoniques,
-    # Wikipedia = Reception/Controversy, RT/MC = verdict presse, JustWatch =
-    # dispo legale US, archive.org = footage domaine public). Les repliques
-    # Wikiquote sont fusionnees dans buzz["quotes"] : ce sont elles qui
-    # s'ancrent le plus precisement dans le transcript, donc la scene gardee
-    # tombe sur la replique dont on parle au lieu d'un pic sonore.
-    omni = None
-    if bool(mv.get("omni_enrich", True)):
-        try:
-            import vf_omni
-            omni = vf_omni.dossier(movie.get("title") or "",
-                                   movie.get("year"), root=vf_config.ROOT)
-        except Exception as exc:  # noqa: BLE001
-            C.log("[omni] unavailable (%s) - continuing without it"
-                  % str(exc)[:120])
-    if omni:
-        buzz = vf_omni.merge_buzz(buzz, omni)
-        C.log("OMNI: repliques=%d | polemique=%.2f | zones=%s | offres=%s"
-              % (len(buzz["quotes"]), buzz["controversy"],
-                 ",".join(sorted(buzz["moments"])) or "none",
-                 ",".join(buzz["omni"]["offers"][:4]) or "none"))
+    # Mode EDUCATION : pas de montage multi-scenes (reserve au mode FILM).
+    # Ces deux noms etaient LUS plus bas sans jamais etre lies -> NameError
+    # des que la production atteignait les captions. `mv` (reglages de la
+    # section [movies]) est lu par le meme chemin de rendu.
+    montage_shots, montage_cap_words = [], []
+    mv = cfg.get("movies") or {}
 
     moment = pick_moment(transcript, vinfo, args.min_sec, args.max_sec)
     C.log("MOMENT [%.1fs -> %.1fs] (%.1fs): %s"
@@ -903,6 +930,13 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     else:
         transcript = TR.transcribe(str(src), model_size=args.model)
         TR.save(transcript, outdir)
+
+    # v6+v7 AUDIENCE : meme signal qu'en education (repliques canoniques
+    # ancrees + zone dont le public parle). Il pilote le choix des shots du
+    # montage - sans lui, le plan retombe sur les seuls pics mesures.
+    # BUG CORRIGE (run tg 48432828739) : buzz n'etait calcule que dans
+    # run_pipeline, d'ou NameError dans le montage full-movie.
+    buzz = _audience_buzz(movie, mv)
 
     # ---- MONTAGE ENGINE (beat-locked multi-scene arc, v2) ----
     # The reference-edit analysis showed the viral format is NOT one long

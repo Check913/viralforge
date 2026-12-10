@@ -196,14 +196,15 @@ jobs:
           pip install --force-reinstall "yt-dlp[default] @ https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download/yt-dlp.tar.gz"
           python -m yt_dlp --version
 
-      # REGRESSION GATE : les suites offline (71 tests, ~12 s, zero reseau)
+      # REGRESSION GATE : les suites offline (80 tests, ~15 s, zero reseau)
       # doivent passer AVANT de depenser 60+ min de pipeline. Une regression
-      # de parseur (ex. v7 omni) est ainsi attrapee en secondes.
-      - name: Tests offline (v5 + v6 + v7)
+      # de parseur (v7 omni) ou un NameError de portee (v8 vf_lint) est ainsi
+      # attrape en secondes au lieu de bruler une fenetre entiere.
+      - name: Tests offline (v5 + v6 + v7 + v8)
         if: steps.gate.outputs.go == 'yes'
         env:
           PYTHONIOENCODING: utf-8
-        run: python -m unittest tests.test_v5 tests.test_v6 tests.test_v7
+        run: python -m unittest tests.test_v5 tests.test_v6 tests.test_v7 tests.test_v8
 
       # Cache OMNI : data/omni_cache (1 JSON par film, TTL 24-168 h) evite de
       # re-frapper 7 fournisseurs a chaque fenetre horaire. CACHE uniquement :
