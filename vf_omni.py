@@ -47,7 +47,7 @@ ROOT = Path(__file__).resolve().parent
 UA = "ViralForge/7.0 (movie research bot; contact: channel-owner)"
 
 _CACHE_DIR = ROOT / "data" / "omni_cache"
-_CACHE_V = "v7.3"      # bump = invalide les caches d'un parseur corrige
+_CACHE_V = "v7.4"      # bump = invalide les caches d'un parseur corrige
 _TTL = {"wikidata": 168.0, "wikipedia": 72.0, "wikiquote": 168.0,
         "rt": 24.0, "mc": 24.0, "jw": 12.0, "ia": 168.0}
 # Politesse par hôte (secondes entre deux requêtes). Wikimedia est strict :
@@ -189,6 +189,69 @@ def _text(fragment):
 
 def _words(s):
     return re.findall(r"[a-z0-9']+", (s or "").lower())
+
+
+# ------------------------------------------------------------ titre propre --
+# Les uploads "Full Movie" polluent le titre :
+#   "Falcon Rising (2014) Michael Jai White, Neal McDonough | Full Movie"
+# Envoyé tel quel, ce titre fait répondre 404 à TOUS les fournisseurs
+# (observé run 48439909946 : wikipedia/RT/justwatch/archive = 0 résultat,
+#  dossier phrases=0 contra=0.00). On isole donc le vrai titre + l'année
+# AVANT toute requête ; sans ça la couche de recherche entière est morte.
+
+_TITLE_NOISE = re.compile(
+    r"\b(full\s*(movie|film)|complete\s*(movie|film)|full[\s-]*length|"
+    r"official\s*(video|trailer|movie)|full\s*hd|4k|2160p|1080p|720p|"
+    r"eng(lish)?\s*sub(titles)?|free\s*movie|movie\s*in\s*english)\b",
+    re.I)
+_YEAR_PAREN = re.compile(r"\(\s*((?:19|20)\d{2})\s*\)")
+_YEAR_LOOSE = re.compile(r"(?:^|\s)((?:19|20)\d{2})(?=\s+\S)")
+
+
+def split_movie_title(raw, year=None):
+    """Sépare un titre d'upload brut en (titre du film, année).
+
+    >>> split_movie_title("Falcon Rising (2014) Michael Jai White, "
+    ...                   "Neal McDonough | Full Movie")
+    ('Falcon Rising', 2014)
+    >>> split_movie_title("Dune: Part Two | Official Trailer", 2024)
+    ('Dune: Part Two', 2024)
+    >>> split_movie_title("Blade Runner 2049")
+    ('Blade Runner 2049', None)
+    """
+    if not isinstance(raw, str):
+        return ("", year)
+    s = html.unescape(raw).strip().strip('"\'')
+    # 1) couper les ajouts de l'uploadeur après un pipe
+    s = re.split(r"\s*[|]\s*", s)[0].strip()
+    # 2) année entre parenthèses = non ambiguë ("Titre (2014) Acteurs")
+    found = None
+    head = None
+    m = _YEAR_PAREN.search(s)
+    if m:
+        found, head = int(m.group(1)), s[:m.start()]
+    else:
+        # 3) année nue seulement si du texte la suit (acteurs/qualité),
+        #    pour ne pas casser "Blade Runner 2049" ni "1917".
+        m = _YEAR_LOOSE.search(s)
+        if m:
+            found, head = int(m.group(1)), s[:m.start()]
+    body = head if head is not None else s
+    # 4) retirer un suffixe fait uniquement de bruit ("- Full Movie")
+    parts = re.split(r"\s+[-–—]\s+", body)
+    while len(parts) > 1 and _TITLE_NOISE.search(parts[-1]):
+        rest = _TITLE_NOISE.sub("", parts[-1]).strip(" -–—,.")
+        if len(rest) > 12:
+            break
+        parts.pop()
+    body = " - ".join(parts)
+    # 5) bruit restant + ponctuation pendante
+    body = _TITLE_NOISE.sub(" ", body)
+    body = re.sub(r"[\s]*[-–—,:;]+\s*$", "", body)
+    body = _WS_RE.sub(" ", body).strip()
+    if year is None:
+        year = found
+    return (body or s.strip(), year)
 
 
 # ---------------------------------------------------------------- wikidata --
@@ -478,6 +541,10 @@ def _parse_wikiquote(wt):
         body = re.sub(r"^[A-Z][A-Za-z .'’-]{1,24}:\s*", "", body)
         if len(body) < 18 or body.lower().startswith(_WQ_CREDIT):
             continue
+        # residus de liens imbriques ("... a cerebral ] ] of ] ...") : la
+        # replique est mutilee, elle ne peut pas s'ancrer dans un transcript.
+        if "[" in body or "]" in body:
+            continue
         for cand in _split_quote(body):
             w = _words(cand)
             if not (5 <= len(w) <= 30):
@@ -490,12 +557,36 @@ def _parse_wikiquote(wt):
     return out
 
 
+_PAGE_PAREN = re.compile(r"\((?:[^()]{0,20})\)")
+
+
+def page_matches(page, title):
+    """La page parle-t-elle vraiment de CE film ?
+
+    Wikiquote n'a pas de page pour la plupart des films : la recherche
+    renvoie alors des pages SANS RAPPORT ("Falcon Rising" -> "Science
+    fiction", "Dexter's Laboratory"). Les parser produit 80 fausses
+    repliques qui empoisonnent l'ancrage de scene (observe run 48439909946).
+    """
+    def toks(s):
+        s = (s or "").lower().replace("–", "-")
+        s = _PAGE_PAREN.sub(" ", s)          # "Heat (1995 film)" -> "heat"
+        s = s.replace("&", " and ")
+        return {w for w in _words(s) if len(w) > 2}
+
+    want = toks(title)
+    return bool(want) and want <= toks(page)
+
+
 def wikiquote_lines(title, year=None):
     """RÉPLIQUES canoniques du film (source d'ancrage la plus fiable)."""
     key = "wq|%s|%s" % (title, year)
 
     def build():
         for page in _wiki_page_titles(title, host="en.wikiquote.org"):
+            if not page_matches(page, title):
+                C.log("[omni] wikiquote: page %r ignoree (pas ce film)" % page)
+                continue
             data = _wiki_api("en.wikiquote.org", {
                 "action": "parse", "page": page, "prop": "wikitext",
                 "redirects": "1", "format": "json", "formatversion": 2})
@@ -776,7 +867,15 @@ def dossier(title, year=None, root=None):
     """
     import vf_buzz as B
 
+    # Tout fournisseur reçoit le titre PROPRE : "Falcon Rising (2014) Michael
+    # Jai White, Neal McDonough | Full Movie" -> ("Falcon Rising", 2014).
+    # Sans cela, tous les fournisseurs répondent 404 (run 48439909946).
+    raw_title, title, year = title, *split_movie_title(title, year)
     out = {"title": title, "year": year}
+    if raw_title and raw_title.strip() != title:
+        out["raw_title"] = raw_title
+    C.log("[omni] cle de recherche: %r (%s) <- %r"
+          % (title, year or "?", raw_title))
     out["wikidata"] = wikidata_movie(title, year)
     out["wikipedia"] = wikipedia_film(title, year)
     for key, fn in (("rt", rt_scores), ("mc", mc_scores)):
@@ -878,6 +977,11 @@ def health():
 
 if __name__ == "__main__":
     import sys
+    # Console Windows cp1252 : un dossier contenant une apostrophe typographique
+    # ("’") ou un caractere CJK faisait planter le print. Ce n'est pas une
+    # panne de recherche, seulement de l'affichage -> on force UTF-8.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if len(sys.argv) > 1 and sys.argv[1] == "--health":
         print(json.dumps(health(), ensure_ascii=False, indent=2))
     elif len(sys.argv) > 1:

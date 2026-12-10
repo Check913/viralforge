@@ -400,13 +400,24 @@ def _audience_buzz(movie, mv, root=None):
     mesures (aucune exception ne remonte).
     """
     root = root or vf_config.ROOT
+    # CLE DE RECHERCHE PROPRE : le titre d'un upload complet contient les
+    # acteurs et "| Full Movie". Envoye tel quel, il fait repondre 404 a
+    # wikidata/wikipedia/wikiquote/RT/MC/justwatch/archive (run 48439909946 :
+    # dossier phrases=0 contra=0.00 footage=0 offers=0).
+    title, year = movie.get("title") or "", movie.get("year")
+    try:
+        import vf_omni as _OMNI
+        title, year = _OMNI.split_movie_title(title, year)
+        if title != (movie.get("title") or ""):
+            C.log("TITRE: recherche sur %r (%s) [brut %r]"
+                  % (title, year or "?", movie.get("title")))
+    except Exception:  # noqa: BLE001 - la normalisation ne bloque jamais
+        pass
     buzz = None
     if bool(mv.get("reddit_buzz", True)):
         try:
             import vf_buzz
-            buzz = vf_buzz.movie_deep_buzz(movie.get("title") or "",
-                                           movie.get("year"),
-                                           root=root)
+            buzz = vf_buzz.movie_deep_buzz(title, year, root=root)
             if not isinstance(buzz, dict):     # rien trouve -> pas de buzz
                 buzz = None
             else:
@@ -422,8 +433,7 @@ def _audience_buzz(movie, mv, root=None):
     if bool(mv.get("omni_enrich", True)):
         try:
             import vf_omni
-            omni = vf_omni.dossier(movie.get("title") or "",
-                                   movie.get("year"), root=root)
+            omni = vf_omni.dossier(title, year, root=root)
         except Exception as exc:  # noqa: BLE001
             C.log("[omni] unavailable (%s) - continuing without it"
                   % str(exc)[:120])
