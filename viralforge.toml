@@ -201,3 +201,35 @@ scan_step_s = 4.0
 smart_crop = true
 smart_crop_probes = 2
 scan_span_count = 5
+
+[ref_style]
+# PROFIL MESURE de la Short de reference (hose editz, "Hope movie", 1.88 M vues).
+# Chaque valeur vient de la mesure du fichier (ffprobe / ebur128 / OpenCV / OCR /
+# Shazam), pas d'un conseil generique. Le module vf_style.py porte le detail et
+# la matrice de variances ; ce bloc ne fait que choisir le mode.
+#
+#   mode = "off"          -> rien ne change (defaut : on ne casse pas le format)
+#   mode = "ref"          -> ecrit <final>_refstyle.mp4 a cote, upload inchange
+#   mode = "ref-publish"  -> la variante stylee EST ce qui part en upload
+#
+# Ce que la passe applique (le reste se decide en amont) :
+#   - cadre 1080x1080 1:1 (crop centre du master vertical, puis scale)
+#   - 60 fps
+#   - master audio -9.7 LUFS / +0.9 dBTP / LRA 6.3 (le loud mobile de la ref,
+#     pas le -14 LUFS des normes plateforme)
+# Ce qu'elle ne peut PAS appliquer apres coup (a regler dans [movies]/[brand]) :
+#   - hook brule 8.4 s, watermark permanent haut-gauche a 18 px du bord,
+#     densite de coupes (21), queue en coupes rapides.
+mode = "off"
+width = 1080
+height = 1080
+fps = 60.0
+lufs = -9.7
+true_peak = 0.9
+lra = 6.3
+# Hook de la reference : affiche 8.4 s (17 % du montage), pas 2 s.
+hook_until_s = 8.4
+# Watermark : la ref colle le sien a 18 px du haut (nous : 260 px pour eviter
+# la barre de recherche Shorts - les deux sont legitimes, c'est un choix).
+watermark_margin_y = 18
+watermark_h = 50

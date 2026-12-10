@@ -40,6 +40,7 @@ import vf_movies as MOV
 import vf_music as MU
 import vf_scrape as SC
 import vf_scenes as SCN
+import vf_style as ST
 import vf_sync as S
 import vf_thumbnail as TH
 import vf_transcribe as TR
@@ -1480,6 +1481,14 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
             C.log("Render OK: %s (%.1fs, original movie audio + ducked music)"
                   % (final, final_dur))
 
+    # REFERENCE STYLE PASS (vf_style): the measured look of the reference
+    # Short - 1080x1080 1:1, 60 fps, -9.7 LUFS / +0.9 dBTP master. Fail-open:
+    # a cosmetic re-encode can NEVER cost a finished Short.
+    try:
+        final, _style_rows = ST.style_for(final, cfg, args.style)
+    except Exception as exc:
+        C.log("[style] WARN passe reference ignoree (%s)" % str(exc)[:160])
+
     # MEMORY: ONLY after a successful render.
     SC.mark_used(meta["id"], cfg, vf_config.ROOT, note=title,
                  channel=meta.get("channel", ""))
@@ -1740,6 +1749,10 @@ def main():
     p.add_argument("--highlight", default="alternate", choices=["alternate", "none"])
     p.add_argument("--t0", type=float, default=0.25)
     p.add_argument("--fps", type=int, default=30)
+    p.add_argument("--style", default=None, choices=list(ST.STYLE_MODES),
+                   help="passe de style mesuree sur la reference (vf_style): "
+                        "off | ref (variante a cote, upload inchange) | "
+                        "ref-publish (la variante est uploadee)")
     p.add_argument("--music-volume", type=float, default=0.16)
     p.add_argument("--original-volume", type=float, default=0.0)
     p.add_argument("--movie", default="",
@@ -1749,6 +1762,10 @@ def main():
 
     cfg = vf_config.load_config()
     pl = cfg["pipeline"]
+    # --style absent -> le toml decide ([ref_style] mode). Defaut : off, pour
+    # qu'aucune modification de format ne parte en CI sans choix explicite.
+    if args.style is None:
+        args.style = str((cfg.get("ref_style") or {}).get("mode", "off") or "off")
     # config defaults win for --auto runs; explicit args win for manual runs
     if args.auto:
         args.voice = pl.get("voice", args.voice)

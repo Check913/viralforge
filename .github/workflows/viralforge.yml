@@ -204,7 +204,7 @@ jobs:
         if: steps.gate.outputs.go == 'yes'
         env:
           PYTHONIOENCODING: utf-8
-        run: python -m unittest tests.test_v5 tests.test_v6 tests.test_v7 tests.test_v8 tests.test_v9 tests.test_v10
+        run: python -m unittest tests.test_v5 tests.test_v6 tests.test_v7 tests.test_v8 tests.test_v9 tests.test_v10 tests.test_v11
 
       # Cache OMNI : data/omni_cache (1 JSON par film, TTL 24-168 h) evite de
       # re-frapper 7 fournisseurs a chaque fenetre horaire. CACHE uniquement :
