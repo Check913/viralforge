@@ -598,6 +598,12 @@ def wikiquote_lines(title, year=None):
                 continue
             lines = _parse_wikiquote(wt)
             if len(lines) >= 4:
+                # Trace POSITIVE (audit) : sans elle, un run ne montrait que
+                # les pages rejetees et il etait impossible de savoir quelle
+                # page avait fourni les repliques (run 48444211568 : 80
+                # repliques, aucune ligne sur leur origine).
+                C.log("[omni] wikiquote: page %r retenue - %d repliques"
+                      % (page, len(lines)))
                 return lines[:80]
         return []
 

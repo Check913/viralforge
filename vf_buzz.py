@@ -617,8 +617,11 @@ def phrase_anchors(transcript, phrases, min_ratio=0.75, max_span=10.0):
         if tok:
             words.append((tok, ws, we))
     if not words:
+        C.log("[buzz] ancrage: AUCUN mot ASR - 0/%d replique(s)"
+              % len(phrases or []))
         return []
     anchors = []
+    top = (0.0, "")
     for ph in phrases or []:
         pw = _words(ph)
         if len(pw) < 3:
@@ -632,6 +635,8 @@ def phrase_anchors(transcript, phrases, min_ratio=0.75, max_span=10.0):
             if ratio > best[0] + 1e-9:
                 best = (ratio, i)
         ratio, idx = best
+        if ratio > top[0]:
+            top = (ratio, ph[:70])
         if idx is None or ratio < min_ratio:
             continue
         a = words[idx][1]
@@ -639,6 +644,12 @@ def phrase_anchors(transcript, phrases, min_ratio=0.75, max_span=10.0):
         anchors.append({"start": round(a, 2), "end": round(b, 2),
                         "phrase": ph[:120], "ratio": round(ratio, 3)})
     anchors.sort(key=lambda x: x["start"])
+    # DIAGNOSTIC (run 48444211568 : "0 ancre" sans explication). Le meilleur
+    # ratio obtenu dit si l'echec vient du SEUIL (ratio 0.6-0.74 : baisser ou
+    # shingler) ou du SIGNAL (ratio ~0 : la source ne parle pas -> dialogue
+    # gate dans bot.py).
+    C.log("[buzz] ancrage: %d/%d replique(s), meilleur ratio=%.2f %r"
+          % (len(anchors), len(phrases or []), top[0], top[1]))
     return anchors
 
 

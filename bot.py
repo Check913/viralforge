@@ -166,6 +166,35 @@ def write_srt(words, path):
     return path
 
 
+def _dialogue_gate(words, covered_s, min_wps=0.35, min_spans=2):
+    """Verdict de DENSITE DE DIALOGUE sur l'ASR partiel d'un film complet.
+
+    Un vrai film parle : ~1.5-3 mots/s de parole (Whisper en reconnait une
+    large part). Un upload "Full Movie 4K" fabrique (boucle de musique, de
+    gameplay ou de diapositives) n'a quasiment AUCUN mot. Mesure sur le run
+    48444211568 : 175 mots sur 1950 s d'ASR = 0.09 mot/s, et l'ancrage des
+    80 repliques Wikiquote ("I'm not in love with Peach!", "Nice to meet
+    you, Yoshi.") a rendu 0 ancre -> montage muet.
+
+    Retourne (ok, reason). `ok=True` si la mesure est inutilisable (trop peu
+    de spans transcrits) : on ne rejette JAMAIS sur une panne ASR.
+    """
+    try:
+        w, s = int(words or 0), float(covered_s or 0.0)
+        min_wps = float(min_wps or 0.0)
+    except (TypeError, ValueError):
+        return True, "mesure impossible"
+    if min_wps <= 0.0:
+        return True, "gate desactive"
+    if s < 120.0 or int(min_spans or 0) <= 0:
+        return True, "echantillon ASR insuffisant (%.0fs)" % s
+    wps = w / s
+    if wps < min_wps:
+        return False, ("audio sans dialogue: %.0f mot(s) / %.0fs = %.2f mot/s "
+                       "(seuil %.2f) - upload fabrique/boucle" % (w, s, wps, min_wps))
+    return True, "dialogue %.2f mot/s sur %.0fs" % (wps, s)
+
+
 def _reject_source(src, why):
     """Delete the unusable source and REJECT the candidate.
 
@@ -925,6 +954,7 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
                       "duration": float(vinfo["duration"]),
                       "words": [], "segments": [], "partial": True}
         margin = float(mv.get("scene_transcribe_margin", 45.0))
+        ok_spans, covered_s = 0, 0.0
         for a, b in scan_spans:
             try:
                 res = TR.transcribe_span(str(src), max(0.0, a - margin),
@@ -934,8 +964,28 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
                       % (a, b, str(exc)[:120]))
                 continue
             transcript = _transcribe_spans_into(transcript, res)
+            ok_spans += 1
+            covered_s += max(0.0, min(float(vinfo["duration"]), float(b) + margin)
+                             - max(0.0, float(a) - margin))
             C.log("[asr] span merged: %d words (partial total %d)"
                   % (len(res.get("words") or []), len(transcript["words"])))
+        # DIALOGUE GATE (v8): a real film SPEAKS (~1.5-3 words/s of ASR). A
+        # fake "Full Movie 4K" upload (music/gameplay loop) yields ~0.1 w/s,
+        # so the canonical Wikiquote quotes can anchor on NOTHING: run
+        # 48444211568 collected 80 real quotes ('I'm not in love with Peach!',
+        # 'Nice to meet you, Yoshi.') and produced 0 anchor -> silent montage.
+        # Reject at the "REJECTED" contract so auto_mode tries the next
+        # ranked source, then the official-clips tier.
+        gate_ok, gate_why = _dialogue_gate(
+            len(transcript["words"]), covered_s,
+            min_wps=float(mv.get("min_dialogue_wps", 0.35)),
+            min_spans=ok_spans)
+        C.log("[asr] dialogue: %s" % gate_why)
+        if not gate_ok:
+            SC.mark_bad(meta["id"], cfg, vf_config.ROOT,
+                        note="dialogue gate: %s | %s"
+                             % (gate_why, meta.get("title", "")))
+            _reject_source(src, gate_why)
         TR.save(transcript, outdir)
     else:
         transcript = TR.transcribe(str(src), model_size=args.model)
@@ -1539,7 +1589,14 @@ def auto_mode_movies(args, cfg):
         best, ranked = SC.pick_best_movie(
             cfg, vf_config.ROOT, skip_ids=failed_ids, kinds=kinds)
         urls = [best] + [r for r in ranked[1:] if r.get("url") or r.get("id")]
-        return urls
+        # BUDGET PAR ETAGE: un candidat "full" coute le telechargement d'un
+        # film entier + l'ASR des 5 spans (~15 min). Sans plafond, une serie
+        # de rejets (dialogue gate sur des uploads fabriques) brulait les
+        # 120 min du workflow AVANT l'etage clips officiels. 3 essais
+        # suffisent a prouver que l'etage est pourri, puis la ladder descend.
+        cap = max(1, int((cfg.get("movies") or {}).get(
+            "max_source_candidates", 3)))
+        return urls[:cap]
 
     # SOURCE LADDER (v5): the full-movie tier first (the pro edit pipeline
     # needs the actual film), then OFFICIAL CLIPS as the fallback tier.
