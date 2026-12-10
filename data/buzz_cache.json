@@ -44,18 +44,15 @@
   }
  },
  "street fighter 2026": {
-  "ts": 1796900283.0384448,
+  "ts": 1796928539.5120955,
   "data": {
-   "matches": 27,
-   "upvotes": 39,
+   "matches": 21,
+   "upvotes": 34,
    "controversy": 0.0,
    "moments": {
     "opening": 1.0
    },
-   "quotes": [
-    "I am 18+ and all participants and characters must be 18+",
-    "You can't parry a knife"
-   ],
+   "quotes": [],
    "source": "pullpush"
   }
  },
@@ -149,6 +146,17 @@
    "moments": {
     "opening": 1.0
    },
+   "quotes": [],
+   "source": "pullpush"
+  }
+ },
+ "restoring the heart of te fiti moana movie scene": {
+  "ts": 1796928734.294323,
+  "data": {
+   "matches": 2,
+   "upvotes": 2,
+   "controversy": 0.0,
+   "moments": {},
    "quotes": [],
    "source": "pullpush"
   }

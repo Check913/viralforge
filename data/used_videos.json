@@ -703,7 +703,7 @@
       "channel": "Avengers.team6"
     },
     "uHBd_6oEFIQ": {
-      "ts": 1796919620.689263,
+      "ts": 1796927994.998284,
       "note": "footage check: REJECTED as slideshow/fake footage: alive_long_ratio=0.10 < 0.15 (no moving content) | Resident Evil (2026) Horror/Action Full Movie in English HD Facts & Updates | Austin Abrams",
       "channel": ""
     },
@@ -751,6 +751,11 @@
       "ts": 1796925042.775795,
       "note": "overlay check: ['bottom-strip'] | THE MANDALORIAN Full Movie 2024_ Star Wars",
       "channel": ""
+    },
+    "a9FIg6Zr0dg": {
+      "ts": 1796928897.299169,
+      "note": "Did Moana actually restore the heart of Te Fiti?",
+      "channel": "Studio Nightingale"
     }
   }
 }
