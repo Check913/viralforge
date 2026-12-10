@@ -362,6 +362,39 @@
      "Jose Esteves"
     ]
    }
+  },
+  {
+   "ts": "2026-12-10T22:29:49Z",
+   "stats": {
+    "n": 79,
+    "title_len_median": 51,
+    "title_len_p10": 29,
+    "title_len_p90": 73,
+    "emoji_rate": 0.75,
+    "question_rate": 0.05,
+    "number_rate": 0.44,
+    "durations_median": 37,
+    "top_openers": [
+     "did",
+     "the",
+     "100",
+     "3",
+     "interesting",
+     "how",
+     "pentatonix",
+     "50"
+    ],
+    "top_channels": [
+     "Sleepy Science Channel",
+     "List 25",
+     "Sleepy Science ",
+     "SciShow Kids",
+     "BRIGHT SIDE",
+     "Sci Facts Info",
+     "Happy Learning English",
+     "Jose Esteves"
+    ]
+   }
   }
  ],
  "titles": [
@@ -405,6 +438,7 @@
   "5 Amazing Science Facts",
   "5 Fantastic Solar Eclipse Facts | Earth Science",
   "5 Incredible Science Facts About Babies",
+  "50 AMAZING Physics Facts to Blow Your Mind!",
   "50 Geography Facts So Crazy They’ll Change How You See the World",
   "50 Science Facts that Will Shock You",
   "6 Amazing Scientific Facts of the Bible | Proof for God",
@@ -447,6 +481,7 @@
   "Did You Know? This Fact Will Blow Your Mind #shorts #USA",
   "Did You Know? | Episode 1 | EcoTraining #shorts",
   "Did You Know? 🐙 Octopus Has 3 Hearts! 😱 | Amazing Facts #shorts",
+  "Did You Know??",
   "Did You know About This Grave Digger In Outlast 2? #Shorts",
   "Did YouTube Change the Shorts Algorithm? (10X Views Drop Data)",
   "Did you Know? | Episode 2 | EcoTraining #shorts",
@@ -501,6 +536,7 @@
   "Mary Did You Know? (Official Music Video) | One Voice Children's Choir cover",
   "Mary Did You know? 🎄 NEW 🔔 #Christmas Carols & Songs for #kids #choirs and #families",
   "Mary, Did You Know with Lyrics",
+  "Mary, Did You Know? ✨ | A Beautiful Christmas Worship Song | Jesus Christ",
   "Nature is full of unbelievable secrets🤯 #didyouknow #amazingfacts #jellyfish #shorts #youtubeshorts ",
   "NickEh30 plays GTA 6! (Final Day)",
   "No Views? No Subscribers? TURN THIS OFF NOW!",
@@ -547,6 +583,7 @@
   "did you know this before ??🤔🤔vid by conggeshuoche #shorts  #trending #viral",
   "how to get out of 30k view jail youtube shorts (i did it)",
   "इंसानी शरीर के ये २५ रहस्य आपके होश उड़ा देंगे । 25 Unbelievable Facts of Human",
+  "காதணி விழா in English ? | Did you know? | #shorts | Kaizen English",
   "“Ranking funniest ‘did you know’ moments” COMPILATION🤣🤣",
   "【ENG DUB】Sent to Kill Hades' Son—She Fell for Him in a Deadly School Trap!",
   "🐙 Did You Know? Octopus Has 3 Hearts! 😱 | Amazing Ocean Facts #Shorts",
@@ -554,22 +591,22 @@
  ],
  "stats": {
   "n": 79,
-  "title_len_median": 57,
-  "title_len_p10": 34,
-  "title_len_p90": 80,
-  "emoji_rate": 0.76,
-  "question_rate": 0.08,
-  "number_rate": 0.48,
-  "durations_median": 35,
+  "title_len_median": 51,
+  "title_len_p10": 29,
+  "title_len_p90": 73,
+  "emoji_rate": 0.75,
+  "question_rate": 0.05,
+  "number_rate": 0.44,
+  "durations_median": 37,
   "top_openers": [
    "did",
    "the",
    "100",
-   "how",
    "3",
    "interesting",
-   "101",
-   "crazy"
+   "how",
+   "pentatonix",
+   "50"
   ],
   "top_channels": [
    "Sleepy Science Channel",
@@ -582,5 +619,5 @@
    "Jose Esteves"
   ]
  },
- "ts": "2026-12-09T23:42:36Z"
+ "ts": "2026-12-10T22:29:49Z"
 }
