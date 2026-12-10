@@ -880,6 +880,22 @@ def run_pipeline(url, args, cfg, fallback_meta=None):
     return production
 
 
+def _is_full_movie_source(mv, kind):
+    """Does THIS candidate have to satisfy the full-film contract?
+
+    auto_mode_movies runs a source ladder: the full film first, then official
+    clips. The contract must follow the tier that ranked the candidate - a
+    clip can never reach full_min_duration, so judging it by that gate made
+    the fallback tier unreachable (run 48588964637: 3 clips downloaded, all
+    rejected as "not a FULL movie", zero renders).
+
+    A missing kind (manual --movie run) keeps the historical full-film gate.
+    """
+    if not bool((mv or {}).get("full_movie_source", True)):
+        return False
+    return str(kind or "full").strip().lower() == "full"
+
+
 def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     """MOVIE NICHE pipeline: striking scene of a trending movie -> Short.
 
@@ -934,7 +950,20 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
                          % (src_h, min_h, meta.get("title", "")))
         _reject_source(src, "image quality %dp < floor %dp (%s)"
                        % (src_h, min_h, (meta.get("title") or "")[:60]))
-    full_movie = bool(mv.get("full_movie_source", True))
+    # TIER TRUTH (v5.2): the source gate MUST match the tier that was
+    # actually chosen. auto_mode_movies runs a ladder - full film first, then
+    # official clips - but this gate was hard-wired to the full-film contract,
+    # so every clip of the fallback tier was downloaded and then rejected as
+    # "not a FULL movie" (410 s / 113 s / 147 s in run 48588964637), ending in
+    # "all movie candidates exhausted" with zero renders. A clip candidate is
+    # now judged by the clip contract it was ranked under; a missing kind
+    # (manual --movie run) keeps the historical full-film behaviour.
+    src_kind = str((movie or {}).get("kind")
+                   or (fallback_meta or {}).get("kind") or "full").strip().lower()
+    full_movie = _is_full_movie_source(mv, src_kind)
+    if src_kind != "full":
+        C.log("[movies] clip tier source (kind=%s): full-film gate OFF"
+              % src_kind)
     if not src.exists():
         dl_height = int(mv.get("height", 720)) if full_movie else 1080
         C.log("Downloading (movie source, best <=%dp)..." % dl_height)
@@ -944,8 +973,8 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     if vinfo["duration"] < win_len + 12.0:
         _reject_source(src, "too short (%.0fs) for a %.0fs scene window"
                        % (vinfo["duration"], win_len))
-    if full_movie and vinfo["duration"] \
-            < float(mv.get("full_min_duration", 2400.0)) * 0.9:
+    if _is_full_movie_source(mv, src_kind) and \
+            vinfo["duration"] < float(mv.get("full_min_duration", 2400.0)) * 0.9:
         # Discovery gates on the LISTED duration; this catches the "full
         # movie" upload whose real file is a 20-min re-upload (mislabeled
         # listings are common on full-movie searches).

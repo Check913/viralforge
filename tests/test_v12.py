@@ -166,6 +166,19 @@ class TestBotWiring(unittest.TestCase):
         self.assertIn("cap_words = montage_cap_words", src)
         self.assertNotIn("cap_words = []          # HOOK-ONLY", src)
 
+    def test_clip_tier_is_not_judged_by_the_full_film_gate(self):
+        # run 48588964637: the fallback "clips" tier downloaded 410/113/147 s
+        # sources and rejected every one as "not a FULL movie", so the run
+        # ended with zero renders. The gate must follow the tier.
+        import bot
+        mv = {"full_movie_source": True, "full_min_duration": 2400.0}
+        self.assertTrue(bot._is_full_movie_source(mv, None))   # manual run
+        self.assertTrue(bot._is_full_movie_source(mv, "full"))
+        self.assertFalse(bot._is_full_movie_source(mv, "clip"))
+        self.assertFalse(bot._is_full_movie_source(mv, "scene"))
+        self.assertFalse(bot._is_full_movie_source(
+            {"full_movie_source": False}, "full"))
+
     def test_speech_roles_match_the_caption_mapper(self):
         # montage_words() only emits words for these roles - the ASR helper
         # must transcribe exactly the same set or captions stay empty.
