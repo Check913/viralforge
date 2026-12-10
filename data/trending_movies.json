@@ -1,34 +1,8 @@
 {
-  "ts": 1796866621.9189808,
+  "ts": 1796909654.593979,
   "region": "US",
-  "generated_at": "2026-12-10T01:37:01Z",
+  "generated_at": "2026-12-10T13:34:14Z",
   "movies": [
-    {
-      "title": "Street Fighter",
-      "sources": [
-        "bom",
-        "reddit"
-      ],
-      "score": 83.0,
-      "bom_rank": 6,
-      "reddit_mentions": 1,
-      "reddit_upvotes": 75760,
-      "controversy": 0.0
-    },
-    {
-      "title": "Michael",
-      "sources": [
-        "bom",
-        "news",
-        "reddit"
-      ],
-      "score": 61.0,
-      "bom_rank": 21,
-      "news_hits": 2,
-      "reddit_mentions": 1,
-      "reddit_upvotes": 96036,
-      "controversy": 0.0
-    },
     {
       "title": "The Hunger Games: Sunrise on the Reaping",
       "sources": [
@@ -82,6 +56,26 @@
       "popularity": 0.0
     },
     {
+      "title": "Street Fighter",
+      "sources": [
+        "bom"
+      ],
+      "score": 38.0,
+      "bom_rank": 6
+    },
+    {
+      "title": "The Odyssey 2026",
+      "sources": [
+        "bom",
+        "news",
+        "omni_justwatch"
+      ],
+      "score": 38.0,
+      "bom_rank": 13,
+      "news_hits": 1,
+      "popularity": 0.0
+    },
+    {
       "title": "Other Mommy",
       "sources": [
         "bom"
@@ -105,16 +99,6 @@
       ],
       "score": 34.0,
       "bom_rank": 12
-    },
-    {
-      "title": "The Odyssey 2026",
-      "sources": [
-        "bom",
-        "omni_justwatch"
-      ],
-      "score": 34.0,
-      "bom_rank": 13,
-      "popularity": 0.0
     },
     {
       "title": "Avengers Endgame: Encore",
@@ -189,6 +173,16 @@
       ],
       "score": 14.0,
       "bom_rank": 18
+    },
+    {
+      "title": "Michael",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 12.0,
+      "bom_rank": 21,
+      "news_hits": 1
     },
     {
       "title": "Star Wars: The Mandalorian and Grogu",
