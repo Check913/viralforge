@@ -220,7 +220,7 @@ scan_span_count = 5
 # Ce qu'elle ne peut PAS appliquer apres coup (a regler dans [movies]/[brand]) :
 #   - hook brule 8.4 s, watermark permanent haut-gauche a 18 px du bord,
 #     densite de coupes (21), queue en coupes rapides.
-mode = "off"
+mode = "ref"
 width = 1080
 height = 1080
 fps = 60.0
