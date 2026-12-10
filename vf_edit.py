@@ -369,6 +369,50 @@ def render_final_movie(seg, music, out_mp4, dur, fps=30, cuts=None,
 
 V_W, V_H = 1080, 1920
 
+# DIALOGUE-FIRST MONTAGE MIX (user directive 2026-12: "le song ferme la voix
+# des personnages"): the movie's own dialogue is the programme, the trending
+# song is a BED. Measured broadcast practice puts music 10-15 dB under
+# dialogue; the old chain ran the bed at 0.85 against movie audio at 0.95 and
+# let sidechaincompress ride on top, so the song masked every line.
+MONTAGE_MUSIC_BED = 0.30      # -10.5 dB: audible bed, never the lead
+MONTAGE_COMP_THR = -24.0      # dB: upward compression threshold on dialogue
+MONTAGE_COMP_RATIO = 2.2
+MONTAGE_COMP_MAKEUP = 1.5     # +3.5 dB lift for quiet film dialogue
+MONTAGE_DUCK_THR = 0.02       # -34 dBFS sidechain key threshold
+MONTAGE_DUCK_RATIO = 8.0
+
+
+def _montage_audio_filters(mus_vol=MONTAGE_MUSIC_BED, norm=True):
+    """Dialogue-first filter lines for the montage final pass.
+
+    Bus layout (stable labels - the mix is verified by rendering each bus):
+      [0:a] dialogue -> [dlg]  (upward compression lifts quiet film speech)
+      [1:a] music    -> [mm]   (bed level, MONTAGE_MUSIC_BED)
+      [duck]         = music bed after sidechaincompress keyed on dialogue
+      [aout]         = dialogue + ducked bed, limiter, loudness target
+
+    `norm=False` keeps the raw sum (no loudnorm) so a test can render each
+    contribution separately and measure the real voice/music offset.
+    """
+    lines = [
+        "[1:a]aresample=48000,aformat=channel_layouts=stereo,"
+        "volume=%.3f[mm]" % float(mus_vol),
+        "[0:a]aresample=48000,aformat=channel_layouts=stereo,"
+        "asplit=2[ma][msc]",
+        "[ma]acompressor=threshold=%.1fdB:ratio=%.2f:attack=8:release=180:"
+        "makeup=%.2f[dlg]" % (MONTAGE_COMP_THR, MONTAGE_COMP_RATIO,
+                              MONTAGE_COMP_MAKEUP),
+        "[msc]volume=1.0[dkey]",
+        "[mm][dkey]sidechaincompress=threshold=%.3f:ratio=%.1f:attack=8:"
+        "release=320:makeup=1[duck]" % (MONTAGE_DUCK_THR,
+                                        MONTAGE_DUCK_RATIO),
+        "[dlg][duck]amix=inputs=2:duration=first:normalize=0[mix]",
+    ]
+    if norm:
+        lines.append("[mix]alimiter=limit=0.95,loudnorm=I=-14:TP=-1.3:LRA=9,"
+                     "aresample=48000[aout]")
+    return lines
+
 
 def _bold_font(fonts_dir):
     """Best bold font file in fonts_dir (Montserrat Bold preferred)."""
@@ -1007,15 +1051,7 @@ def render_final_edit(src, shots, music, music_offset, out_mp4, fps=30,
         map_v = "0:v"
     else:
         map_v = v_in
-    # audio: music (offset into the track) sidechain-ducked by movie audio
-    fc.append("[1:a]aresample=48000,volume=0.85[mm]")
-    fc.append("[0:a]asplit[ma][msc]")
-    fc.append("[msc]volume=0.95[msc2]")
-    fc.append("[mm][msc2]sidechaincompress=threshold=0.012:ratio=9:"
-              "attack=6:release=280:makeup=1.0[duck]")
-    fc.append("[ma]volume=0.95[ma2]")
-    fc.append("[ma2][duck]amix=inputs=2:duration=first:normalize=0[mix]")
-    fc.append("[mix]loudnorm=I=-14:TP=-1.3:LRA=9,aresample=48000[aout]")
+    fc.extend(_montage_audio_filters(MONTAGE_MUSIC_BED, norm=True))
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"] + inputs + [
         "-filter_complex", ";".join(fc),
         "-map", map_v, "-map", "[aout]",

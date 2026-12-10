@@ -152,6 +152,57 @@ def montage_words(transcript, shots, boundaries=None):
     return out
 
 
+_MONTAGE_SPEECH_ROLES = ("hook", "feature", "peak")
+
+
+def _montage_dialogue_words(src, shots, mmeta, transcript, args, max_spans=8):
+    """ASR the dialogue-carrying shots, then map their words onto the edit.
+
+    The whole-film transcript is PARTIAL (it only covers the scan spans), so
+    the picked shots almost never overlap a transcribed zone - that is why
+    every run shipped `srt_sent: false` and zero dialogue captions. Each
+    speech-bearing shot span is transcribed on its own, merged into the
+    transcript, and montage_words() places the words on the final timeline
+    (final_time = boundary + lead_black + (word_t - src_start) / speed).
+
+    Never raises: a caption failure must not kill a rendered Short.
+    """
+    covered = []
+    for sp in (transcript or {}).get("spans") or []:
+        try:
+            covered.append((float(sp[0]), float(sp[1])))
+        except (IndexError, TypeError, ValueError):
+            continue
+    n = 0
+    for sh in shots or []:
+        if n >= max_spans:
+            break
+        if str(sh.get("role") or "") not in _MONTAGE_SPEECH_ROLES:
+            continue
+        try:
+            a = max(0.0, float(sh["src_start"]) - 0.10)
+            b = float(sh["src_end"]) + 0.10
+        except (KeyError, TypeError, ValueError):
+            continue
+        if b - a < 1.0:
+            continue
+        if any(a >= x0 - 0.6 and b <= x1 + 0.6 for x0, x1 in covered):
+            continue                      # already covered by the scan ASR
+        try:
+            res = TR.transcribe_span(str(src), a, b,
+                                     model_size=getattr(args, "model", "small"))
+        except Exception as exc:  # noqa: BLE001
+            C.log("[captions] ASR span %.1f-%.1f skipped (%s)"
+                  % (a, b, str(exc)[:90]))
+            continue
+        n += 1
+        new = _transcribe_spans_into(transcript, res)
+        if new is not transcript:
+            transcript = new
+        covered.append((a, b))
+    return montage_words(transcript, shots, (mmeta or {}).get("boundaries"))
+
+
 def write_srt(words, path):
     """External English captions (.srt) for YouTube."""
     lines, i, group = [], 0, []
@@ -1033,7 +1084,20 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
         win = {"start": 0.0, "end": round(float(mmeta["total"]), 2),
                "dur": float(mmeta["total"]), "cuts": [], "score": 0.0,
                "text": montage_text}
-        cap_words = []          # HOOK-ONLY captions (minimal, user preference)
+        # DIALOGUE SUBTITLES (user directive 2026-12: "on n'entend pas la
+        # voix des personnages" + "sous-titres synchronises"). The film is
+        # measurable speech (ASR: 1.62 words/s over 1950 s) - the old
+        # `cap_words = []` threw that dialogue away, so captions.ass was
+        # empty, moment.srt was empty and Telegram reported srt_sent:false.
+        montage_cap_words = []
+        if bool(mv.get("dialogue_captions", True)):
+            try:
+                montage_cap_words = _montage_dialogue_words(
+                    src, montage_shots, mmeta, transcript, args)
+            except Exception as exc:  # noqa: BLE001
+                C.log("[captions] dialogue captions skipped (%s)"
+                      % str(exc)[:140])
+        cap_words = montage_cap_words
         final_dur = float(mmeta["total"])
         clip = src              # montage cuts straight from the source
         C.log("MONTAGE PLAN ACCEPTED: %d shots, %.1fs montage + %.1fs card"

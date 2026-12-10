@@ -1,0 +1,178 @@
+# -*- coding: utf-8 -*-
+"""v12 - reference cut rhythm + dialogue-first mix.
+
+Locks the measured causes of the user's complaint on run 48556610140:
+  1. "ya meme pas une reele scene"      -> the edit opened on 1.0-1.6 s cuts
+     while the reference holds 76 % of its runtime in 8 scenes (cuts.json);
+  2. "on n'entend pas la voix"          -> song bed at 0.85 vs movie audio at
+     0.95: measured below, the OLD chain left the song only 1.3 dB under the
+     dialogue, i.e. masked;
+  3. "les transitions sont mal faites"  -> a 0.35 s BLACK separator mid-Short
+     and a white flash on EVERY outro cut (a strobe, not an edit).
+
+The mix is verified by RENDERING the real filter lines from
+vf_edit._montage_audio_filters on a speech-shaped bus and a loud music master,
+then decomposing the measured energy (amix normalize=0 is a linear sum, so the
+song contribution is exactly mix_power - voice_power).
+"""
+import math
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+import vf_edit as ED
+import vf_scenes as SCN
+
+FFMPEG = shutil.which("ffmpeg")
+
+
+def _run(cmd, cwd=None):
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace",
+                          stdin=subprocess.DEVNULL)
+
+
+def _mean_db(path):
+    r = _run([FFMPEG, "-hide_banner", "-i", str(path), "-af", "volumedetect",
+              "-f", "null", "-"])
+    for line in r.stderr.splitlines():
+        if "mean_volume:" in line:
+            return float(line.split("mean_volume:")[1].split("dB")[0])
+    raise AssertionError("no mean_volume for %s" % path)
+
+
+def _separation_db(mix_db, voice_db):
+    """How far the SONG sits under the voice, from two linear mixes."""
+    p_mix, p_voice = 10 ** (mix_db / 10.0), 10 ** (voice_db / 10.0)
+    p_song = max(p_mix - p_voice, 1e-12)
+    return 10.0 * math.log10(p_voice / p_song)
+
+
+class TestReferenceRhythm(unittest.TestCase):
+    def test_measured_reference_shots_sum_to_the_master(self):
+        self.assertAlmostEqual(sum(SCN.REF_SHOT_SECONDS), 50.317, places=2)
+
+    def test_held_scenes_dominate_like_the_reference(self):
+        # 8 held scenes = 39.55 s of the 50.32 s master -> 78.6 %
+        held = sum(SCN.REF_SHOT_SECONDS[:8])
+        self.assertGreater(held / sum(SCN.REF_SHOT_SECONDS), 0.75)
+
+    def test_plan_is_held_scene_first(self):
+        plan = [(r, n, d) for r, n, d, _ in SCN.MONTAGE_ROLE_PLAN]
+        total = sum(n * d for _, n, d in plan)
+        held = sum(n * d for r, n, d in plan if r in ("hook", "feature"))
+        self.assertGreaterEqual(held / total, 0.45,
+                                "long scenes must carry the first act")
+        hook = [d for r, n, d in plan if r == "hook"][0]
+        self.assertGreaterEqual(hook, 3.5, "opener must be a held image")
+        outro = [d for r, n, d in plan if r == "outro"][0]
+        self.assertLessEqual(outro, 1.0, "outro stays rapid-fire")
+
+    def test_no_black_separator_mid_short(self):
+        self.assertEqual(SCN._BLACK_SEP, 0.0,
+                         "reference is hard cuts end to end")
+
+    def test_flash_only_on_the_closing_cuts(self):
+        self.assertEqual(SCN._FLASH_LAST_N, 3)
+
+
+class TestDialogueFirstMix(unittest.TestCase):
+    """Render the real chain: voice bus vs voice+music bus."""
+
+    @classmethod
+    def setUpClass(cls):
+        if not FFMPEG:
+            raise unittest.SkipTest("ffmpeg missing")
+        cls.tmp = Path(tempfile.mkdtemp(prefix="vf12_"))
+        cls.voice = cls.tmp / "voice.wav"
+        cls.music = cls.tmp / "music.wav"
+        cls.silence = cls.tmp / "silence.wav"
+        raw = cls.tmp / "raw.wav"
+        _run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi",
+              "-i", "anoisesrc=c=pink:r=48000:a=0.06", "-t", "6.0",
+              "-ar", "48000", "-ac", "2", str(raw)])
+        if not raw.exists():
+            raise unittest.SkipTest("ffmpeg lavfi unavailable")
+        # speech-shaped bus pulled up to a realistic in-mix level
+        gain = -24.0 - _mean_db(raw)
+        _run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-i", str(raw),
+              "-af", "highpass=f=250,lowpass=f=3400,volume=%.2fdB" % gain,
+              str(cls.voice)])
+        # loud modern trending master (~ -11 LUFS): 12.6 dB ABOVE the dialogue
+        _run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi",
+              "-i", "anoisesrc=c=white:r=48000:a=0.35", "-t", "6.0",
+              "-ar", "48000", "-ac", "2", str(cls.music)])
+        _run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi",
+              "-i", "anullsrc=r=48000:cl=stereo", "-t", "6.0", str(cls.silence)])
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def _render(self, dialogue, music, lines, tag):
+        out = self.tmp / ("%s.wav" % tag)
+        r = _run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                  "-i", str(dialogue), "-i", str(music),
+                  "-filter_complex", ";".join(lines),
+                  "-map", "[mix]", "-t", "6.0", str(out)])
+        self.assertEqual(r.returncode, 0, r.stderr[-500:])
+        return out
+
+    def test_new_chain_keeps_the_song_far_under_the_voice(self):
+        new = ED._montage_audio_filters(norm=False)
+        voice_only = self._render(self.voice, self.silence, new, "n_v")
+        mix = self._render(self.voice, self.music, new, "n_mix")
+        sep = _separation_db(_mean_db(mix), _mean_db(voice_only))
+        # measured 10.2 dB with a -11 LUFS master (was 1.3 dB in the old chain)
+        self.assertGreater(sep, 8.0,
+                           "song only %.1f dB under the dialogue" % sep)
+
+    def test_old_chain_is_measurably_worse(self):
+        old = [
+            "[1:a]aresample=48000,volume=0.85[mm]",
+            "[0:a]asplit[ma][msc]",
+            "[msc]volume=0.95[msc2]",
+            "[mm][msc2]sidechaincompress=threshold=0.012:ratio=9:"
+            "attack=6:release=280:makeup=1.0[duck]",
+            "[ma]volume=0.95[ma2]",
+            "[ma2][duck]amix=inputs=2:duration=first:normalize=0[mix]",
+        ]
+        new = ED._montage_audio_filters(norm=False)
+        old_sep = _separation_db(
+            _mean_db(self._render(self.voice, self.music, old, "o_mix")),
+            _mean_db(self._render(self.voice, self.silence, old, "o_v")))
+        new_sep = _separation_db(
+            _mean_db(self._render(self.voice, self.music, new, "n2_mix")),
+            _mean_db(self._render(self.voice, self.silence, new, "n2_v")))
+        self.assertGreater(new_sep, old_sep + 5.0,
+                           "old %.1f dB vs new %.1f dB" % (old_sep, new_sep))
+
+    def test_bed_level_and_chain_are_what_they_claim(self):
+        self.assertLessEqual(ED.MONTAGE_MUSIC_BED, 0.35)
+        lines = ";".join(ED._montage_audio_filters())
+        self.assertIn("acompressor", lines)
+        self.assertIn("sidechaincompress", lines)
+        self.assertIn("alimiter", lines)
+        self.assertIn("loudnorm=I=-14", lines)
+
+
+class TestBotWiring(unittest.TestCase):
+    def test_movie_path_builds_dialogue_words(self):
+        src = (Path(__file__).resolve().parent.parent / "bot.py").read_text(
+            encoding="utf-8")
+        self.assertIn("_montage_dialogue_words(", src)
+        self.assertIn("cap_words = montage_cap_words", src)
+        self.assertNotIn("cap_words = []          # HOOK-ONLY", src)
+
+    def test_speech_roles_match_the_caption_mapper(self):
+        # montage_words() only emits words for these roles - the ASR helper
+        # must transcribe exactly the same set or captions stay empty.
+        import bot
+        self.assertEqual(set(bot._MONTAGE_SPEECH_ROLES),
+                         {"hook", "feature", "peak"})
+
+
+if __name__ == "__main__":
+    unittest.main()

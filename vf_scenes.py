@@ -537,24 +537,37 @@ def rank_windows_llm(windows, movie_title):
 # cut, beat-locked) ending on the character/title card. The reference
 # analysis (output/ref_analysis.json) still drives the grade + grid lock.
 
+# REFERENCE CUT RHYTHM (measured on the user's own reference short, 50.354 s,
+# 22 shots, hard cuts only - output/ref_analysis cuts.json):
+#   3.75 / 7.03 / 8.32 / 4.35 / 4.38 / 6.17 / 2.58 / 2.97 s  = 8 held scenes,
+#   THEN 0.57-1.12 s rapid-fire on the last 10.8 s.
+# 76 % of that short is HELD SCENES; only the ending is fast. The previous
+# plan did the opposite (rapid cuts from t=0, longest shot 5.6 s on a 31 s
+# short), which is why the user reported "ya meme pas une reele scene".
+REF_SHOT_SECONDS = (3.750, 7.033, 8.317, 4.350, 4.383, 6.167, 2.583, 2.967,
+                    0.567, 0.817, 0.667, 0.833, 0.667, 0.683, 1.117, 1.117,
+                    0.783, 0.650, 0.817, 0.683, 0.767, 0.600)
+
 MONTAGE_ROLE_PLAN = [
     # (role, count, display_seconds, speed) - feature/outro displays vary
-    # (2026 pro-edit research + run 46973847591 review): the Short is the
-    # DIALOGUE EXTRACT FIRST - one fast hook beat, then a 2-shot CONTINUOUS
-    # scene extract carrying the memorable spoken line (word-timed subtitles
-    # burned on), then the accelerating build, slow-mo peaks and a RAPID-FIRE
-    # outro (<1 s cuts, white flash each, beat-locked) ending on the card.
-    ("hook", 1, 1.60, 1.0),
-    ("feature", 2, 4.30, 1.0),      # continuous extract pair (see below)
-    ("build", 5, 1.05, 1.0),        # accelerating inside the builder below
-    ("peak", 3, 2.00, 0.65),        # slow motion on the biggest impacts
+    # Held-scene first (reference rhythm), rapid-fire only at the end. The
+    # dialogue extract pair now carries the whole first act: 7.0 s + 4.5 s
+    # of ONE continuous scene = a scene the viewer can actually read.
+    ("hook", 1, 3.75, 1.0),         # held opening image (ref shot 1 = 3.75 s)
+    ("feature", 2, 7.00, 1.0),      # continuous dialogue extract (see below)
+    ("build", 3, 2.20, 1.0),        # accelerating build, still readable
+    ("peak", 2, 2.00, 0.65),        # slow motion on the biggest impacts
     ("outro", 7, 0.75, 1.0),        # rapid-fire flash-cut ending shots
 ]
-_FEATURE_DISPLAYS = [5.60, 3.00]  # dialogue moment + continuation
-_BUILD_DISPLAYS = [1.35, 1.25, 1.15, 1.05]
+_FEATURE_DISPLAYS = [7.00, 4.50]  # dialogue scene + its continuation
+_BUILD_DISPLAYS = [2.40, 1.85, 1.45]
 _OUTRO_DISPLAYS = [0.90, 0.85, 0.80, 0.75, 0.70, 0.65, 0.60]
 _FEAT_MAX_GAP = 14.0              # feature pair: seconds apart in the film
-_BLACK_SEP = 0.35                 # the reference's section separator (cut to black)
+# NO BLACK DIP: the reference is hard cuts end to end (cuts.json shows no
+# black section between shots). A 0.35 s black separator mid-Short killed the
+# momentum and read as a broken transition.
+_BLACK_SEP = 0.0
+_FLASH_LAST_N = 3                 # white flash-in only on the final 3 cuts
 
 LLM_MONTAGE_PROMPT = """You are a film-edit director building a montage Short of the movie "%s" (US audience).
 Below are IMPACT CANDIDATES: moments where picture motion and/or sound spike (action beats, shouts, stings).
@@ -956,16 +969,29 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
         # sources.
         import vf_scrape as SC
         if (cfg.get("scrape") or {}).get("overlay_check", True):
+            # RUN 48556610140: this re-check rejected EVERY candidate of the
+            # first film (one flagged cell was enough), 18/18 slots were lost
+            # ("candidate pool exhausted"), the plan collapsed and the whole
+            # 2 h run was wasted on a second download. A burned watermark is
+            # a GRID (cells + bottom strip); a single cell is detector noise
+            # on dark/letterboxed frames. Reject only on >= 3 zones.
+            _MIN_BAD_ZONES = 3
+
             def _win_ok(cand):
                 t0 = max(0.2, float(cand["t"]) - 0.2)
                 t1 = min(dur - 0.3, float(cand["t"]) + 5.0)
                 bad_w, zones_w = SC.check_overlay_window(src, t0, t1,
                                                          sample_n=4)
-                if bad_w:
-                    C.log("[scenes] montage: candidate @%.1fs REJECTED by "
-                          "overlay re-check: %s"
-                          % (float(cand["t"]), zones_w))
-                return not bad_w
+                if not bad_w:
+                    return True
+                if len(zones_w) < _MIN_BAD_ZONES:
+                    C.log("[scenes] montage: candidate @%.1fs overlay noise "
+                          "tolerated: %s" % (float(cand["t"]), zones_w))
+                    return True
+                C.log("[scenes] montage: candidate @%.1fs REJECTED by "
+                      "overlay re-check: %s"
+                      % (float(cand["t"]), zones_w))
+                return False
 
             used_t = {shortlist[x["i"]]["t"] for x in picks}
             pool = [c for c in shortlist if c["t"] not in used_t]
@@ -1043,7 +1069,10 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
                 and not any(x["role"] in ("peak", "outro") for x in shots)
                 else 0.0,
                 "shake": role == "peak" or (role == "build" and len(shots) % 2 == 0),
-                "flash": role == "outro",
+                # flash is assigned BELOW to the LAST cuts only: the reference
+                # keeps hard cuts and flashes on its final beats, never a
+                # strobe across the whole ending.
+                "flash": False,
                 "zoom_dir": "in" if len(shots) % 2 == 0 else "out",
                 "text": c.get("text") or "",
             })
@@ -1056,6 +1085,10 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
                 if x["role"] == flag_role:
                     x["lead_black"] = _BLACK_SEP
                     break
+        # white flash-in ONLY on the closing cuts (reference signature)
+        if _FLASH_LAST_N > 0:
+            for x in shots[-_FLASH_LAST_N:]:
+                x["flash"] = True
         bounds, tot = [0.0], 0.0
         for x in shots:
             tot += x["display"] + x["lead_black"]
