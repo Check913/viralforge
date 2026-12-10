@@ -42,5 +42,32 @@
    "quotes": [],
    "source": "none"
   }
+ },
+ "street fighter 2026": {
+  "ts": 1796900283.0384448,
+  "data": {
+   "matches": 27,
+   "upvotes": 39,
+   "controversy": 0.0,
+   "moments": {
+    "opening": 1.0
+   },
+   "quotes": [
+    "I am 18+ and all participants and characters must be 18+",
+    "You can't parry a knife"
+   ],
+   "source": "pullpush"
+  }
+ },
+ "you can see everything 2026": {
+  "ts": 1796900793.3783238,
+  "data": {
+   "matches": 1,
+   "upvotes": 2,
+   "controversy": 0.0,
+   "moments": {},
+   "quotes": [],
+   "source": "pullpush"
+  }
  }
 }
