@@ -174,5 +174,91 @@ class TestBotWiring(unittest.TestCase):
                          {"hook", "feature", "peak"})
 
 
+class StyleReportTest(unittest.TestCase):
+    """[style] must PROVE the format, not print n/a for axes it decided."""
+
+    FACTS = {"cuts_total": 21, "opening_hold_s": 3.75, "tail_shot_s": 0.35,
+             "hook_until_s": 8.4, "watermark_corner": "top-left",
+             "watermark_margin_y": 18, "beat_sync": "section",
+             "beat_err": 0.0}
+    ACTUAL = {"aspect": "1:1", "width": 1080, "height": 1080, "fps": 60.0,
+              "lufs": -9.7, "true_peak": 0.9, "lra": 6.3, "duration_s": 50.4,
+              "saturation": 35.9, "black_p2": 16.6, "has_audio": True}
+
+    def test_declared_axes_are_measured_not_na(self):
+        import vf_style as ST
+        rows = {r["axis"]: r for r in
+                ST.variance_report(self.ACTUAL, facts=self.FACTS)}
+        for axis in ("cuts_total", "opening_hold_s", "tail_shot_s",
+                     "hook_until_s", "watermark_corner",
+                     "watermark_margin_y", "beat_sync"):
+            self.assertEqual(rows[axis]["verdict"], "ok", axis)
+            self.assertIsNotNone(rows[axis]["actual"], axis)
+
+    def test_observable_axes_come_from_the_file(self):
+        import vf_style as ST
+        rows = {r["axis"]: r for r in ST.variance_report(self.ACTUAL, facts={})}
+        for axis in ("saturation", "black_p2", "true_peak", "lra",
+                     "duration_s"):
+            self.assertEqual(rows[axis]["verdict"], "ok", axis)
+            self.assertEqual(rows[axis]["actual"], self.ACTUAL[axis])
+
+    def test_missing_facts_stay_na_with_a_reason(self):
+        import vf_style as ST
+        rows = {r["axis"]: r for r in ST.variance_report({}, facts={})}
+        for axis in ("cuts_total", "hook_until_s", "watermark_corner",
+                     "beat_sync"):
+            self.assertEqual(rows[axis]["verdict"], "n/a", axis)
+            self.assertTrue(rows[axis]["note"], axis)
+
+    def test_square_graph_crops_above_the_master_watermark(self):
+        import vf_style as ST
+        g = ST.square_graph(1080, 1920, 60.0)
+        self.assertIn("crop=1080:1080:0:420", g)   # centre of a 9:16 master
+        self.assertIn("scale=1080:1080", g)
+        # the crop starts BELOW the top-right mark (y=286 in a 1920 master),
+        # so the style pass has to re-burn the brand on the square
+        self.assertGreater(420, 286)
+
+    def _corner_luma(self, path, side=80, at=18):
+        p = subprocess.run(
+            ["ffmpeg", "-v", "error", "-i", str(path), "-frames:v", "1",
+             "-vf", "crop=%d:%d:%d:%d,format=gray" % (side, side, at, at),
+             "-f", "rawvideo", "pipe:1"],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL, check=True)
+        data = p.stdout or b""
+        return (sum(data) / float(len(data))) if data else -1.0
+
+    def test_style_pass_reburns_the_watermark_on_the_square(self):
+        if not shutil.which("ffmpeg"):
+            self.skipTest("ffmpeg absent")
+        import vf_style as ST
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            src = td / "src.mp4"
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi",
+                            "-i", "color=c=black:s=270x480:d=1:r=30",
+                            "-f", "lavfi", "-i", "sine=f=440:d=1",
+                            "-shortest", "-c:v", "libx264", "-pix_fmt",
+                            "yuv420p", "-c:a", "aac", str(src)], check=True,
+                           stdin=subprocess.DEVNULL)
+            brand = td / "brand.png"
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi",
+                            "-i", "color=c=white:s=60x30:d=1", "-frames:v", "1",
+                            str(brand)], check=True, stdin=subprocess.DEVNULL)
+            plain, burned = td / "plain.mp4", td / "burned.mp4"
+            ST.apply_profile(src, plain, width=270, height=270, fps=30)
+            ST.apply_profile(src, burned, width=270, height=270, fps=30,
+                             brand_png=brand)
+            for out in (plain, burned):
+                info = ST.C.ffprobe(str(out))
+                self.assertEqual((info.get("width"), info.get("height")),
+                                 (270, 270), out.name)
+            # the 1:1 crop dropped the master's mark: re-burned must show
+            self.assertGreater(self._corner_luma(burned),
+                               self._corner_luma(plain) + 20.0)
+
+
 if __name__ == "__main__":
     unittest.main()

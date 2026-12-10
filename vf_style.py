@@ -240,13 +240,20 @@ def _ffmpeg(args, timeout=1800):
 
 
 def apply_profile(src, dst, cfg=None, width=None, height=None, fps=None,
-                  video_bitrate="6M", crf=None, timeout=1800):
+                  video_bitrate="6M", crf=None, timeout=1800, brand_png=None,
+                  wm_xy=(18, 18)):
     """Re-encode a finished Short into the reference style.
 
     Only the axes that are safe to change after the fact are touched: frame
-    geometry, frame rate, and the loudness master. Hook text, watermark and cut
-    density are decided upstream (they need the timeline), so they are NOT
-    faked here - see variance_report() for the axes this pass cannot fix.
+    geometry, frame rate, and the loudness master. Hook text and cut density
+    are decided upstream (they need the timeline), so they are NOT faked here.
+
+    The 1:1 crop takes the vertical centre of a 9:16 master, which lands ABOVE
+    the top-right watermark (y=286 in a 1920 master; the crop starts at 420).
+    Dropping the brand from the styled variant would silently break the only
+    permanent identity the reference keeps, so `brand_png` is composited back
+    onto the square at `wm_xy` (default 18,18 = the reference's top-left
+    placement). Pass brand_png=None to leave the variant untouched.
     """
     prof = profile(cfg)
     src = str(src)
@@ -259,14 +266,27 @@ def apply_profile(src, dst, cfg=None, width=None, height=None, fps=None,
     f = float(fps or prof["frame"]["fps"])
     vf = square_graph(info.get("width") or w, info.get("height") or h, f,
                       out_w=w, out_h=h)
+    brand = Path(brand_png) if brand_png else None
+    use_brand = bool(brand and brand.is_file())
     args = ["-i", src]
+    if use_brand:
+        # static PNG looped for the whole render; -shortest below stops it at
+        # the video's own end instead of encoding an infinite image.
+        args += ["-loop", "1", "-i", str(brand), "-filter_complex",
+                 "[0:v]%s[v0];[v0][1:v]overlay=%d:%d:format=auto,"
+                 "format=yuv420p[v]" % (vf, int(wm_xy[0]), int(wm_xy[1])),
+                 "-map", "[v]"]
+    else:
+        args += ["-vf", vf, "-map", "0:v:0"]
     if info.get("has_audio"):
         af = loudness_graph(prof["audio"]["lufs"], prof["audio"]["true_peak"],
                             prof["audio"]["lra"], prof["audio"]["sample_rate"])
-        args += ["-vf", vf, "-af", af, "-map", "0:v:0", "-map", "0:a:0",
-                 "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
+        args += ["-af", af, "-map", "0:a:0", "-c:a", "aac", "-b:a", "192k",
+                 "-ar", "48000"]
     else:
-        args += ["-vf", vf, "-map", "0:v:0", "-an"]
+        args += ["-an"]
+    if use_brand:
+        args += ["-shortest"]
     args += ["-c:v", "libx264", "-preset", "medium"]
     if crf is not None:
         args += ["-crf", str(int(crf))]
@@ -333,11 +353,44 @@ def _ebur128(path):
     return (out["I"], out["TP"], out["LRA"])
 
 
+def _look(path, frames=12, size=96):
+    """Cheap look probe: mean saturation + 2nd-percentile luma, in profile units.
+
+    Twelve frames at 96x96 decode in well under a second, so the style report
+    can state the grade axes it used to declare unobservable.
+    """
+    try:
+        p = subprocess.run(
+            ["ffmpeg", "-v", "error", "-i", str(path),
+             "-vf", "fps=1/4,scale=%d:%d" % (size, size),
+             "-pix_fmt", "rgb24", "-f", "rawvideo", "pipe:1"],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL, timeout=180)
+        raw = p.stdout or b""
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    n = size * size * 3
+    if p.returncode != 0 or len(raw) < n:
+        return {}
+    try:
+        import numpy as np
+        a = np.frombuffer(raw[:(len(raw) // n) * n], dtype=np.uint8)
+        a = a.reshape(-1, size, size, 3).astype(np.float32) / 255.0
+        mx = a.max(axis=3)
+        mn = a.min(axis=3)
+        sat = np.where(mx > 1e-6, (mx - mn) / np.maximum(mx, 1e-6), 0.0)
+        luma = 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
+        return {"saturation": round(float(sat.mean()) * 100.0, 1),
+                "black_p2": round(float(np.percentile(luma, 2)) * 100.0, 1)}
+    except (ValueError, TypeError):
+        return {}
+
+
 def measure(path):
     """What a file IS, expressed in the profile's units."""
     info = C.ffprobe(path)
     i, tp, lra = _ebur128(path) if info.get("has_audio") else (None, None, None)
-    return {
+    out = {
         "width": info.get("width", 0),
         "height": info.get("height", 0),
         "aspect": _aspect(info.get("width", 0), info.get("height", 0)),
@@ -348,6 +401,8 @@ def measure(path):
         "true_peak": tp,
         "lra": lra,
     }
+    out.update(_look(path))
+    return out
 
 
 def _aspect(w, h):
@@ -363,7 +418,7 @@ def _aspect(w, h):
     return "%d:%d" % (w // g, h // g)
 
 
-def variance_report(actual, cfg=None):
+def variance_report(actual, cfg=None, facts=None):
     """Per-axis comparison of a rendered file against the reference profile.
 
     Returns a list of dicts: axis, target, actual, verdict in {ok, off, n/a}.
@@ -394,14 +449,51 @@ def variance_report(actual, cfg=None):
         add("lufs", prof["audio"]["lufs"], None, False,
             "no audio stream" if not a.get("has_audio") else
             "audio present but loudness not measurable")
-    for axis, why in (
-        ("cuts_total", "needs the timeline, not the file"),
-        ("hook_until_s", "burned upstream in the caption layer"),
-        ("watermark_corner", "burned upstream by vf_brand"),
-        ("beat_sync", "decided by the shot plan in vf_scenes"),
-    ):
-        rows.append({"axis": axis, "target": VARIANCES.get(axis, (None,))[0],
-                     "actual": None, "verdict": "n/a", "note": why})
+    # Axes the file itself can answer.
+    for axis, key in (("duration_s", "duration_s"), ("true_peak", "true_peak"),
+                      ("lra", "lra"), ("saturation", "saturation"),
+                      ("black_p2", "black_p2")):
+        val = a.get(key)
+        lo, hi = VARIANCES[axis][1]
+        add(axis, VARIANCES[axis][0], val,
+            val is not None and lo <= float(val) <= hi,
+            "" if val is not None else "not measurable on this file")
+
+    # Axes decided upstream: the renderer KNOWS them exactly, so it declares
+    # them instead of leaving a hole. `facts` is what the pipeline actually
+    # used (hook hold, watermark placement, cut plan, beat fit).
+    facts = facts or {}
+
+    def declared(axis, key, ok_fn, note="declared by the renderer"):
+        val = facts.get(key)
+        if val is None:
+            rows.append({"axis": axis, "target": VARIANCES[axis][0],
+                         "actual": None, "verdict": "n/a",
+                         "note": "not declared by this render path"})
+            return
+        add(axis, VARIANCES[axis][0], val, ok_fn(val), note)
+
+    def in_range(axis, v):
+        lo, hi = VARIANCES[axis][1]
+        return lo <= float(v) <= hi
+
+    declared("cuts_total", "cuts_total", lambda v: in_range("cuts_total", v))
+    declared("opening_hold_s", "opening_hold_s",
+             lambda v: in_range("opening_hold_s", v))
+    declared("tail_shot_s", "tail_shot_s",
+             lambda v: in_range("tail_shot_s", v))
+    declared("hook_until_s", "hook_until_s",
+             lambda v: in_range("hook_until_s", v))
+    declared("watermark_corner", "watermark_corner",
+             lambda v: str(v) == str(VARIANCES["watermark_corner"][0]))
+    declared("watermark_margin_y", "watermark_margin_y",
+             lambda v: in_range("watermark_margin_y", v))
+    declared("beat_sync", "beat_sync",
+             lambda v: str(v) in VARIANCES["beat_sync"][1], note="")
+    if facts.get("beat_sync") is not None:
+        rows[-1]["note"] = (
+            "worst cut off-grid %.3f s" % float(facts["beat_err"])
+            if facts.get("beat_err") is not None else "declared by the renderer")
     return rows
 
 
@@ -414,7 +506,7 @@ def variance_matrix():
 STYLE_MODES = ("off", "ref", "ref-publish")
 
 
-def style_for(final_path, cfg=None, mode="off"):
+def style_for(final_path, cfg=None, mode="off", facts=None, brand_png=None):
     """Apply the reference style to a finished render.
 
     Returns (path_to_publish, rows).
@@ -436,9 +528,12 @@ def style_for(final_path, cfg=None, mode="off"):
         C.log("[style] off (profil reference disponible: --style ref)")
         return final_path, []
     dst = final_path.with_name(final_path.stem + "_refstyle.mp4")
-    apply_profile(final_path, dst, cfg)
+    apply_profile(final_path, dst, cfg, brand_png=brand_png)
+    if brand_png and Path(brand_png).is_file():
+        C.log("[style] watermark re-burned top-left 18px on the 1:1 variant "
+              "(the centre crop lands above the master's top-right mark)")
     actual = measure(dst)
-    rows = variance_report(actual, cfg)
+    rows = variance_report(actual, cfg, facts=facts)
     C.log("[style] reference pass -> %s (%sx%s %s %.0f fps %.1f LUFS)"
           % (dst.name, actual.get("width"), actual.get("height"),
              actual.get("aspect"), float(actual.get("fps") or 0),

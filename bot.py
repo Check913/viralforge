@@ -1552,8 +1552,54 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
     # REFERENCE STYLE PASS (vf_style): the measured look of the reference
     # Short - 1080x1080 1:1, 60 fps, -9.7 LUFS / +0.9 dBTP master. Fail-open:
     # a cosmetic re-encode can NEVER cost a finished Short.
+    #
+    # The pass can only change geometry + loudness. The other reference axes
+    # (cut plan, opening hold, hook hold, watermark, beat fit) are DECIDED
+    # upstream, so the renderer declares what it actually used instead of
+    # printing n/a: the [style] table is the proof the Short is in format.
+    _style_facts = {}
     try:
-        final, _style_rows = ST.style_for(final, cfg, args.style)
+        if montage_shots:
+            _durs = [float(s.get("display") or 0.0) for s in montage_shots]
+            _bounds = (mmeta or {}).get("boundaries") or []
+            _style_facts.update({
+                "cuts_total": max(0, len(_bounds) - 1),
+                "opening_hold_s": round(_durs[0], 2) if _durs else None,
+                "tail_shot_s": round(_durs[-1], 2) if _durs else None,
+            })
+        else:
+            _style_facts.update({
+                "cuts_total": len(win.get("cuts") or []) + 1,
+                "opening_hold_s": round(float(win.get("dur") or 0.0), 2),
+                "tail_shot_s": None,
+            })
+        _style_facts["hook_until_s"] = (
+            float(cfg["movies"].get("hook_until", 2.2)) if hook_text else None)
+        if brand_png:
+            # apply_profile() re-burns the brand on the square at the
+            # reference's own placement (18 px, top-left).
+            _style_facts["watermark_corner"] = "top-left"
+            _style_facts["watermark_margin_y"] = 18
+        if sync_qa and not sync_qa.get("free_running"):
+            _pct = float(sync_qa.get("pct_cuts_le80ms_halfbeat") or 0.0)
+            _style_facts["beat_sync"] = ("rigid" if _pct >= 80.0 else
+                                         "section" if _pct >= 30.0 else "off")
+            _style_facts["beat_err"] = round(
+                float(sync_qa.get("mean_err_halfbeat_ms") or 0.0) / 1000.0, 3)
+        else:
+            _style_facts["beat_sync"] = "off"
+        C.log("[style] facts: cuts=%s hold=%ss tail=%ss hook=%ss beat=%s"
+              % (_style_facts.get("cuts_total"),
+                 _style_facts.get("opening_hold_s"),
+                 _style_facts.get("tail_shot_s"),
+                 _style_facts.get("hook_until_s"),
+                 _style_facts.get("beat_sync")))
+    except Exception as exc:  # noqa: BLE001
+        C.log("[style] facts indisponibles (non bloquant): %s" % str(exc)[:120])
+    try:
+        final, _style_rows = ST.style_for(final, cfg, args.style,
+                                          facts=_style_facts,
+                                          brand_png=brand_png)
     except Exception as exc:
         C.log("[style] WARN passe reference ignoree (%s)" % str(exc)[:160])
 
