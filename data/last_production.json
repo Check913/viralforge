@@ -1,28 +1,26 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/yazwABLLEhg/final_short.mp4",
-  "title": "Did you see this in The Super Mario Galaxy Movie? 🌌",
-  "description": "Witness the incredible moment from the new family adventure!\n\nMario reacts to the stunning new galaxy in 4K ULTRA HD.\n\nDrop a comment and tell us your thoughts!\n#shorts #SuperMario #FamilyMovie\n\nSource video: \"The Super Mario Galaxy Movie 2026 Full Movie ||4K ULTRA HD|| ENGLISH 2026 | Family/Adventure Movie |\" (TheBossM7) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/p0-n95wiAss/final_short.mp4",
+  "title": "Did Spider-Man just confess in Spiderman Brand New Day? 🕷️",
+  "description": "Watch how Peter Parker handles the ultimate interrogation room chaos.\n\nSee what happens when the lawyer finally arrives to save the day.\n\nDrop a comment and share this with a fan!\n#shorts #spiderman #peterparker\n\nSource video: \"Spiderman Brand New Day Full Movie 4K || Spiderman Full Movie\" (Avengers.team6) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "The Super Mario Galaxy Movie",
-    "Super Mario Galaxy",
-    "family adventure movie",
-    "Mario 2026",
-    "4K ULTRA HD movie",
-    "English family movie",
-    "Mario movie scene",
-    "Super Mario movie",
-    "adventure film",
-    "Mario galaxy"
+    "Spiderman Brand New Day Full Movie",
+    "Spiderman Full Movie",
+    "Peter Parker",
+    "Spider Man scene",
+    "Marvel movie clips",
+    "superhero courtroom",
+    "Spiderman action",
+    "best movie moments"
   ],
-  "comment": "Team Mario or Team Galaxy? 🍄",
+  "comment": "Team Peter Parker or Team Spider-Man, which side are you on? 🤔",
   "packaging_engine": "llm",
-  "caption_srt": "output/yazwABLLEhg/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=yazwABLLEhg",
-  "source_title": "The Super Mario Galaxy Movie 2026 Full Movie ||4K ULTRA HD|| ENGLISH 2026 | Family/Adventure Movie |",
-  "source_channel": "TheBossM7",
+  "caption_srt": "output/p0-n95wiAss/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=p0-n95wiAss",
+  "source_title": "Spiderman Brand New Day Full Movie 4K || Spiderman Full Movie",
+  "source_channel": "Avengers.team6",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "The Super Mario Galaxy Movie 2026 Full Movie ||4K ULTRA HD|| ENGLISH 2026 | Family/Adventure Movie |",
+  "movie": "Spiderman Brand New Day Full Movie 4K || Spiderman Full Movie",
   "scene": {
     "engine": "montage",
     "n_shots": 18,
@@ -46,49 +44,50 @@
       "outro",
       "outro"
     ],
-    "montage_total": 28.0,
-    "card": "SUPER MARIO GALAXY",
+    "montage_total": 28.08,
+    "card": "SPIDER-MAN",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 31.0
+    "dur": 31.08
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/yazwABLLEhg/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/p0-n95wiAss/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 85.7,
-      "lag_s": 0.7,
-      "offset_s": 0.35,
-      "boundaries_moved": 7,
+      "bpm": 111.1,
+      "lag_s": 0.54,
+      "offset_s": 0.25,
+      "boundaries_moved": 16,
       "n_cuts": 18,
-      "mean_err_halfbeat_ms": 70.3,
-      "pct_cuts_le80ms_halfbeat": 63.2,
-      "pct_cuts_le80ms_beat": 47.4,
+      "mean_err_halfbeat_ms": 14.5,
+      "pct_cuts_le80ms_halfbeat": 89.5,
+      "pct_cuts_le80ms_beat": 52.6,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:symbolism",
+    "key": "ncs:saygoodbye",
     "source": "ncs",
-    "slug": "symbolism",
-    "title": "Symbolism",
+    "slug": "SayGoodbye",
+    "title": "Say Goodbye (feat. Marvin Divine)",
     "artists": [
-      "Electro-Light"
+      "Unknown Brain",
+      "Marvin Divine"
     ],
-    "ncs_downloads": 170227,
-    "spotify_plays": 63440575,
-    "genre": "Trap",
-    "mood": "Floating",
-    "duration": 291.0,
-    "page_url": "https://ncs.io/symbolism",
-    "instrumental_url": "",
-    "file": "ncs_symbolism.orig.mp3",
+    "ncs_downloads": 183065,
+    "spotify_plays": 40737435,
+    "genre": "Future Trap",
+    "mood": "Heavy",
+    "duration": 230.0,
+    "page_url": "https://ncs.io/SayGoodbye",
+    "instrumental_url": "https://ncs.io/api/download/saygoodbye?v=instrumental",
+    "file": "ncs_SayGoodbye.inst.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 31.0,
-  "created_at": "2026-12-10T01:18:39Z"
+  "final_duration": 31.08,
+  "created_at": "2026-12-10T02:15:09Z"
 }
