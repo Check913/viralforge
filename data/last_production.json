@@ -1,32 +1,33 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/final_short.mp4",
-  "title": "Spider Man Brand New Day secret ending explained?",
-  "description": "How does Peter survive without his memories? See the full breakdown of the new chapter. Watch till the end to see the biggest twist! #shorts #spiderman #marvel\n\nSource video: \"Spider Man : Brand New Day | 2026 Full Movie\" (Neliplay Studio) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/6QqCvy4YVjk/final_short.mp4",
+  "title": "Other Mommy horror movie secret ending explained 😱",
+  "description": "Did Bella survive the supernatural creature hiding in the dark? Watch to find out how the final mysteries connect. Drop a comment below! #shorts #OtherMommy #HorrorMovies\n\nSource video: \"Other Mommy (2026) Full Movie in English | American Psychological Horror Movie | Explain & Facts\" (Wakas Critica) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Spider Man Brand New Day",
-    "Spider Man 2026",
-    "Marvel movies",
-    "Peter Parker",
-    "MCU phase",
-    "superhero films",
-    "movie theories",
-    "Spider Man Brand New Day full movie"
+    "Other Mommy 2026",
+    "Other Mommy movie",
+    "American psychological horror movie",
+    "Other Mommy explained",
+    "Other Mommy facts",
+    "horror movie breakdown",
+    "psychological horror",
+    "movie explanation",
+    "Bella discovers pain",
+    "supernatural horror 2026"
   ],
-  "comment": "Team sacrifice or team control for Peter Parker in this new chapter?",
+  "comment": "Would you survive a video conference with a supernatural creature? Yes or no? 👻",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=ZhCwgcEZQL4",
-  "source_title": "Spider Man : Brand New Day | 2026 Full Movie",
-  "source_channel": "Neliplay Studio",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/6QqCvy4YVjk/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=6QqCvy4YVjk",
+  "source_title": "Other Mommy (2026) Full Movie in English | American Psychological Horror Movie | Explain & Facts",
+  "source_channel": "Wakas Critica",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Spider Man : Brand New Day | 2026 Full Movie",
+  "movie": "Other Mommy (2026) Full Movie in English | American Psychological Horror Movie | Explain & Facts",
   "scene": {
     "engine": "montage",
-    "n_shots": 18,
+    "n_shots": 17,
     "roles": [
       "hook",
-      "feature",
       "feature",
       "build",
       "build",
@@ -44,49 +45,49 @@
       "outro",
       "outro"
     ],
-    "montage_total": 47.45,
-    "card": "SPIDER-MAN",
+    "montage_total": 40.32,
+    "card": "OTHER MOMMY",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 50.45
+    "dur": 43.32
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/6QqCvy4YVjk/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 88.2,
-      "lag_s": 0.68,
-      "offset_s": 2.05,
-      "boundaries_moved": 13,
-      "n_cuts": 18,
-      "mean_err_halfbeat_ms": 116.7,
-      "pct_cuts_le80ms_halfbeat": 21.1,
-      "pct_cuts_le80ms_beat": 15.8,
+      "bpm": 125.0,
+      "lag_s": 0.48,
+      "offset_s": 0.25,
+      "boundaries_moved": 17,
+      "n_cuts": 17,
+      "mean_err_halfbeat_ms": 0.0,
+      "pct_cuts_le80ms_halfbeat": 100.0,
+      "pct_cuts_le80ms_beat": 55.6,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:miffycafe",
+    "key": "ncs:deepinparis",
     "source": "ncs",
-    "slug": "miffycafe",
-    "title": "miffy cafe",
+    "slug": "deepinparis",
+    "title": "Deep In Paris",
     "artists": [
-      "sakuracloud"
+      "LXNDER"
     ],
-    "ncs_downloads": 18668,
-    "spotify_plays": 1610490,
-    "genre": "",
-    "mood": "",
-    "duration": 158.0,
-    "page_url": "https://ncs.io/miffycafe",
+    "ncs_downloads": 3823,
+    "spotify_plays": 935794,
+    "genre": "House",
+    "mood": "Floating",
+    "duration": 190.0,
+    "page_url": "https://ncs.io/deepinparis",
     "instrumental_url": "",
-    "file": "ncs_miffycafe.orig.mp3",
+    "file": "ncs_deepinparis.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 50.451,
-  "created_at": "2026-12-11T01:20:45Z"
+  "final_duration": 43.32,
+  "created_at": "2026-12-11T05:00:29Z"
 }
