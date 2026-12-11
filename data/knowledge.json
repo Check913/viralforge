@@ -395,6 +395,39 @@
      "Jose Esteves"
     ]
    }
+  },
+  {
+   "ts": "2026-12-11T22:24:29Z",
+   "stats": {
+    "n": 78,
+    "title_len_median": 51,
+    "title_len_p10": 27,
+    "title_len_p90": 78,
+    "emoji_rate": 0.73,
+    "question_rate": 0.05,
+    "number_rate": 0.47,
+    "durations_median": 37,
+    "top_openers": [
+     "did",
+     "the",
+     "100",
+     "how",
+     "50",
+     "101",
+     "3",
+     "crazy"
+    ],
+    "top_channels": [
+     "Sleepy Science Channel",
+     "List 25",
+     "Sleepy Science ",
+     "SciShow Kids",
+     "Jose Esteves",
+     "WILLTECHEDUCATIONALCONSULTING",
+     "Siblings Of Ilm",
+     "Pentatonix"
+    ]
+   }
   }
  ],
  "titles": [
@@ -466,8 +499,10 @@
   "DID YOU KNOW 2026",
   "Did Aliens Cut This Rock In Half? #DidYouKnow #Shorts #Facts",
   "Did You Know (feat. Debbie Winans)",
+  "Did You Know 2019",
   "Did You Know 3.0 (Official Video Edition)",
   "Did You Know 3.0 (Officially updated for 2012) HD",
+  "Did You Know About This Hidden Patient In Outlast Whistleblower? #Shorts",
   "Did You Know Nintendo Episode 2 #shorts",
   "Did You Know This About Elephants? 🐘 #Shorts",
   "Did You Know This? 🤯 | WillTech Facts #3 #Shorts",
@@ -484,11 +519,13 @@
   "Did You Know??",
   "Did You know About This Grave Digger In Outlast 2? #Shorts",
   "Did YouTube Change the Shorts Algorithm? (10X Views Drop Data)",
+  "Did you Know #1 France @DeMapper69 #shorts",
   "Did you Know? | Episode 2 | EcoTraining #shorts",
   "Did you know cachalots sleep vertically? #shorts #fun #kids #didyouknow #cachalots #sleep #vertical",
   "Did you know in I LOVE YOU, MAN? #shorts",
   "Did you know in JOKER? #shorts",
   "Did you know in THAT THING YOU DO!? #shorts",
+  "Did you know that the Chicken a Living Dinosaur? #Shorts #dinosaurs #evolution #trex",
   "Did you know this about Dolphins? #Shorts",
   "Did you know this about cabbage? #shorts",
   "Did you know this about the flamingo?! #fun #shorts #kids #flamingoes #didyouknow",
@@ -586,38 +623,39 @@
   "காதணி விழா in English ? | Did you know? | #shorts | Kaizen English",
   "“Ranking funniest ‘did you know’ moments” COMPILATION🤣🤣",
   "【ENG DUB】Sent to Kill Hades' Son—She Fell for Him in a Deadly School Trap!",
+  "🌍 Interesting Facts About Our World | Did You Know? #Shorts",
   "🐙 Did You Know? Octopus Has 3 Hearts! 😱 | Amazing Ocean Facts #Shorts",
   "🧠 How Well Do You Know Animals? 🦁🦓✅ General Knowledge Trivia Quiz"
  ],
  "stats": {
-  "n": 79,
+  "n": 78,
   "title_len_median": 51,
-  "title_len_p10": 29,
-  "title_len_p90": 73,
-  "emoji_rate": 0.75,
+  "title_len_p10": 27,
+  "title_len_p90": 78,
+  "emoji_rate": 0.73,
   "question_rate": 0.05,
-  "number_rate": 0.44,
+  "number_rate": 0.47,
   "durations_median": 37,
   "top_openers": [
    "did",
    "the",
    "100",
-   "3",
-   "interesting",
    "how",
-   "pentatonix",
-   "50"
+   "50",
+   "101",
+   "3",
+   "crazy"
   ],
   "top_channels": [
    "Sleepy Science Channel",
    "List 25",
    "Sleepy Science ",
    "SciShow Kids",
-   "BRIGHT SIDE",
-   "Sci Facts Info",
-   "Happy Learning English",
-   "Jose Esteves"
+   "Jose Esteves",
+   "WILLTECHEDUCATIONALCONSULTING",
+   "Siblings Of Ilm",
+   "Pentatonix"
   ]
  },
- "ts": "2026-12-10T22:29:49Z"
+ "ts": "2026-12-11T22:24:29Z"
 }

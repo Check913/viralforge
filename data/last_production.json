@@ -1,28 +1,27 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/wx9Q4KARHDw/final_short.mp4",
-  "title": "Why did Agent Wilmore pick this exact day? 👽",
-  "description": "Did Agent Wilmore know what was coming in Everett? Watch until the truth drops.\n\nAgent Wilmore faces unexpected questions about Everett and Seattle.\n\nDrop your thoughts below.\n\n#shorts #scifi #disclosuresday\n\nSource video: \"Disclosure Day 2026 Full Movie | Sci-Fi Movie ||4K ULTRA HD|| ENGLISH 2026 | Steven Spielberg |\" (TheBossM7) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/final_short.mp4",
+  "title": "Spider Man Brand New Day reveals Peter's secret routine?",
+  "description": "How Peter's daily routine conceals his true identity in Spider Man Brand New Day. Watch until the end to see the character analysis. Tell us what you think in the comments! #shorts #spiderman #brandnewday\n\nSource video: \"Spider Man : Brand New Day | 2026 Full Movie\" (Neliplay Studio) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Disclosure Day 2026",
-    "Steven Spielberg",
-    "sci-fi movie",
-    "Agent Wilmore",
-    "Agent Cook",
-    "Everett",
-    "Seattle",
-    "full movie 4K",
-    "English movies 2026",
-    "scifi thriller"
+    "Spider Man Brand New Day",
+    "Spider Man 2026",
+    "Peter Parker",
+    "Marvel movie",
+    "superhero analysis",
+    "street level story",
+    "guest characters",
+    "Spider Man movie",
+    "movie scene"
   ],
-  "comment": "Team Wilmore or Team Cook? Who is hiding the real truth?",
+  "comment": "Team Peter's routine or Team secret identity?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/wx9Q4KARHDw/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=wx9Q4KARHDw",
-  "source_title": "Disclosure Day 2026 Full Movie | Sci-Fi Movie ||4K ULTRA HD|| ENGLISH 2026 | Steven Spielberg |",
-  "source_channel": "TheBossM7",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=ZhCwgcEZQL4",
+  "source_title": "Spider Man : Brand New Day | 2026 Full Movie",
+  "source_channel": "Neliplay Studio",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Disclosure Day 2026 Full Movie | Sci-Fi Movie ||4K ULTRA HD|| ENGLISH 2026 | Steven Spielberg |",
+  "movie": "Spider Man : Brand New Day | 2026 Full Movie",
   "scene": {
     "engine": "montage",
     "n_shots": 18,
@@ -46,49 +45,49 @@
       "outro",
       "outro"
     ],
-    "montage_total": 47.45,
-    "card": "DISCLOSURE DAY",
+    "montage_total": 47.36,
+    "card": "SPIDER-MAN",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 50.45
+    "dur": 50.36
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/wx9Q4KARHDw/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 69.8,
-      "lag_s": 0.86,
-      "offset_s": 1.65,
-      "boundaries_moved": 11,
+      "bpm": 93.7,
+      "lag_s": 0.64,
+      "offset_s": 1.3,
+      "boundaries_moved": 15,
       "n_cuts": 18,
-      "mean_err_halfbeat_ms": 134.7,
-      "pct_cuts_le80ms_halfbeat": 31.6,
-      "pct_cuts_le80ms_beat": 26.3,
+      "mean_err_halfbeat_ms": 21.6,
+      "pct_cuts_le80ms_halfbeat": 84.2,
+      "pct_cuts_le80ms_beat": 57.9,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:feeltherush",
+    "key": "ncs:allbefore",
     "source": "ncs",
-    "slug": "feeltherush",
-    "title": "FEEL THE RUSH",
+    "slug": "allbefore",
+    "title": "ALL BEFORE",
     "artists": [
-      "tonytonychopper999"
+      "DJ PUMA"
     ],
-    "ncs_downloads": 2348,
-    "spotify_plays": 157328,
-    "genre": "Complextro",
-    "mood": "Elegant",
-    "duration": 171.0,
-    "page_url": "https://ncs.io/feeltherush",
+    "ncs_downloads": 2322,
+    "spotify_plays": 62269,
+    "genre": "",
+    "mood": "",
+    "duration": 125.0,
+    "page_url": "https://ncs.io/allbefore",
     "instrumental_url": "",
-    "file": "ncs_feeltherush.orig.mp3",
+    "file": "ncs_allbefore.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 50.451,
-  "created_at": "2026-12-11T12:36:01Z"
+  "final_duration": 50.36,
+  "created_at": "2026-12-11T22:55:39Z"
 }

@@ -1,21 +1,22 @@
 {
-  "ts": 1796990629.2811954,
+  "ts": 1797028192.118352,
   "region": "US",
-  "generated_at": "2026-12-11T12:03:49Z",
+  "generated_at": "2026-12-11T22:29:52Z",
   "movies": [
     {
-      "title": "Clayface",
+      "title": "The Hunger Games: Sunrise on the Reaping",
       "sources": [
         "bom",
-        "tmdb"
+        "tmdb",
+        "justwatch"
       ],
-      "score": 184.0,
-      "bom_rank": 5,
+      "score": 195.0,
+      "bom_rank": 1,
       "year": "2026",
-      "overview": "Matt Hagen's meteoric rise from Gotham street kid to Hollywood leading man is tragically cut short when a local crime boss's actions leave him horribly disfigured. Abandoned by his team and with nothing left, Matt seeks out a cutting edge treatment that miraculously returns him to his former self… b",
-      "popularity": 233.1029,
-      "tmdb_rank_day": 6,
-      "tmdb_rank_week": 3,
+      "overview": "Return to the world of Panem 24 years before Katniss Everdeen volunteers in her sister's place, commencing on the morning of the reaping of the 50th Hunger Games, also known as the Second Quarter Quell.",
+      "popularity": 181.2225,
+      "tmdb_rank_day": 11,
+      "tmdb_rank_week": 12,
       "recency": "hot"
     },
     {
@@ -25,29 +26,30 @@
         "tmdb",
         "justwatch"
       ],
-      "score": 183.0,
+      "score": 190.0,
       "bom_rank": 12,
       "year": "2026",
       "overview": "Fighting crime full-time as Spider-Man in a world that doesn't remember him—and the pressure of seeing his old friends move on without him—sparks a change in Peter Parker he may not have the power to control. But that transformation might also be the only thing that can stop a shocking new threat to",
       "popularity": 209.0899,
-      "tmdb_rank_day": 10,
-      "tmdb_rank_week": 9,
+      "tmdb_rank_day": 9,
+      "tmdb_rank_week": 7,
       "recency": "hot"
     },
     {
-      "title": "The Hunger Games: Sunrise on the Reaping",
+      "title": "Clayface",
       "sources": [
         "bom",
-        "tmdb",
-        "justwatch"
+        "news",
+        "tmdb"
       ],
-      "score": 171.0,
-      "bom_rank": 1,
+      "score": 183.0,
+      "bom_rank": 5,
+      "news_hits": 1,
       "year": "2026",
-      "overview": "Return to the world of Panem 24 years before Katniss Everdeen volunteers in her sister's place, commencing on the morning of the reaping of the 50th Hunger Games, also known as the Second Quarter Quell.",
-      "popularity": 181.2225,
-      "tmdb_rank_day": 17,
-      "tmdb_rank_week": 15,
+      "overview": "Matt Hagen's meteoric rise from Gotham street kid to Hollywood leading man is tragically cut short when a local crime boss's actions leave him horribly disfigured. Abandoned by his team and with nothing left, Matt seeks out a cutting edge treatment that miraculously returns him to his former self… b",
+      "popularity": 233.1029,
+      "tmdb_rank_day": 7,
+      "tmdb_rank_week": 4,
       "recency": "hot"
     },
     {
@@ -57,12 +59,12 @@
         "omni_justwatch",
         "tmdb"
       ],
-      "score": 153.0,
+      "score": 156.0,
       "bom_rank": 13,
       "year": "2026",
       "overview": "Odysseus, the legendary King of Ithaca, embarks on a long and perilous journey home following the Trojan War. Throughout his voyage, he is forced to confront the whims of gods, mythological monsters, and trials that stretch both his cunning and his humanity to the breaking point.",
       "popularity": 250.5652,
-      "tmdb_rank_day": 11,
+      "tmdb_rank_day": 10,
       "tmdb_rank_week": 8,
       "recency": "hot"
     },
@@ -73,12 +75,13 @@
         "tmdb",
         "justwatch"
       ],
-      "score": 104.0,
+      "score": 124.0,
       "bom_rank": 4,
       "year": "2026",
       "overview": "Thirty-four days before she's sent to prison, notorious Silicon Valley founder Elizabeth Holmes invites a skeptical film crew to document her every move. What begins as an intimate portrait of an enigmatic felon becomes a mind-bending three-year journey into the abyss.",
       "popularity": 87.5855,
-      "tmdb_rank_day": 18,
+      "tmdb_rank_day": 20,
+      "tmdb_rank_week": 17,
       "recency": "hot"
     },
     {
@@ -88,25 +91,27 @@
         "omni_justwatch",
         "tmdb"
       ],
-      "score": 91.0,
+      "score": 114.0,
       "bom_rank": 10,
       "year": "2026",
       "overview": "Medical courier Bryan unwittingly finds himself fighting for survival as one fateful, horrifying night collapses around him in chaos.",
       "popularity": 65.7192,
-      "tmdb_rank_day": 19,
+      "tmdb_rank_day": 18,
+      "tmdb_rank_week": 20,
       "recency": "hot"
     },
     {
-      "title": "Street Fighter",
+      "title": "Ebenezer",
       "sources": [
         "bom",
-        "reddit"
+        "tmdb"
       ],
-      "score": 83.0,
-      "bom_rank": 6,
-      "reddit_mentions": 1,
-      "reddit_upvotes": 75760,
-      "controversy": 0.0
+      "score": 79.0,
+      "bom_rank": 2,
+      "year": "2026",
+      "overview": "An elderly miser embarks on a supernatural journey after visits from the ghost of his former business partner and the Spirits of Christmas Past, Present, and Yet to Come force him to confront his past and fight for a second chance at happiness.",
+      "popularity": 43.0304,
+      "recency": "hot"
     },
     {
       "title": "Godzilla Minus Zero",
@@ -120,31 +125,6 @@
       "overview": "War reduced Japan to zero, and Godzilla plunged it into minus. Two years have passed since then, and the country has faced agonizing struggles to achieve recovery and finally reclaim its daily life. Just as humanity managed to cling to a hard-won peace, a new threat strikes, crushing hope in an inst",
       "popularity": 51.5805,
       "recency": "hot"
-    },
-    {
-      "title": "Ebenezer",
-      "sources": [
-        "bom",
-        "tmdb"
-      ],
-      "score": 78.0,
-      "bom_rank": 2,
-      "year": "2026",
-      "overview": "An elderly miser embarks on a supernatural journey after visits from the ghost of his former business partner and the Spirits of Christmas Past, Present, and Yet to Come force him to confront his past and fight for a second chance at happiness.",
-      "popularity": 43.0304,
-      "recency": "hot"
-    },
-    {
-      "title": "Michael",
-      "sources": [
-        "bom",
-        "reddit"
-      ],
-      "score": 53.0,
-      "bom_rank": 21,
-      "reddit_mentions": 1,
-      "reddit_upvotes": 96036,
-      "controversy": 0.0
     },
     {
       "title": "Project Hail Mary",
@@ -161,16 +141,12 @@
       "recency": "hot"
     },
     {
-      "title": "Send Help",
+      "title": "Street Fighter",
       "sources": [
-        "bom",
-        "reddit"
+        "bom"
       ],
-      "score": 45.0,
-      "bom_rank": 29,
-      "reddit_mentions": 1,
-      "reddit_upvotes": 184727,
-      "controversy": 0.0
+      "score": 38.0,
+      "bom_rank": 6
     },
     {
       "title": "Other Mommy",
@@ -181,23 +157,23 @@
       "bom_rank": 7
     },
     {
+      "title": "Dune: Part Two",
+      "sources": [
+        "tmdb"
+      ],
+      "score": 35.0,
+      "year": "2024",
+      "overview": "Follow the mythic journey of Paul Atreides as he unites with Chani and the Fremen while on a path of revenge against the conspirators who destroyed his family. Facing a choice between the love of his life and the fate of the known universe, Paul endeavors to prevent a terrible future only he can for",
+      "popularity": 82.7078,
+      "recency": "recent"
+    },
+    {
       "title": "Verity",
       "sources": [
         "bom"
       ],
       "score": 34.0,
       "bom_rank": 8
-    },
-    {
-      "title": "Dune: Part Two",
-      "sources": [
-        "tmdb"
-      ],
-      "score": 34.0,
-      "year": "2024",
-      "overview": "Follow the mythic journey of Paul Atreides as he unites with Chani and the Fremen while on a path of revenge against the conspirators who destroyed his family. Facing a choice between the love of his life and the fate of the known universe, Paul endeavors to prevent a terrible future only he can for",
-      "popularity": 82.7078,
-      "recency": "recent"
     },
     {
       "title": "Avengers Endgame: Encore",
@@ -210,10 +186,12 @@
     {
       "title": "Practical Magic 2",
       "sources": [
-        "bom"
+        "bom",
+        "news"
       ],
-      "score": 28.0,
-      "bom_rank": 11
+      "score": 32.0,
+      "bom_rank": 11,
+      "news_hits": 1
     },
     {
       "title": "Moana",
@@ -273,12 +251,30 @@
       "bom_rank": 19
     },
     {
+      "title": "Michael",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 12.0,
+      "bom_rank": 21,
+      "news_hits": 1
+    },
+    {
       "title": "Star Wars: The Mandalorian and Grogu",
       "sources": [
         "bom"
       ],
       "score": 10.0,
       "bom_rank": 20
+    },
+    {
+      "title": "Waves 2019",
+      "year": "2019",
+      "sources": [
+        "omni_justwatch"
+      ],
+      "score": 10.0
     }
   ]
 }
