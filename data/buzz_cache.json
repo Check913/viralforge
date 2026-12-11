@@ -22,7 +22,7 @@
   }
  },
  "spiderman brand new day": {
-  "ts": 1796867944.2885973,
+  "ts": 1796950321.399817,
   "data": {
    "matches": 17,
    "upvotes": 904,
@@ -155,6 +155,17 @@
   "data": {
    "matches": 2,
    "upvotes": 2,
+   "controversy": 0.0,
+   "moments": {},
+   "quotes": [],
+   "source": "pullpush"
+  }
+ },
+ "spider man brand new day": {
+  "ts": 1796951645.0004292,
+  "data": {
+   "matches": 21,
+   "upvotes": 22,
    "controversy": 0.0,
    "moments": {},
    "quotes": [],
