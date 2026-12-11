@@ -147,6 +147,13 @@ VARIANCES = {
     "black_p2":          (16.6,       (0.0, 20.0),            "lifted blacks = filmic, not crushed"),
 }
 
+# The plan is generated to land on the reference length (sum of the role table).
+# A couple of seconds of drift -- one dropped shot after an overlay veto, one
+# boundary snapped onto the beat grid -- must not read as "this is not the
+# reference format": the range above only guards the Shorts limit.
+DURATION_TOLERANCE_S = 2.0
+
+
 def _deep_merge(base, extra):
     """Recursive merge, `extra` wins. Lists are replaced, never concatenated."""
     out = dict(base)
@@ -212,19 +219,63 @@ def square_graph(src_w=1080, src_h=1080, fps=60.0, x_center=None,
 LOUDNORM_TP_MIN, LOUDNORM_TP_MAX = -9.0, 0.0
 
 
-def loudness_graph(lufs=-9.7, true_peak=0.9, lra=6.3, sample_rate=48000):
-    """The loud reference master, exact even above 0 dBFS.
+# A compressor that narrows LRA has to work RELATIVE to the programme, not
+# at a fixed dBFS: the same threshold squashes a -14 LUFS master and barely
+# touches a -26 one. The sweep run on the real mix (-26.5 LUFS, LRA 12.1)
+# found thr = I - 3.5 dB / ratio 2.5 lands LRA 7.1 -- in the reference band
+# (4-11) instead of loudnorm's 2.6. `compress_offset_db` in [ref_style]
+# overrides it.
+STYLE_COMP_OFFSET_DB = -3.5
+STYLE_COMP_RATIO = 2.5
+STYLE_COMP_ATTACK_MS = 10.0
+STYLE_COMP_RELEASE_MS = 250.0
 
-    loudnorm only accepts TP in [-9, 0]: the reference sits at +0.94 dBTP, which
-    the filter would reject ('Value 0.900000 for parameter TP out of range').
-    So the legal ceiling is set at 0 dBTP, the integrated target is lowered by
-    the same amount, and the excess is re-applied as a plain volume gain AFTER
-    loudnorm. That is exactly what the reference does to itself: normalise loud,
-    then let the last 0.9 dB clip. Single pass on purpose - the measured result
-    goes back through measure().
+
+def build_shaping(measured_i, cfg=None):
+    """Compressor that moves the programme's LRA toward the reference band.
+
+    Empty string when the input is not measurable (the caller then keeps the
+    legacy loudnorm fallback) - never a guess at the level.
+    """
+    if measured_i is None:
+        return ""
+    sec = (cfg or {}).get("ref_style") if isinstance(cfg, dict) else None
+    sec = sec if isinstance(sec, dict) else {}
+    offset = float(sec.get("compress_offset_db", STYLE_COMP_OFFSET_DB))
+    ratio = float(sec.get("compress_ratio", STYLE_COMP_RATIO))
+    thr = max(-60.0, min(-1.0, float(measured_i) + offset))
+    return ("acompressor=threshold=%.1fdB:ratio=%.2f:attack=%.0f:"
+            "release=%.0f:makeup=1" % (thr, ratio, STYLE_COMP_ATTACK_MS,
+                                       STYLE_COMP_RELEASE_MS))
+
+
+def loudness_graph(lufs=-9.7, true_peak=0.9, lra=6.3, sample_rate=48000,
+                   measured_i=None, pre=None):
+    """The loud reference master.
+
+    MEASURED MODE (measured_i given): loudness is a CONSTANT gain, not
+    loudnorm. RUN 48617123943 proved why: single-pass loudnorm had to add
+    +12 dB to a -26 LUFS mix under a 0 dBTP ceiling, so its dynamic mode
+    compressed the quiet half into the loud one - source LRA 12.1 came out
+    at 2.6 (target 6.3, reported "off"). Constant gain leaves the dynamic
+    range untouched; alimiter (level=disabled) only shaves the peaks, which
+    does not move LRA. Target true peak is clamped to 0 dBFS because a
+    constant gain cannot legally exceed it without clipping.
+
+    LEGACY MODE (measured_i=None): the old loudnorm path, kept as the
+    fallback when the file cannot be measured. loudnorm only accepts TP in
+    [-9, 0]; the reference sits at +0.94 dBTP, so the legal ceiling is 0
+    dBTP and the excess is re-applied as plain volume after loudnorm.
     """
     lufs = float(lufs)
     tp = float(true_peak)
+    if measured_i is not None:
+        gain = lufs - float(measured_i)
+        ceiling = min(0.0, tp)
+        limit = min(1.0, 10.0 ** (ceiling / 20.0))
+        head = (pre.rstrip(",") + ",") if pre else ""
+        return (head + "volume=%.2fdB,alimiter=limit=%.3f:level=disabled,"
+                "aresample=%d" % (gain, limit, int(sample_rate)))
     over = max(0.0, tp - LOUDNORM_TP_MAX)          # dB above the legal ceiling
     ceiling = min(LOUDNORM_TP_MAX, max(LOUDNORM_TP_MIN, tp))
     i_target = lufs - over                          # compensated before the gain
@@ -279,8 +330,35 @@ def apply_profile(src, dst, cfg=None, width=None, height=None, fps=None,
     else:
         args += ["-vf", vf, "-map", "0:v:0"]
     if info.get("has_audio"):
+        i_in, tp_in, lra_in = _ebur128(src)
+        pre, i_gain, lra_post = "", i_in, lra_in
+        lra_target = float(prof["audio"]["lra"])
+        # Only narrow when the programme is actually wider than the reference
+        # band: an edit already at LRA 6 must not be compressed again.
+        if i_in is not None and lra_in is not None \
+                and float(lra_in) > lra_target + 1.0:
+            shaped = build_shaping(i_in, cfg)
+            i_after, _tp_after, lra_after = _ebur128(src, af=shaped)
+            if i_after is not None:
+                pre, i_gain = shaped, i_after
+                lra_post = lra_after
+            else:
+                C.log("[style] audio: post-compressor loudness unmeasurable "
+                      "-> shaping dropped, constant gain only")
         af = loudness_graph(prof["audio"]["lufs"], prof["audio"]["true_peak"],
-                            prof["audio"]["lra"], prof["audio"]["sample_rate"])
+                            lra_target, prof["audio"]["sample_rate"],
+                            measured_i=i_gain, pre=pre)
+        if i_in is None:
+            C.log("[style] audio: loudness not measurable -> legacy loudnorm "
+                  "fallback (LRA may compress)")
+        else:
+            C.log("[style] audio: measured I=%.1f LUFS / TP=%.1f / LRA=%.1f "
+                  "-> %s%.1f dB gain (LRA %s -> %s)"
+                  % (i_in, tp_in or 0.0, lra_in or 0.0,
+                     "compressor + constant " if pre else "constant ",
+                     float(prof["audio"]["lufs"]) - i_gain,
+                     ("%.1f" % float(lra_in)) if lra_in is not None else "?",
+                     ("%.1f" % float(lra_post)) if lra_post is not None else "?"))
         args += ["-af", af, "-map", "0:a:0", "-c:a", "aac", "-b:a", "192k",
                  "-ar", "48000"]
     else:
@@ -300,22 +378,12 @@ def apply_profile(src, dst, cfg=None, width=None, height=None, fps=None,
 # --------------------------------------------------------------------------
 # 4. MEASURE + VARIANCE REPORT
 # --------------------------------------------------------------------------
-def _ebur128(path):
-    """Parse ffmpeg ebur128 -> (I, TP, LRA) or (None, None, None).
+def parse_ebur128(text):
+    """(I, TP, LRA) out of an ffmpeg ebur128 stderr/stdout blob.
 
-    stdin=DEVNULL is NOT cosmetic: on Windows, an inherited invalid stdin
-    handle makes subprocess raise WinError 6 before ffmpeg even starts, which
-    silently degraded every loudness measurement to None on this host.
+    Shared with vf_edit, which measures the real montage mix inside its own
+    filtergraph before choosing the final gain.
     """
-    cmd = ["ffmpeg", "-hide_banner", "-nostats", "-nostdin", "-i", str(path),
-           "-filter_complex", "ebur128=peak=true", "-f", "null", "-"]
-    try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=600,
-                           stdin=subprocess.DEVNULL, encoding="utf-8",
-                           errors="replace")
-    except (OSError, subprocess.SubprocessError):
-        return (None, None, None)
-    text = (p.stderr or "") + (p.stdout or "")
     out = {"I": None, "TP": None, "LRA": None}
     # 1) the Summary block (preferred: final integrated values). The marker
     # itself is PREFIXED by ffmpeg ('[Parsed_ebur128_0 @ 0x...] Summary:'),
@@ -351,6 +419,29 @@ def _ebur128(path):
             if out["I"] is not None and out["LRA"] is not None and out["TP"] is not None:
                 break
     return (out["I"], out["TP"], out["LRA"])
+
+
+def _ebur128(path, af=None):
+    """Parse ffmpeg ebur128 -> (I, TP, LRA) or (None, None, None).
+
+    `af` runs an audio chain BEFORE the meter, so the same function measures
+    what a compressor would do (the style pass needs the post-shaping level
+    to compute its constant gain in one encode instead of two).
+
+    stdin=DEVNULL is NOT cosmetic: on Windows, an inherited invalid stdin
+    handle makes subprocess raise WinError 6 before ffmpeg even starts, which
+    silently degraded every loudness measurement to None on this host.
+    """
+    filt = ("%s,ebur128=peak=true" % af) if af else "ebur128=peak=true"
+    cmd = ["ffmpeg", "-hide_banner", "-nostats", "-nostdin", "-i", str(path),
+           "-filter_complex", filt, "-f", "null", "-"]
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=600,
+                           stdin=subprocess.DEVNULL, encoding="utf-8",
+                           errors="replace")
+    except (OSError, subprocess.SubprocessError):
+        return (None, None, None)
+    return parse_ebur128((p.stderr or "") + (p.stdout or ""))
 
 
 def _look(path, frames=12, size=96):
@@ -455,6 +546,13 @@ def variance_report(actual, cfg=None, facts=None):
                       ("black_p2", "black_p2")):
         val = a.get(key)
         lo, hi = VARIANCES[axis][1]
+        if axis == "duration_s" and val is not None:
+            drift = float(val) - float(VARIANCES[axis][0])
+            add(axis, VARIANCES[axis][0], val,
+                abs(drift) <= DURATION_TOLERANCE_S,
+                "drift %+.2f s (tolerance %.1f s)"
+                % (drift, DURATION_TOLERANCE_S))
+            continue
         add(axis, VARIANCES[axis][0], val,
             val is not None and lo <= float(val) <= hi,
             "" if val is not None else "not measurable on this file")

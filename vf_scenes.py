@@ -549,20 +549,46 @@ REF_SHOT_SECONDS = (3.750, 7.033, 8.317, 4.350, 4.383, 6.167, 2.583, 2.967,
                     0.783, 0.650, 0.817, 0.683, 0.767, 0.600)
 
 MONTAGE_ROLE_PLAN = [
-    # (role, count, display_seconds, speed) - feature/outro displays vary
-    # Held-scene first (reference rhythm), rapid-fire only at the end. The
-    # dialogue extract pair now carries the whole first act: 7.0 s + 4.5 s
-    # of ONE continuous scene = a scene the viewer can actually read.
-    ("hook", 1, 3.75, 1.0),         # held opening image (ref shot 1 = 3.75 s)
-    ("feature", 2, 7.00, 1.0),      # continuous dialogue extract (see below)
-    ("build", 3, 2.20, 1.0),        # accelerating build, still readable
-    ("peak", 2, 2.00, 0.65),        # slow motion on the biggest impacts
-    ("outro", 7, 0.75, 1.0),        # rapid-fire flash-cut ending shots
+    # (role, count, display_seconds, speed) - feature/build/peak/outro vary
+    # THE REFERENCE ARC, measured not invented: REF_SHOT_SECONDS is 22 shots /
+    # 50.317 s with 8 held scenes summing 39.55 s (78.6 % of the runtime) and
+    # a 0.57-1.12 s tail. This plan keeps the 8 held scenes and spends 3.0 s
+    # of the tail on the end card, so the CONTENT is 47.45 s and the render
+    # lands at ~50.45 s.
+    #
+    # RUN 48617123943 delivered 32.4 s against that 50.35 s reference (the old
+    # plan summed 30.2 s before the card) while the [style] duration axis
+    # still printed "ok": the range check accepted 22-60 s. The plan is now
+    # pinned to the measured arc and the report uses a +-2 s tolerance.
+    ("hook", 1, 3.75, 1.0),         # ref shot 1: held opening image
+    ("feature", 2, 7.03, 1.0),      # ref shots 2-3: ONE continuous scene
+    ("build", 5, 4.35, 1.0),        # ref shots 4-8: held, decelerating
+    ("peak", 2, 1.10, 0.65),        # ref tail accents, slow motion
+    ("outro", 8, 0.70, 1.0),        # ref tail: rapid-fire, all under 1 s
 ]
-_FEATURE_DISPLAYS = [7.00, 4.50]  # dialogue scene + its continuation
-_BUILD_DISPLAYS = [2.40, 1.85, 1.45]
-_OUTRO_DISPLAYS = [0.90, 0.85, 0.80, 0.75, 0.70, 0.65, 0.60]
+_FEATURE_DISPLAYS = [7.033, 8.317]                  # scene + continuation
+_BUILD_DISPLAYS = [4.350, 4.383, 6.167, 2.583, 2.967]
+_PEAK_DISPLAYS = [1.117, 1.117]                     # tail accents, 0.65 speed
+_OUTRO_DISPLAYS = [0.567, 0.817, 0.667, 0.833, 0.667, 0.683, 0.783, 0.650]
 _FEAT_MAX_GAP = 14.0              # feature pair: seconds apart in the film
+
+
+def montage_plan_slots():
+    """Expanded (role, display, speed) slots, per-role display lists applied.
+
+    The single source of truth for the REAL plan length: the plan builder,
+    the duration estimate and the tests all read this, so a plan edit can
+    never silently disagree with the rendered Short.
+    """
+    lists = {"hook": [3.750], "feature": _FEATURE_DISPLAYS,
+             "build": _BUILD_DISPLAYS, "peak": _PEAK_DISPLAYS,
+             "outro": _OUTRO_DISPLAYS}
+    slots = []
+    for role, n, disp, speed in MONTAGE_ROLE_PLAN:
+        durs = lists.get(role) or [disp]
+        for k in range(n):
+            slots.append((role, durs[min(k, len(durs) - 1)], speed))
+    return slots
 # NO BLACK DIP: the reference is hard cuts end to end (cuts.json shows no
 # black section between shots). A 0.35 s black separator mid-Short killed the
 # momentum and read as a broken transition.
@@ -577,11 +603,12 @@ Pick the shots of the edit and assign each a ROLE, forming this pro story arc:
 - "hook": 1 shot that OPENS the edit - instantly readable, intriguing, zero context needed;
 - "feature": 2 shots forming ONE CONTINUOUS dialogue extract (their source
   moments must be near each other, <= 12 s apart): the FIRST carries the
-  most memorable spoken line (it holds ~5.6 s with subtitles burned on),
-  the SECOND continues the same scene (~3 s, the reaction/payoff);
-- "build": 4-5 shots of rising energy (duels, chases, banter, reveals);
-- "peak": 3 biggest action impacts (they will run in SLOW MOTION);
-- "outro": 6-7 rapid shots (< 1 s each, white-flash cuts) of the SAME
+  most memorable spoken line (it holds ~7.0 s with subtitles burned on),
+  the SECOND continues the same scene (~8.3 s, the reaction/payoff);
+- "build": 5 shots of rising energy (duels, chases, banter, reveals), each
+  held 2.5-6 s so the montage keeps real scenes instead of flicker;
+- "peak": 2 biggest action impacts (they will run in SLOW MOTION);
+- "outro": 8 rapid shots (< 1 s each, white-flash cuts) of the SAME
   character (face/mask/suit visible) for the ending sequence.
 
 Use every candidate AT MOST once. Spread across the whole film (never cluster on one timestamp).
@@ -808,7 +835,10 @@ def _assign_roles(cands, movie_title, fan_intel=None, feature_zone=None):
     """LLM director pick, heuristic arc fallback. Returns (picks, card_name)."""
     plan_counts = {r: n for r, n, _, _ in MONTAGE_ROLE_PLAN}
     target = sum(plan_counts.values())
-    shortlist = sorted(cands, key=lambda c: -c["score"])[:24]
+    # 30, not 24: the 19-slot reference plan needs 19 picks + re-fill
+    # candidates for the overlay re-checks. A 24-wide shortlist left only 5
+    # spares and the old veto code simply dropped roles.
+    shortlist = sorted(cands, key=lambda c: -c["score"])[:30]
     card_name = re.sub(r"[^A-Za-z0-9 :'&-]", "", str(movie_title or "")).upper()[:22]
     picks = None
     try:
@@ -848,7 +878,7 @@ def _assign_roles(cands, movie_title, fan_intel=None, feature_zone=None):
             by_role = {}
             for c in cleaned:
                 by_role.setdefault(c["role"], []).append(c["i"])
-            if sum(len(v) for v in by_role.values()) >= max(8, target - 6):
+            if sum(len(v) for v in by_role.values()) >= max(8, target - 4):
                 picks = cleaned
                 cn = str(data.get("card_name") or "").strip().upper()[:22]
                 if len(cn) >= 3:
@@ -957,68 +987,74 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
                   % (len(picks), len(norm)))
         picks = norm
 
-        # ZERO-TOLERANCE overlay re-check on EVERY picked window: the
-        # whole-source scan samples the full timeline sparsely (10 probes
-        # over up to 20 minutes), so a burned watermark can hide inside ONE
-        # montage shot. Re-scan each picked span on its own (same verdict,
-        # FAIL-CLOSED) - but a rejected window must NOT punch a hole in the
-        # arc (run 46983404147: a trailer lost feature#2 + ALL 7 outro flash
-        # shots to overlays). The ROLE stays and inherits the next-best
-        # unused candidate (re-checked the same way, 3 attempts max) so the
-        # dialogue pair and the rapid-fire outro survive on overlay-dense
-        # sources.
+        # OVERLAY RE-CHECK, GRADED - never a veto. The whole-source scan
+        # samples the timeline sparsely, so a burned mark can hide inside ONE
+        # montage shot; each picked span is re-scanned on its own (same
+        # detector, FAIL-CLOSED extraction).
+        #
+        # RUN 48556610140 lost 18/18 slots and run 48617123943 burned ~14
+        # extra window checks because ANY flagged grid cell vetoed the shot.
+        # The trigger is 0.5 % of a cell: a static background grazes it, a
+        # burned logo OWNS a measurable share of the tile. So the verdict now
+        # carries a severity (max static-edge fraction) and only a real
+        # burn-in (>= 2 % of a tile, or the bottom strip = subtitles) is
+        # refused. Roles are NEVER dropped: if no cleaner candidate exists,
+        # the least-bad one is kept and logged. Single-window fallback was
+        # the user-visible defect (32 s of one scene, no real scene).
         import vf_scrape as SC
         if (cfg.get("scrape") or {}).get("overlay_check", True):
-            # RUN 48556610140: this re-check rejected EVERY candidate of the
-            # first film (one flagged cell was enough), 18/18 slots were lost
-            # ("candidate pool exhausted"), the plan collapsed and the whole
-            # 2 h run was wasted on a second download. A burned watermark is
-            # a GRID (cells + bottom strip); a single cell is detector noise
-            # on dark/letterboxed frames. Reject only on >= 3 zones.
-            _MIN_BAD_ZONES = 3
+            _OVERLAY_STRONG = float(
+                (cfg.get("scrape") or {}).get("overlay_score_max", 0.02))
+            _sev_cache = {}
 
-            def _win_ok(cand):
+            def _win_score(cand):
+                key = round(float(cand["t"]), 3)
+                if key in _sev_cache:
+                    return _sev_cache[key]
                 t0 = max(0.2, float(cand["t"]) - 0.2)
-                t1 = min(dur - 0.3, float(cand["t"]) + 5.0)
-                bad_w, zones_w = SC.check_overlay_window(src, t0, t1,
-                                                         sample_n=4)
+                t1 = min(dur - 0.3, float(cand["t"]) + 8.5)
+                bad_w, zones_w, sev = SC.check_overlay_window_detail(
+                    src, t0, t1, sample_n=4)
                 if not bad_w:
-                    return True
-                if len(zones_w) < _MIN_BAD_ZONES:
-                    C.log("[scenes] montage: candidate @%.1fs overlay noise "
-                          "tolerated: %s" % (float(cand["t"]), zones_w))
-                    return True
-                C.log("[scenes] montage: candidate @%.1fs REJECTED by "
-                      "overlay re-check: %s"
-                      % (float(cand["t"]), zones_w))
-                return False
+                    out = (0.0, [])
+                else:
+                    out = (float(sev or 0.0), zones_w)
+                _sev_cache[key] = out
+                return out
 
             used_t = {shortlist[x["i"]]["t"] for x in picks}
             pool = [c for c in shortlist if c["t"] not in used_t]
-            clean, lost = [], 0
+            clean, kept_bad, replaced_n = [], 0, 0
             for p in picks:
                 c = shortlist[p["i"]]
-                if not _win_ok(c):
-                    replaced = False
-                    for _ in range(3):
-                        if not pool:
+                sev, zones_w = _win_score(c)
+                if sev >= _OVERLAY_STRONG:
+                    best = None
+                    for rep in pool[:8]:
+                        sev_rep, zones_rep = _win_score(rep)
+                        if sev_rep < _OVERLAY_STRONG:
+                            best = (sev_rep, rep, zones_rep)
                             break
-                        rep = pool.pop(0)
-                        if _win_ok(rep):
-                            C.log("[scenes] montage: %s slot re-filled with "
-                                  "candidate @%.1fs"
-                                  % (p["role"], float(rep["t"])))
-                            p = {"i": shortlist.index(rep),
-                                 "role": p["role"]}
-                            replaced = True
-                            break
-                    if not replaced:
-                        lost += 1
-                        continue
+                    if best is not None:
+                        sev_b, rep, _z = best
+                        pool.remove(rep)
+                        C.log("[scenes] montage: %s slot re-filled with "
+                              "candidate @%.1fs (overlay %.1f%% -> %.1f%%)"
+                              % (p["role"], float(rep["t"]),
+                                 100.0 * sev, 100.0 * sev_b))
+                        p = {"i": shortlist.index(rep), "role": p["role"]}
+                        replaced_n += 1
+                    else:
+                        kept_bad += 1
+                        C.log("[scenes] montage: %s @%.1fs kept with "
+                              "overlay %.1f%% %s (no cleaner candidate "
+                              "left - role preserved)"
+                              % (p["role"], float(c["t"]), 100.0 * sev,
+                                 zones_w))
                 clean.append(p)
-            if lost:
-                C.log("[scenes] montage: %d role slots lost to overlays "
-                      "(candidate pool exhausted)" % lost)
+            if replaced_n or kept_bad:
+                C.log("[scenes] montage: overlay re-check %d re-filled / "
+                      "%d kept (roles lost: 0)" % (replaced_n, kept_bad))
             picks = clean
         if len(picks) < 8:
             C.log("[scenes] montage: only %d overlay-clean picks -> "
@@ -1027,9 +1063,7 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
 
         # role -> display plan (build accelerates, outro tightens,
         # feature pair = long dialogue moment + shorter continuation)
-        plan = [(role, disp, speed)
-                for role, n, disp, speed in MONTAGE_ROLE_PLAN
-                for _ in range(n)]
+        plan = montage_plan_slots()
         bi = fi = oi = 0
 
         shots, allocated = [], []
@@ -1049,6 +1083,21 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
             e = min(dur - 0.3, s + span)
             if e - s < 0.5:
                 continue
+            # FEATURE PAIR = ONE CONTINUOUS SCENE (the user's "pas une
+            # reelle scene" complaint). With 8.5 s + 6.5 s holds, two impact
+            # peaks 3-8 s apart in the same dialogue scene would overlap and
+            # the generic clash check below would DROP the second one. Make
+            # feature #2 start where feature #1 ends instead - same scene,
+            # no duplicate frames, no hole in the extract.
+            if role == "feature" and any(x["role"] == "feature" for x in shots):
+                prev_end = max(x["src_end"] for x in shots
+                               if x["role"] == "feature")
+                if 0.0 <= float(c["t"]) - prev_end <= 2.5:
+                    s = prev_end + 0.12
+                    e = min(dur - 0.3, s + span)
+                    C.log("[scenes] montage: feature #2 continues the scene "
+                          "at %.2fs (impact @%.1fs)"
+                          % (s, float(c["t"])))
             # resolve source overlap against already-allocated segments
             def _clash(s0, e0):
                 return any(e0 > a + 0.12 and s0 < b - 0.12 for a, b in allocated)

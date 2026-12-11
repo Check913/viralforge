@@ -330,17 +330,18 @@ def _enrich(cands, cfg, min_views, min_dur, max_dur):
     return kept
 
 
-def _overlay_verdict(png_files):
-    """SHARED STRICT verdict over extracted 480px sample frames.
+def _overlay_metrics(png_files):
+    """Per-zone overlay evidence over extracted 480px sample frames.
 
-    3x3 grid over the WHOLE frame + a full-width bottom strip. The per-pixel
-    rule flags pixels that are edge-like in the mean frame AND frozen across
-    ALL samples, so even a small burned logo is not diluted by the moving
-    footage around it. The bottom strip also rejects burned-in subtitles
-    whose TEXT changes over time by comparing each sampled frame's strip edge
-    density to the SAME frame's whole-frame density. No trusted bypass:
-    nothing may show which channel the footage came from. One rule set for
-    the whole-source scan AND the per-window montage re-check - no drift.
+    Returns (flagged, detail):
+      flagged  zone names whose static-edge fraction is above the historical
+               0.5 %% threshold (unchanged verdict semantics),
+      detail   zone -> static-edge fraction (0..1) for the 9 grid cells and
+               zone -> share of frames whose bottom strip is text-dense.
+
+    The fraction is the part a montage re-check needs: a burned logo covers
+    a measurable share of a 160x90 tile, while a static background only
+    grazes the 0.5 %% trigger. Counting zones alone treated both as equal.
     """
     from PIL import Image
     import numpy as np
@@ -365,18 +366,13 @@ def _overlay_verdict(png_files):
         gyf, gxf = np.gradient(fr)
         gf = np.sqrt(gxf ** 2 + gyf ** 2)
         frame_edge.append(float((gf > 25.0).mean()))
-    flagged = []
+    flagged, detail = [], {}
     for name, (sy, sx) in tiles.items():
         zt, zg = tstd[sy, sx], grad[sy, sx]
         # Per-pixel static edges: no tile-mean gate, so a small logo is
         # NOT diluted by the moving pixels around it.
         static_edges = float(((zg > 18.0) & (zt < 4.0)).mean())
-        if static_edges > 0.005:
-            flagged.append(name)
-            continue
         if name == "bottom-strip":
-            # Adaptive relative rule: the strip must be much edgier than
-            # the SAME frame as a whole (grain alone cannot trigger it).
             hits = 0
             for idx, fr in enumerate(stack):
                 gyf, gxf = np.gradient(fr[sy, sx])
@@ -384,22 +380,51 @@ def _overlay_verdict(png_files):
                 f_strip = float((gf > 25.0).mean())
                 if f_strip > 0.02 and f_strip > 2.5 * frame_edge[idx]:
                     hits += 1
+            detail[name] = round(hits / max(1, len(stack)), 3)
             if hits >= 2:
                 flagged.append(name)
-    bad = bool(flagged)
-    return bad, flagged
+            continue
+        detail[name] = round(static_edges, 4)
+        if static_edges > 0.005:
+            flagged.append(name)
+    return flagged, detail
 
 
-def check_overlay_window(src_path, t0, t1, sample_n=4):
-    """ZERO-TOLERANCE overlay check of ONE source window (montage shots).
+def _overlay_verdict(png_files):
+    """SHARED STRICT verdict over extracted 480px sample frames.
+
+    3x3 grid over the WHOLE frame + a full-width bottom strip. The per-pixel
+    rule flags pixels that are edge-like in the mean frame AND frozen across
+    ALL samples, so even a small burned logo is not diluted by the moving
+    footage around it. The bottom strip also rejects burned-in subtitles
+    whose TEXT changes over time by comparing each sampled frame's strip edge
+    density to the SAME frame's whole-frame density. No trusted bypass:
+    nothing may show which channel the footage came from. One rule set for
+    the whole-source scan AND the per-window montage re-check - no drift.
+    """
+    flagged, _detail = _overlay_metrics(png_files)
+    return bool(flagged), flagged
+
+
+def check_overlay_window_detail(src_path, t0, t1, sample_n=4):
+    """Overlay re-check of ONE source window, with a severity score.
 
     The whole-source scan samples the FULL timeline sparsely (10 probes over
     up to 20 minutes); a burned watermark can live ONLY inside one chosen
     montage shot and survive it. Every candidate montage window is therefore
     re-scanned on ITS OWN span with window-local dense sampling (no 2 s
-    floor - short shots get dense sampling). Same verdict logic
-    (_overlay_verdict) and the same FAIL-CLOSED semantics: any probe/extract
-    error or too few decodable frames REJECTS the window.
+    floor - short shots get dense sampling). Same FAIL-CLOSED extraction
+    semantics as the source scan (any probe/extract error REJECTS).
+
+    Returns (bad, zones, severity):
+      bad       any zone over the historical 0.5 %% trigger,
+      zones     the flagged zone names,
+      severity  0..1: max static-edge fraction of a flagged cell, or 1.0
+                when the bottom strip is flagged (burned subtitles).
+                A real burned logo owns a measurable share of a tile; a
+                static background only grazes the trigger. The montage
+                re-check uses this to grade a candidate instead of
+                discarding an entire film over detector noise.
     """
     import tempfile
     import shutil
@@ -407,20 +432,20 @@ def check_overlay_window(src_path, t0, t1, sample_n=4):
         import numpy as np  # noqa: F401  (availability guard, like the source scan)
     except ImportError:
         C.log("[scrape] overlay window check unavailable (numpy missing) - NOT enforced")
-        return False, []
+        return False, [], 0.0
     src = str(src_path)
     tmp = Path(tempfile.mkdtemp(prefix="vf_overlay_win_"))
     try:
         dur = C.ffprobe(src)["duration"] or 0
         if dur <= 0:
             C.log("[scrape] overlay window FAIL-CLOSED: ffprobe failed on %s" % src)
-            return True, ["ffprobe-failed"]
+            return True, ["ffprobe-failed"], 1.0
         a = max(0.0, float(t0))
         b = min(float(t1), dur - 0.05)
         if b - a < 0.35:
             # A window too small to sample cannot be proven clean -> reject.
             C.log("[scrape] overlay window FAIL-CLOSED: span %.2fs too small" % (b - a))
-            return True, ["window-too-small"]
+            return True, ["window-too-small"], 1.0
         step = min(2.0, (b - a) / (sample_n + 1))
         for i in range(sample_n):
             t = a + step * (i + 1)
@@ -430,18 +455,30 @@ def check_overlay_window(src_path, t0, t1, sample_n=4):
             code, _ = C.run(cmd, capture=True, timeout=60)
             if code != 0:
                 C.log("[scrape] overlay window FAIL-CLOSED: extraction failed at %.2fs" % t)
-                return True, ["frame-extract-failed@%.2fs" % t]
+                return True, ["frame-extract-failed@%.2fs" % t], 1.0
         files = sorted(tmp.glob("f*.png"))
         if len(files) < 3:
             C.log("[scrape] overlay window FAIL-CLOSED: only %d/%d frames"
                   % (len(files), sample_n))
-            return True, ["insufficient-frames(%d/%d)" % (len(files), sample_n)]
-        return _overlay_verdict(files)
+            return True, ["insufficient-frames(%d/%d)" % (len(files), sample_n)], 1.0
+        flagged, detail = _overlay_metrics(files)
+        if "bottom-strip" in flagged:
+            sev = 1.0
+        else:
+            sev = max((detail.get(z, 0.0) for z in flagged), default=0.0)
+        return bool(flagged), flagged, round(float(sev), 4)
     except Exception as exc:  # noqa: BLE001
         C.log("[scrape] overlay window FAIL-CLOSED (%s)" % exc)
-        return True, ["overlay-check-error"]
+        return True, ["overlay-check-error"], 1.0
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def check_overlay_window(src_path, t0, t1, sample_n=4):
+    """STRICT boolean view of check_overlay_window_detail (compat wrapper)."""
+    bad, zones, _sev = check_overlay_window_detail(src_path, t0, t1,
+                                                   sample_n=sample_n)
+    return bad, zones
 
 
 def check_burned_overlay(src_path, sample_n=10):

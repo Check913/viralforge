@@ -60,15 +60,26 @@ class TestReferenceRhythm(unittest.TestCase):
         self.assertGreater(held / sum(SCN.REF_SHOT_SECONDS), 0.75)
 
     def test_plan_is_held_scene_first(self):
-        plan = [(r, n, d) for r, n, d, _ in SCN.MONTAGE_ROLE_PLAN]
-        total = sum(n * d for _, n, d in plan)
-        held = sum(n * d for r, n, d in plan if r in ("hook", "feature"))
-        self.assertGreaterEqual(held / total, 0.45,
+        # The REAL plan (per-role display lists applied), not the declared
+        # default of each tuple - that is what the renderer zips onto picks.
+        slots = SCN.montage_plan_slots()
+        total = sum(d for _r, d, _s in slots)
+        # "Held" is the reference's own definition: a shot of 2.5 s or more.
+        # In REF_SHOT_SECONDS the 8 held scenes are 39.55 of 50.32 s (78.6 %).
+        held = sum(d for _r, d, _s in slots if d >= 2.5)
+        self.assertGreaterEqual(held / total, 0.75,
                                 "long scenes must carry the first act")
-        hook = [d for r, n, d in plan if r == "hook"][0]
+        # +3.0 s end card -> the delivered Short must land on the 50.35 s
+        # reference (run 48617123943 shipped 32.4 s and still said "ok").
+        self.assertGreaterEqual(total + 3.0, 47.4)
+        self.assertLessEqual(total + 3.0, 53.4)
+        hook = [d for r, d, _s in slots if r == "hook"][0]
         self.assertGreaterEqual(hook, 3.5, "opener must be a held image")
-        outro = [d for r, n, d in plan if r == "outro"][0]
-        self.assertLessEqual(outro, 1.0, "outro stays rapid-fire")
+        self.assertTrue([d for r, d, _s in slots if r == "outro"])
+        self.assertTrue(all(d <= 1.0 for r, d, _s in slots if r == "outro"),
+                        "outro stays rapid-fire")
+        self.assertGreaterEqual(len(slots), 16, "too few shots to read as a montage")
+        self.assertLessEqual(len(slots), 24)
 
     def test_no_black_separator_mid_short(self):
         self.assertEqual(SCN._BLACK_SEP, 0.0,
@@ -158,6 +169,74 @@ class TestDialogueFirstMix(unittest.TestCase):
         self.assertIn("loudnorm=I=-14", lines)
 
 
+class TestOverlaySeverity(unittest.TestCase):
+    """Run 48556610140 lost 18/18 slots to a binary overlay veto.
+
+    The per-window re-check flagged candidates on ONE or TWO zones of a
+    letterboxed frame (detector noise) and the plan threw the whole role
+    away ("candidate pool exhausted"). It must now return a severity the
+    caller can grade, and still fail closed on a real burned logo.
+    """
+
+    def test_unreadable_source_fails_closed(self):
+        import vf_scrape as SC
+        bad, zones, sev = SC.check_overlay_window_detail(
+            "Z:/does/not/exist.mp4", 0.0, 2.0)
+        self.assertTrue(bad)
+        self.assertIsInstance(zones, list)
+        self.assertEqual(sev, 1.0)
+
+    def _video(self, td, name, logo):
+        import vf_scrape as SC  # noqa: F401  (documents the module under test)
+        from PIL import Image, ImageDraw
+        src = td / name
+        # cellauto: every pixel changes over time, so a static-edge
+        # detector has nothing to latch on. testsrc2 is half static colour
+        # bars and legitimately looks like a burned overlay.
+        # mandelbrot fills the frame and moves everywhere: measured clean
+        # (sev 0.0000) where cellauto leaves static bands and testsrc2 is
+        # half static bars. Never ends, so the OUTPUT -t below bounds it.
+        cmd = [FFMPEG, "-y", "-v", "error", "-f", "lavfi",
+               "-i", "mandelbrot=s=640x360:r=30"]
+        if logo:
+            png = td / (name + "_logo.png")
+            im = Image.new("L", (160, 48), 255)
+            ImageDraw.Draw(im).text((6, 6), "VFF LIVE", fill=0)
+            im.save(png)
+            cmd += ["-loop", "1", "-t", "3", "-i", str(png),
+                    "-filter_complex", "[0:v][1:v]overlay=12:12[v]",
+                    "-map", "[v]"]
+        else:
+            cmd += ["-map", "0:v"]
+        cmd += ["-t", "3", "-c:v", "libx264", "-pix_fmt", "yuv420p", str(src)]
+        subprocess.run(cmd, check=True, stdin=subprocess.DEVNULL)
+        return src
+
+    def test_moving_footage_is_clean(self):
+        import vf_scrape as SC
+        if not FFMPEG:
+            self.skipTest("ffmpeg absent")
+        with tempfile.TemporaryDirectory() as td:
+            src = self._video(Path(td), "clean.mp4", logo=False)
+            bad, zones, sev = SC.check_overlay_window_detail(
+                str(src), 0.2, 2.8, sample_n=4)
+            self.assertFalse(bad, "false positive on moving footage: %s" % zones)
+            self.assertEqual(sev, 0.0)
+
+    def test_burned_logo_is_graded_not_just_flagged(self):
+        import vf_scrape as SC
+        if not FFMPEG:
+            self.skipTest("ffmpeg absent")
+        with tempfile.TemporaryDirectory() as td:
+            src = self._video(Path(td), "burned.mp4", logo=True)
+            bad, zones, sev = SC.check_overlay_window_detail(
+                str(src), 0.2, 2.8, sample_n=4)
+            self.assertTrue(bad, "burned logo missed")
+            self.assertIn("cell-00", zones)
+            self.assertGreater(sev, 0.002)
+            self.assertLessEqual(sev, 1.0)
+
+
 class TestBotWiring(unittest.TestCase):
     def test_movie_path_builds_dialogue_words(self):
         src = (Path(__file__).resolve().parent.parent / "bot.py").read_text(
@@ -215,6 +294,39 @@ class StyleReportTest(unittest.TestCase):
                      "duration_s"):
             self.assertEqual(rows[axis]["verdict"], "ok", axis)
             self.assertEqual(rows[axis]["actual"], self.ACTUAL[axis])
+
+    def test_duration_is_judged_against_the_reference_not_the_shorts_limit(self):
+        # 22-60 s "ok" let a 32.4 s delivery pass as a 50.35 s reference.
+        import vf_style as ST
+        for dur, want in ((50.4, "ok"), (48.6, "ok"), (52.2, "ok"),
+                          (47.0, "off"), (52.6, "off")):
+            actual = dict(self.ACTUAL, duration_s=dur)
+            rows = {r["axis"]: r for r in ST.variance_report(actual, facts={})}
+            self.assertEqual(rows["duration_s"]["verdict"], want, dur)
+            self.assertIn("drift", rows["duration_s"]["note"])
+
+    def test_measured_mode_is_a_constant_gain_without_loudnorm(self):
+        import vf_style as ST
+        g = ST.loudness_graph(-9.7, 0.9, 6.3, 48000, measured_i=-22.4)
+        self.assertNotIn("loudnorm", g)
+        self.assertIn("volume=12.70dB", g)      # -9.7 - (-22.4)
+        self.assertIn("alimiter", g)
+        self.assertIn("level=disabled", g)
+        self.assertIn("limit=1.000", g)         # 0.9 dBTP is capped at 0
+        g = ST.loudness_graph(-9.7, -1.0, 6.3, 48000, measured_i=-20.0)
+        self.assertIn("volume=10.30dB", g)
+        self.assertIn("limit=0.891", g)         # -1 dBTP = 0.891 linear
+
+    def test_shaping_threshold_follows_the_programme_level(self):
+        # A fixed -30 dBFS threshold barely touches a -26 LUFS mix and
+        # crushes a -14 one; the threshold must ride the measured level.
+        import vf_style as ST
+        g1 = ST.build_shaping(-26.5)
+        g2 = ST.build_shaping(-14.0)
+        self.assertIn("threshold=-30.0dB", g1)
+        self.assertIn("threshold=-17.5dB", g2)
+        self.assertIn("ratio=2.50", g1)
+        self.assertEqual(ST.build_shaping(None), "")
 
     def test_missing_facts_stay_na_with_a_reason(self):
         import vf_style as ST

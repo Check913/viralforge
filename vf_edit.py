@@ -380,9 +380,35 @@ MONTAGE_COMP_RATIO = 2.2
 MONTAGE_COMP_MAKEUP = 1.5     # +3.5 dB lift for quiet film dialogue
 MONTAGE_DUCK_THR = 0.02       # -34 dBFS sidechain key threshold
 MONTAGE_DUCK_RATIO = 8.0
+MONTAGE_TARGET_LUFS = -14.0   # delivery level; the STYLE pass owns -9.7
 
 
-def _montage_audio_filters(mus_vol=MONTAGE_MUSIC_BED, norm=True):
+def _measure_mix_i(inputs, audio_lines, timeout=900):
+    """Integrated loudness of the REAL montage mix, decoded only.
+
+    The same audio filter lines that will feed the encode are run to the null
+    muxer with ebur128 appended: no video decode, no encode, ~1 s for a 50 s
+    Short. The old chain handed the job to loudnorm blind, and its dynamic
+    mode is what flattened LRA 12.1 -> 2.6 on the delivered file: it had to
+    make up +12 dB under a 0 dBTP ceiling and squashed the quiet half of the
+    edit into the loud one. A measured constant gain cannot do that.
+
+    Returns the integrated loudness (LUFS) or None when unmeasurable.
+    """
+    graph = ";".join(audio_lines) + ";[mix]ebur128=peak=true[am]"
+    cmd = ["ffmpeg", "-hide_banner", "-nostats", "-nostdin"] \
+        + list(inputs) + ["-filter_complex", graph, "-map", "[am]",
+                          "-f", "null", "-"]
+    code, out = C.run(cmd, capture=True, timeout=timeout)
+    if code != 0:
+        C.log("[montage] mix loudness probe failed (exit %s)" % code)
+        return None
+    import vf_style as ST
+    i, _tp, _lra = ST.parse_ebur128(out or "")
+    return i
+
+
+def _montage_audio_filters(mus_vol=MONTAGE_MUSIC_BED, norm=True, gain_db=None):
     """Dialogue-first filter lines for the montage final pass.
 
     Bus layout (stable labels - the mix is verified by rendering each bus):
@@ -409,8 +435,13 @@ def _montage_audio_filters(mus_vol=MONTAGE_MUSIC_BED, norm=True):
         "[dlg][duck]amix=inputs=2:duration=first:normalize=0[mix]",
     ]
     if norm:
-        lines.append("[mix]alimiter=limit=0.95,loudnorm=I=-14:TP=-1.3:LRA=9,"
-                     "aresample=48000[aout]")
+        if gain_db is None:
+            # legacy fallback: only when the mix could not be measured
+            lines.append("[mix]alimiter=limit=0.95,loudnorm=I=-14:TP=-1.3:LRA=9,"
+                         "aresample=48000[aout]")
+        else:
+            lines.append("[mix]volume=%.2fdB,alimiter=limit=0.95,"
+                         "aresample=48000[aout]" % float(gain_db))
     return lines
 
 
@@ -1051,7 +1082,21 @@ def render_final_edit(src, shots, music, music_offset, out_mp4, fps=30,
         map_v = "0:v"
     else:
         map_v = v_in
-    fc.extend(_montage_audio_filters(MONTAGE_MUSIC_BED, norm=True))
+    # MASTERING BY MEASUREMENT, not by loudnorm. Measure the exact mix the
+    # encode will produce (dialogue upward-comp + ducked bed), then apply one
+    # constant gain: the integrated level lands on -14 LUFS and the programme's
+    # own dynamic range survives untouched. The [style] pass does the -9.7
+    # reference master afterwards.
+    base_audio = _montage_audio_filters(MONTAGE_MUSIC_BED, norm=False)
+    i_mix = _measure_mix_i(inputs, base_audio)
+    gain_db = None if i_mix is None else (MONTAGE_TARGET_LUFS - i_mix)
+    if gain_db is None:
+        C.log("[montage] mix I unmeasurable -> legacy loudnorm -14 (LRA risk)")
+    else:
+        C.log("[montage] mix measured I=%.1f LUFS -> constant %+.1f dB gain, "
+              "no loudnorm (LRA preserved)" % (i_mix, gain_db))
+    fc.extend(_montage_audio_filters(MONTAGE_MUSIC_BED, norm=True,
+                                     gain_db=gain_db))
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"] + inputs + [
         "-filter_complex", ";".join(fc),
         "-map", map_v, "-map", "[aout]",
