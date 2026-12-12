@@ -1,30 +1,31 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/final_short.mp4",
-  "title": "Spider Man Brand New Day reveals Peter's secret routine?",
-  "description": "How Peter's daily routine conceals his true identity in Spider Man Brand New Day. Watch until the end to see the character analysis. Tell us what you think in the comments! #shorts #spiderman #brandnewday\n\nSource video: \"Spider Man : Brand New Day | 2026 Full Movie\" (Neliplay Studio) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/GsPsvG0xoqA/final_short.mp4",
+  "title": "Moana 2026 final verdict: Is the movie actually worth watching?",
+  "description": "Is Moana 2026 worth watching? See the final verdict on Dwayne Johnson and the adventure.\n\nDrop a comment and share your thoughts below.\n#shorts #moana #dwynejohnson\n\nSource video: \"Moana (2026) Full Movie in English | Adventure Musical Drama Movie | Dwayne Johnson | Explain & Fact\" (Wakas Critica) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Spider Man Brand New Day",
-    "Spider Man 2026",
-    "Peter Parker",
-    "Marvel movie",
-    "superhero analysis",
-    "street level story",
-    "guest characters",
-    "Spider Man movie",
-    "movie scene"
+    "Moana 2026",
+    "Moana Full Movie",
+    "Dwayne Johnson",
+    "adventure musical",
+    "Moana review",
+    "family movie",
+    "Disney Moana",
+    "movie explain",
+    "action drama",
+    "film analysis"
   ],
-  "comment": "Team Peter's routine or Team secret identity?",
+  "comment": "Are you Team Maui or Team Tamatoa in the new movie?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=ZhCwgcEZQL4",
-  "source_title": "Spider Man : Brand New Day | 2026 Full Movie",
-  "source_channel": "Neliplay Studio",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/GsPsvG0xoqA/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=GsPsvG0xoqA",
+  "source_title": "Moana (2026) Full Movie in English | Adventure Musical Drama Movie | Dwayne Johnson | Explain & Fact",
+  "source_channel": "Wakas Critica",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Spider Man : Brand New Day | 2026 Full Movie",
+  "movie": "Moana (2026) Full Movie in English | Adventure Musical Drama Movie | Dwayne Johnson | Explain & Fact",
   "scene": {
     "engine": "montage",
-    "n_shots": 18,
+    "n_shots": 17,
     "roles": [
       "hook",
       "feature",
@@ -35,7 +36,6 @@
       "build",
       "build",
       "peak",
-      "peak",
       "outro",
       "outro",
       "outro",
@@ -45,49 +45,50 @@
       "outro",
       "outro"
     ],
-    "montage_total": 47.36,
-    "card": "SPIDER-MAN",
+    "montage_total": 46.28,
+    "card": "MOANA 2026",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 50.36
+    "dur": 49.28
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/GsPsvG0xoqA/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 93.7,
-      "lag_s": 0.64,
-      "offset_s": 1.3,
-      "boundaries_moved": 15,
-      "n_cuts": 18,
-      "mean_err_halfbeat_ms": 21.6,
-      "pct_cuts_le80ms_halfbeat": 84.2,
-      "pct_cuts_le80ms_beat": 57.9,
+      "bpm": 115.4,
+      "lag_s": 0.52,
+      "offset_s": 0.75,
+      "boundaries_moved": 17,
+      "n_cuts": 17,
+      "mean_err_halfbeat_ms": 1.0,
+      "pct_cuts_le80ms_halfbeat": 100.0,
+      "pct_cuts_le80ms_beat": 61.1,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:allbefore",
+    "key": "ncs:canthelpmyself",
     "source": "ncs",
-    "slug": "allbefore",
-    "title": "ALL BEFORE",
+    "slug": "canthelpmyself",
+    "title": "can't help myself",
     "artists": [
-      "DJ PUMA"
+      "TWISTED",
+      "hxrtly"
     ],
-    "ncs_downloads": 2322,
-    "spotify_plays": 62269,
+    "ncs_downloads": 1231,
+    "spotify_plays": 0,
     "genre": "",
     "mood": "",
-    "duration": 125.0,
-    "page_url": "https://ncs.io/allbefore",
+    "duration": 122.0,
+    "page_url": "https://ncs.io/canthelpmyself",
     "instrumental_url": "",
-    "file": "ncs_allbefore.orig.mp3",
+    "file": "ncs_canthelpmyself.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 50.36,
-  "created_at": "2026-12-11T22:55:39Z"
+  "final_duration": 49.28,
+  "created_at": "2026-12-12T06:33:54Z"
 }
