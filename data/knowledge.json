@@ -428,6 +428,39 @@
      "Pentatonix"
     ]
    }
+  },
+  {
+   "ts": "2026-12-12T21:59:46Z",
+   "stats": {
+    "n": 79,
+    "title_len_median": 55,
+    "title_len_p10": 34,
+    "title_len_p90": 78,
+    "emoji_rate": 0.77,
+    "question_rate": 0.06,
+    "number_rate": 0.43,
+    "durations_median": 26,
+    "top_openers": [
+     "did",
+     "the",
+     "100",
+     "how",
+     "50",
+     "101",
+     "crazy",
+     "fun"
+    ],
+    "top_channels": [
+     "Sleepy Science ",
+     "Sleepy Science Channel",
+     "List 25",
+     "SciShow Kids",
+     "BRIGHT SIDE",
+     "Jose Esteves",
+     "Siblings Of Ilm",
+     "Ethereal Music"
+    ]
+   }
   }
  ],
  "titles": [
@@ -487,6 +520,7 @@
   "Assistant Slaps Me 5 Times, Husband Funds His Mistress! I Revoke My Patent & Make Him Beg!",
   "BARBIE Fun facts??   #didyouknow #shorts",
   "Beautiful CEO Mistaken for Adopted Girl—Paid 3 Months!All Think He's Done;She Throws $100M to Wed!",
+  "Bloody Amazing Facts About Vampire Bats",
   "CHÄIR | Horror Short Film | ALTER",
   "Calm & Cozy Penguin Facts to Drift Off To",
   "Carrie Underwood - Mary, Did You Know? (Official Audio Video)",
@@ -504,6 +538,7 @@
   "Did You Know 3.0 (Officially updated for 2012) HD",
   "Did You Know About This Hidden Patient In Outlast Whistleblower? #Shorts",
   "Did You Know Nintendo Episode 2 #shorts",
+  "Did You Know Octopuses Have 3 Hearts? #Shorts",
   "Did You Know This About Elephants? 🐘 #Shorts",
   "Did You Know This? 🤯 | WillTech Facts #3 #Shorts",
   "Did You Know This? 🤯 | WillTech Facts #4 #Shorts",
@@ -532,6 +567,7 @@
   "Did you know this? #memes #kids #cocomelon #shorts  #trendingshorts  #now #new #facts  #disneyplus",
   "Did you know this?? #shorts",
   "Did you know you blink 14.000 times a day? #shorts #fun #kids #eyes #blink",
+  "Did you know you dream every night? #shorts ",
   "Did you know? #shorts",
   "Did you know? 🍌            #shorts ",
   "Diljit Dosanjh: Do You Know Lyric Video | Latest Punjabi Song",
@@ -550,6 +586,7 @@
   "HOW DID YOU KNOW - Chiqui Pineda (HD Karaoke)",
   "Her Clothes Fell onto a Shy Man's Balcony—She Thought He Was a Creep, But He Was a Hidden CEO! 😱❤️",
   "Hidden Things Only Seen Under a Microscope",
+  "How AI Recognizes Images 🤖 #ai #aiknowledge #aicontent #programming #didyouknow #shorts #aishorts",
   "How Did al-Kisai Get His Name? #DidYouKnow #shorts",
   "How I Make VIRAL Horror Shorts Using FREE AI Tools (FULL COURSE)",
   "How To Make Science Facts Shorts Video",
@@ -593,12 +630,14 @@
   "Ten of the Top Scientific Facts in the Bible",
   "The CEO Asked Her to Stay After the Meeting—She Thought She Was in Trouble, but He Proposed! 😱❤️",
   "The CEO Who Appeared at Her Hospital Was the Man She Left Behind—Now He's Chasing Her! 😱❤️",
+  "The Largest Animal on Earth! 🐋😱 #Shorts",
   "The Most Relaxing Facts About Astrobiology to Fall Asleep To",
   "The Most Relaxing Facts About Cyclones to Fall Asleep To — No Adverts",
   "The Most Relaxing Facts About Extreme Astronomy to Fall Asleep To",
   "The Most Relaxing Facts About Ginger to Fall Asleep To",
   "The Most Relaxing Facts About Ice & Snow to Fall Asleep To",
   "The Most Relaxing Facts About Rare Stars to Fall Asleep To — No Adverts",
+  "The Most Relaxing Facts About the Chemistry of Coffee, Tea and Chocolate to Fall Asleep To",
   "The Most Relaxing Ocean Facts to Fall Asleep To — Dreamy Science",
   "The Most Soothing Facts About Mountains You’ve Never Heard",
   "The ONLY 8 YouTube Shorts Niches That Will Make You Rich In 2025",
@@ -628,14 +667,14 @@
   "🧠 How Well Do You Know Animals? 🦁🦓✅ General Knowledge Trivia Quiz"
  ],
  "stats": {
-  "n": 78,
-  "title_len_median": 51,
-  "title_len_p10": 27,
+  "n": 79,
+  "title_len_median": 55,
+  "title_len_p10": 34,
   "title_len_p90": 78,
-  "emoji_rate": 0.73,
-  "question_rate": 0.05,
-  "number_rate": 0.47,
-  "durations_median": 37,
+  "emoji_rate": 0.77,
+  "question_rate": 0.06,
+  "number_rate": 0.43,
+  "durations_median": 26,
   "top_openers": [
    "did",
    "the",
@@ -643,19 +682,19 @@
    "how",
    "50",
    "101",
-   "3",
-   "crazy"
+   "crazy",
+   "fun"
   ],
   "top_channels": [
+   "Sleepy Science ",
    "Sleepy Science Channel",
    "List 25",
-   "Sleepy Science ",
    "SciShow Kids",
+   "BRIGHT SIDE",
    "Jose Esteves",
-   "WILLTECHEDUCATIONALCONSULTING",
    "Siblings Of Ilm",
-   "Pentatonix"
+   "Ethereal Music"
   ]
  },
- "ts": "2026-12-11T22:24:29Z"
+ "ts": "2026-12-12T21:59:46Z"
 }
