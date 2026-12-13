@@ -461,6 +461,39 @@
      "Ethereal Music"
     ]
    }
+  },
+  {
+   "ts": "2026-12-13T20:22:57Z",
+   "stats": {
+    "n": 79,
+    "title_len_median": 54,
+    "title_len_p10": 26,
+    "title_len_p90": 80,
+    "emoji_rate": 0.73,
+    "question_rate": 0.06,
+    "number_rate": 0.46,
+    "durations_median": 38,
+    "top_openers": [
+     "did",
+     "the",
+     "100",
+     "how",
+     "interesting",
+     "50",
+     "101",
+     "3"
+    ],
+    "top_channels": [
+     "Sleepy Science Channel",
+     "List 25",
+     "Sleepy Science ",
+     "SciShow Kids",
+     "BRIGHT SIDE",
+     "Naked Science",
+     "Happy Learning English",
+     "Jose Esteves"
+    ]
+   }
   }
  ],
  "titles": [
@@ -531,6 +564,8 @@
   "Create A Faceless Space Facts Channel By Using Free AI Tools!",
   "DID YOU KNOW 2025",
   "DID YOU KNOW 2026",
+  "DID YOU KNOW ? #SS #SOCIALSCIENCE #SHORTS #YOUTUBE #SDSIR #GPSC #UPSC #ARVALLI #BESTWAY #STD #GK",
+  "DIGITAL CIRCUS: SIDESHOW - Ep 1 -  The Train One",
   "Did Aliens Cut This Rock In Half? #DidYouKnow #Shorts #Facts",
   "Did You Know (feat. Debbie Winans)",
   "Did You Know 2019",
@@ -556,6 +591,7 @@
   "Did YouTube Change the Shorts Algorithm? (10X Views Drop Data)",
   "Did you Know #1 France @DeMapper69 #shorts",
   "Did you Know? | Episode 2 | EcoTraining #shorts",
+  "Did you know about your neighboring country BANGLADESH #Shorts #Facts @shorts",
   "Did you know cachalots sleep vertically? #shorts #fun #kids #didyouknow #cachalots #sleep #vertical",
   "Did you know in I LOVE YOU, MAN? #shorts",
   "Did you know in JOKER? #shorts",
@@ -565,9 +601,11 @@
   "Did you know this about cabbage? #shorts",
   "Did you know this about the flamingo?! #fun #shorts #kids #flamingoes #didyouknow",
   "Did you know this? #memes #kids #cocomelon #shorts  #trendingshorts  #now #new #facts  #disneyplus",
+  "Did you know this? #shorts",
   "Did you know this?? #shorts",
   "Did you know you blink 14.000 times a day? #shorts #fun #kids #eyes #blink",
   "Did you know you dream every night? #shorts ",
+  "Did you know-Almonds #delicious #shorts #healthy #diet #yummy #yummyfood #food #mouthwatering #nuts",
   "Did you know? #shorts",
   "Did you know? 🍌            #shorts ",
   "Diljit Dosanjh: Do You Know Lyric Video | Latest Punjabi Song",
@@ -579,6 +617,7 @@
   "Facts That Will Make You Say 'I Had No Idea!'",
   "Fall Asleep Faster With These Honey Science Facts",
   "Fall Asleep To Science | 4 Hours of Facts About Ocean Life",
+  "Farmer Thinks He Found Junk in His Field… Turns Pale When Experts Reveal What It Really Is",
   "Fiji - Did You Know (Audio)",
   "Fun Facts About Turkeys! | Fall Science | Holiday Science | SciShow Kids",
   "Fun Science Facts",
@@ -591,6 +630,7 @@
   "How I Make VIRAL Horror Shorts Using FREE AI Tools (FULL COURSE)",
   "How To Make Science Facts Shorts Video",
   "How to Actually Go Viral on YouTube Shorts (Real Data)",
+  "How to Make Fact Radar Like Videos with AI for FREE | Hidden Niche Full Tutorial",
   "How to Make Mind-Blowing Skeleton Science Facts YouTube Shorts Using Only AI (Faceless Tutorial)",
   "Human Body Facts You Didn't Know!🧬🧠 #humanbody #didyouknow #shorts",
   "I Chased My Childhood Love for Years in Vain, Then Married His Rival! Now He Regrets It!",
@@ -616,6 +656,8 @@
   "No Views? No Subscribers? TURN THIS OFF NOW!",
   "OFFICIAL PILOT | Did You Know | รักครั้งไหน ก็ใช่เธอ",
   "Ocean Facts for Kids | Learn interesting facts about the world's largest pool!",
+  "Over 3 Hours Of Incredible Space Physics Facts To Fall Asleep To",
+  "Over 3 Hours Of Space Facts That Should TERRIFY You",
   "Pentatonix - Mary, Did You Know? (Lyrics)",
   "Pentatonix - Mary, Did You Know? (Official Video)",
   "Pixar Short Films Collection Vol. 3 | Pixar Did You Know by Disney•Pixar",
@@ -625,6 +667,7 @@
   "Run Away! Dangerous Animals! | Pinkfong, Did You Know That? | Pinkfong Official",
   "SANTA (2026) | Christmas Horror Short Film",
   "SEC Shorts - Teams hold retirement party for Championship Game",
+  "Science Facts #shorts",
   "Science Facts For Kids",
   "Squash - Did You Know (Official Audio)",
   "Ten of the Top Scientific Facts in the Bible",
@@ -636,11 +679,13 @@
   "The Most Relaxing Facts About Extreme Astronomy to Fall Asleep To",
   "The Most Relaxing Facts About Ginger to Fall Asleep To",
   "The Most Relaxing Facts About Ice & Snow to Fall Asleep To",
+  "The Most Relaxing Facts About Plant Defences to Fall Asleep To — No Adverts",
   "The Most Relaxing Facts About Rare Stars to Fall Asleep To — No Adverts",
   "The Most Relaxing Facts About the Chemistry of Coffee, Tea and Chocolate to Fall Asleep To",
   "The Most Relaxing Ocean Facts to Fall Asleep To — Dreamy Science",
   "The Most Soothing Facts About Mountains You’ve Never Heard",
   "The ONLY 8 YouTube Shorts Niches That Will Make You Rich In 2025",
+  "The Quiet Life of Body Fat — Calming Facts to Drift Off To",
   "The Scariest Scientific Facts Ever",
   "The Strangest Science Facts You Didn't Know | BBC Earth Science",
   "The last fact about cranberries is wild! Did you know? #shorts",
@@ -668,33 +713,33 @@
  ],
  "stats": {
   "n": 79,
-  "title_len_median": 55,
-  "title_len_p10": 34,
-  "title_len_p90": 78,
-  "emoji_rate": 0.77,
+  "title_len_median": 54,
+  "title_len_p10": 26,
+  "title_len_p90": 80,
+  "emoji_rate": 0.73,
   "question_rate": 0.06,
-  "number_rate": 0.43,
-  "durations_median": 26,
+  "number_rate": 0.46,
+  "durations_median": 38,
   "top_openers": [
    "did",
    "the",
    "100",
    "how",
+   "interesting",
    "50",
    "101",
-   "crazy",
-   "fun"
+   "3"
   ],
   "top_channels": [
-   "Sleepy Science ",
    "Sleepy Science Channel",
    "List 25",
+   "Sleepy Science ",
    "SciShow Kids",
    "BRIGHT SIDE",
-   "Jose Esteves",
-   "Siblings Of Ilm",
-   "Ethereal Music"
+   "Naked Science",
+   "Happy Learning English",
+   "Jose Esteves"
   ]
  },
- "ts": "2026-12-12T21:59:46Z"
+ "ts": "2026-12-13T20:22:57Z"
 }
