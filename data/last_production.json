@@ -1,28 +1,26 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/final_short.mp4",
-  "title": "Did M. Bison rig the Street Fighter tournament? 🥋",
-  "description": "Why M. Bison is targeting every fighter in the tournament.\n\nWatch how his dark plan unfolds in Street Fighter (2026).\n\nComment below and drop a like to support the channel!\n#shorts #streetfighter #martialarts\n\nSource video: \"Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts\" (Ali Explica) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/GsPsvG0xoqA/final_short.mp4",
+  "title": "Moana (2026): Did they copy the animated movie too closely? 🤔",
+  "description": "Why a new version of the adventure musical might not have been necessary.\n\nDiscover how the live action film handles the iconic music and Pacific Island themes.\n\nTell us your thoughts in the comments below!\n\n#shorts #Moana #DwayneJohnson\n\nSource video: \"Moana (2026) Full Movie in English | Adventure Musical Drama Movie | Dwayne Johnson | Explain & Fact\" (Wakas Critica) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Street Fighter 2026",
-    "Street Fighter Full Movie",
-    "Action Thriller Movie",
-    "Martial Art Movie",
-    "M Bison tournament",
-    "Street Fighter explain",
-    "action movie facts",
-    "fighting energy",
-    "Street Fighter movie 2026",
-    "movie explanation"
+    "Moana 2026",
+    "Moana live action",
+    "Dwayne Johnson",
+    "adventure musical drama movie",
+    "Moana movie explain",
+    "Pacific Island representation",
+    "movie facts",
+    "Disney live action remakes"
   ],
-  "comment": "Team M. Bison or Team Street Fighters? Who wins this round? 🥊",
+  "comment": "Team animated classic or Team live-action remake? 🎬",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=U3O73QXrx7c",
-  "source_title": "Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts",
-  "source_channel": "Ali Explica",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/GsPsvG0xoqA/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=GsPsvG0xoqA",
+  "source_title": "Moana (2026) Full Movie in English | Adventure Musical Drama Movie | Dwayne Johnson | Explain & Fact",
+  "source_channel": "Wakas Critica",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts",
+  "movie": "Moana (2026) Full Movie in English | Adventure Musical Drama Movie | Dwayne Johnson | Explain & Fact",
   "scene": {
     "engine": "montage",
     "n_shots": 18,
@@ -46,49 +44,49 @@
       "outro",
       "outro"
     ],
-    "montage_total": 47.52,
-    "card": "STREET FIGHTER 2026",
+    "montage_total": 47.46,
+    "card": "MOANA",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 50.52
+    "dur": 50.46
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/GsPsvG0xoqA/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 187.5,
-      "lag_s": 0.32,
-      "offset_s": 0.5,
+      "bpm": 142.9,
+      "lag_s": 0.42,
+      "offset_s": 1.3,
       "boundaries_moved": 18,
       "n_cuts": 18,
-      "mean_err_halfbeat_ms": 1.0,
+      "mean_err_halfbeat_ms": 2.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 63.2,
+      "pct_cuts_le80ms_beat": 57.9,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:letitgo",
+    "key": "ncs:permanente",
     "source": "ncs",
-    "slug": "letitgo",
-    "title": "Let It Go",
+    "slug": "permanente",
+    "title": "Permanente",
     "artists": [
-      "SELECTA"
+      "angelrot"
     ],
-    "ncs_downloads": 555,
+    "ncs_downloads": 228,
     "spotify_plays": 0,
-    "genre": "",
-    "mood": "",
-    "duration": 283.0,
-    "page_url": "https://ncs.io/letitgo",
+    "genre": "House",
+    "mood": "Happy",
+    "duration": 163.0,
+    "page_url": "https://ncs.io/permanente",
     "instrumental_url": "",
-    "file": "ncs_letitgo.orig.mp3",
+    "file": "ncs_permanente.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 50.52,
-  "created_at": "2026-12-12T22:31:42Z"
+  "final_duration": 50.46,
+  "created_at": "2026-12-13T05:29:39Z"
 }
