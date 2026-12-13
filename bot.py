@@ -114,7 +114,7 @@ def montage_words(transcript, shots, boundaries=None):
     # the instance with the longest on-screen time - never a duplicate.
     best = {}
     for i, x in enumerate(shots):
-        if str(x.get("role") or "") not in ("feature", "hook", "peak"):
+        if str(x.get("role") or "") not in _MONTAGE_SPEECH_ROLES:
             continue
         speed = float(x.get("speed") or 1.0)
         if speed < 0.05:
@@ -152,7 +152,11 @@ def montage_words(transcript, shots, boundaries=None):
     return out
 
 
-_MONTAGE_SPEECH_ROLES = ("hook", "feature", "peak")
+# Roles that carry the film's OWN dialogue. clip_to_edit adds "scene": the
+# continuous extract is spoken, so it must be transcribed and captioned
+# exactly like the reference arc's hook/feature/peak. The drop is silent by
+# construction (the audio cuts the film track there) and is never listed.
+_MONTAGE_SPEECH_ROLES = ("hook", "feature", "peak", "scene")
 
 
 def _montage_dialogue_words(src, shots, mmeta, transcript, args, max_spans=8):
@@ -1278,6 +1282,26 @@ def run_pipeline_movie(url, args, cfg, movie, fallback_meta=None):
                 mmeta["total"] = round(final_dur, 2)
                 off, _off_err = BE.choose_offset(binfo["beats"], snapped)
                 music_offset = float(off or 0.0)
+                # CLIP-TO-EDIT: the DROP is where the track takes over, so
+                # THAT boundary - not the average cut - must sit on a beat.
+                # Nudge the whole grid by at most half a beat to lock it.
+                if mmeta.get("format") == "clip_to_edit" \
+                        and mmeta.get("drop_index") is not None:
+                    import numpy as _np
+                    _beats = _np.array(sorted(binfo["beats"]), dtype=float)
+                    if _beats.size:
+                        _dt = float(snapped[int(mmeta["drop_index"])])
+                        _k = int(_np.argmin(_np.abs(
+                            _beats - (_dt + music_offset))))
+                        _shift = float(_beats[_k]) - (_dt + music_offset)
+                        if abs(_shift) <= float(binfo["lag"]) / 2.0 + 0.02:
+                            music_offset += _shift
+                            C.log("[scenes] clip: drop @%.2fs locked on beat "
+                                  "%+.3fs (offset %.3fs)"
+                                  % (_dt, _beats[_k], music_offset))
+                        else:
+                            C.log("[scenes] clip: drop @%.2fs beat shift "
+                                  "%.3fs refused" % (_dt, _shift))
                 import numpy as np
                 beats = np.array(sorted(binfo["beats"]))
                 half = float(binfo["lag"]) / 2.0

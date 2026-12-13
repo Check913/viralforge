@@ -89,6 +89,105 @@ class TestReferenceRhythm(unittest.TestCase):
         self.assertEqual(SCN._FLASH_LAST_N, 3)
 
 
+class TestClipToEdit(unittest.TestCase):
+    """The 2026-12 format request: ONE scene + a beat drop, voices cut.
+
+    0-3 s hook / ~39 s CONTINUOUS scene (dead air removed) / last 5 s drop
+    with 4-6 rapid cuts, the film's voices muted and the track at full level.
+    """
+
+    def test_plan_is_hook_scene_drop(self):
+        slots = SCN.montage_plan_slots("clip_to_edit")
+        roles = [r for r, _d, _s in slots]
+        self.assertEqual(roles.count("hook"), 1)
+        self.assertEqual(roles.count("scene"), 1)
+        self.assertEqual(roles.count("drop"), 5, "4-6 rapid cuts at the end")
+        hook = [d for r, d, _s in slots if r == "hook"][0]
+        self.assertLessEqual(hook, 3.0, "hook must land inside the first 3 s")
+        scene = [d for r, d, _s in slots if r == "scene"][0]
+        self.assertGreaterEqual(scene, 30.0, "the scene is ONE long passage")
+        self.assertTrue(all(d <= 1.0 for r, d, _s in slots if r == "drop"),
+                        "the drop is rapid-fire")
+        total = sum(d for _r, d, _s in slots)
+        self.assertGreaterEqual(total + 3.0, 47.4)
+        self.assertLessEqual(total + 3.0, 53.4)
+
+    def test_reference_arc_is_untouched(self):
+        self.assertEqual(SCN.montage_format(None), "reference")
+        self.assertEqual(SCN.montage_format(""), "reference")
+        self.assertEqual(SCN.montage_format("nonsense"), "reference")
+        self.assertEqual(SCN.montage_format("CLIP_TO_EDIT"), "clip_to_edit")
+        roles = [r for r, _d, _s in SCN.montage_plan_slots()]
+        self.assertIn("feature", roles)
+        self.assertNotIn("scene", roles)
+
+    @unittest.skipUnless(FFMPEG, "ffmpeg required")
+    def test_scene_keep_ranges_removes_dead_air_without_shortening(self):
+        # 60 s of tone with two 2 s holes: 0-10 / 12-30 / 32-60.
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "scene.wav"
+            made = _run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                         "-f", "lavfi", "-i",
+                         "sine=frequency=440:sample_rate=48000:duration=60",
+                         "-af", "volume=volume=0:enable='between(t,10,12)"
+                                "+between(t,30,32)'",
+                         "-ac", "2", str(src)])
+            self.assertEqual(made.returncode, 0, made.stderr[-800:])
+            pieces, kept = SCN._scene_keep_ranges(str(src), 0.4, 20.0, 60.0)
+            self.assertEqual(len(pieces), 2, pieces)
+            self.assertAlmostEqual(kept, 20.0, delta=0.4)
+            self.assertGreaterEqual(pieces[1][0] - pieces[0][1], 1.8,
+                                    "the 2 s silence must be cut, not played")
+            self.assertAlmostEqual(pieces[0][0], 0.4, places=2)
+
+    @unittest.skipUnless(FFMPEG, "ffmpeg required")
+    def test_drop_mutes_the_film_voice_and_lifts_the_beat(self):
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            voice, music, silent = td / "v.wav", td / "m.wav", td / "s.wav"
+            for path, src in ((voice, "sine=frequency=500:duration=8"),
+                              (music, "sine=frequency=200:duration=8"),
+                              (silent, "anullsrc=channel_layout=stereo:"
+                                       "sample_rate=48000")):
+                made = _run([FFMPEG, "-y", "-hide_banner", "-loglevel",
+                             "error", "-f", "lavfi", "-i", src, "-t", "8",
+                             "-ac", "2", str(path)])
+                self.assertEqual(made.returncode, 0, made.stderr[-800:])
+
+            def render(v, m, tag):
+                out = td / ("mix_%s.wav" % tag)
+                graph = ";".join(ED._montage_audio_filters(
+                    0.30, norm=False, drop_t=4.0))
+                r = _run([FFMPEG, "-y", "-hide_banner", "-loglevel", "error",
+                          "-i", str(v), "-i", str(m), "-filter_complex",
+                          graph, "-map", "[mix]", "-t", "8", str(out)])
+                self.assertEqual(r.returncode, 0, r.stderr[-800:])
+                return out
+
+            def mean_db(path, ss, dur):
+                r = _run([FFMPEG, "-hide_banner", "-ss", "%.2f" % ss,
+                          "-t", "%.2f" % dur, "-i", str(path),
+                          "-af", "volumedetect", "-f", "null", "-"])
+                for line in r.stderr.splitlines():
+                    if "mean_volume:" in line:
+                        return float(line.split("mean_volume:")[1]
+                                     .split("dB")[0])
+                raise AssertionError("no mean_volume for %s" % path)
+
+            voice_mix = render(voice, silent, "voice")
+            before = mean_db(voice_mix, 0.5, 3.0)
+            after = mean_db(voice_mix, 4.5, 3.0)
+            self.assertGreater(before, -30.0, "the scene must be audible")
+            self.assertLess(after, before - 40.0,
+                            "the film's voices must be CUT at the drop")
+
+            music_mix = render(silent, music, "music")
+            bed = mean_db(music_mix, 0.5, 3.0)
+            beat = mean_db(music_mix, 4.5, 3.0)
+            self.assertGreater(beat, bed + 15.0,
+                               "the beat must take over at the drop")
+
+
 class TestDialogueFirstMix(unittest.TestCase):
     """Render the real chain: voice bus vs voice+music bus."""
 
@@ -263,7 +362,7 @@ class TestBotWiring(unittest.TestCase):
         # must transcribe exactly the same set or captions stay empty.
         import bot
         self.assertEqual(set(bot._MONTAGE_SPEECH_ROLES),
-                         {"hook", "feature", "peak"})
+                         {"hook", "feature", "peak", "scene"})
 
 
 class StyleReportTest(unittest.TestCase):

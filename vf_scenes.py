@@ -572,19 +572,65 @@ _PEAK_DISPLAYS = [1.117, 1.117]                     # tail accents, 0.65 speed
 _OUTRO_DISPLAYS = [0.567, 0.817, 0.667, 0.833, 0.667, 0.683, 0.783, 0.650]
 _FEAT_MAX_GAP = 14.0              # feature pair: seconds apart in the film
 
+# ---------------------------------------------------------------------------
+# CLIP-TO-EDIT (the 2026-12 format request): one CONTINUOUS scene extract plus
+# a beat drop, instead of an impact montage spread over the whole film.
+#   0.0-2.8 s    hook  : lands on the action, no intro, no title
+#   2.8-42.0 s   scene : ONE continuous passage (~39 s) around the most
+#                        dialogue-heavy moment, internal silences removed
+#   42.0-47.5 s  drop  : 5 sub-second cuts (zoom/shake/slow-mo), the film's
+#                        voices cut, main beat at full level from cut #1
+# Source order inside the scene is never shuffled: a removed silence is a jump
+# cut over dead air, not a re-edit (the requested "couper les silences").
+MONTAGE_FORMAT = "reference"      # module default; [movies].montage_format
+MONTAGE_FORMATS = ("reference", "clip_to_edit")
 
-def montage_plan_slots():
+CLIP_TO_EDIT_PLAN = [
+    ("hook", 1, 2.800, 1.0),
+    ("scene", 1, 39.200, 1.0),
+    ("drop", 5, 0.900, 0.85),
+]
+_CLIP_HOOK_S = 2.800
+_CLIP_SCENE_S = 39.200
+_CLIP_DROP_N = 5
+_DROP_DISPLAYS = [0.867, 0.933, 0.867, 0.933, 0.900]   # sums to 4.500
+_SILENCE_NOISE_DB = -32.0         # silencedetect: a film score sits under this
+_SILENCE_MIN_D = 0.55             # only gaps this long read as dead air
+_SCENE_MAX_PIECES = 12            # a cut every ~3 s, never a flicker storm
+_SCENE_LEAD_S = 1.2               # start before the line so no word is clipped
+_SCENE_MAX_WINDOW = 90.0          # source span scanned to collect the scene
+
+
+def montage_format(fmt=None):
+    """Resolve a montage format name; anything unknown -> the reference arc."""
+    name = str(fmt or MONTAGE_FORMAT or "reference").strip().lower()
+    return name if name in MONTAGE_FORMATS else "reference"
+
+
+def montage_plan(fmt=None):
+    """The declared (role, count, display, speed) tuples for a format."""
+    return (CLIP_TO_EDIT_PLAN if montage_format(fmt) == "clip_to_edit"
+            else MONTAGE_ROLE_PLAN)
+
+
+def montage_plan_slots(fmt=None):
     """Expanded (role, display, speed) slots, per-role display lists applied.
 
     The single source of truth for the REAL plan length: the plan builder,
     the duration estimate and the tests all read this, so a plan edit can
-    never silently disagree with the rendered Short.
+    never silently disagree with the rendered Short. `fmt` defaults to the
+    measured reference arc so every existing caller keeps its plan.
     """
-    lists = {"hook": [3.750], "feature": _FEATURE_DISPLAYS,
-             "build": _BUILD_DISPLAYS, "peak": _PEAK_DISPLAYS,
-             "outro": _OUTRO_DISPLAYS}
+    fmt = montage_format(fmt)
+    if fmt == "clip_to_edit":
+        lists = {"hook": [_CLIP_HOOK_S], "scene": [_CLIP_SCENE_S],
+                 "drop": _DROP_DISPLAYS}
+    else:
+        lists = {"hook": [3.750], "feature": _FEATURE_DISPLAYS,
+                 "build": _BUILD_DISPLAYS, "peak": _PEAK_DISPLAYS,
+                 "outro": _OUTRO_DISPLAYS}
     slots = []
-    for role, n, disp, speed in MONTAGE_ROLE_PLAN:
+    for role, n, disp, speed in montage_plan(fmt):
         durs = lists.get(role) or [disp]
         for k in range(n):
             slots.append((role, durs[min(k, len(durs) - 1)], speed))
@@ -618,6 +664,142 @@ CANDIDATES:
 %s
 
 Return strict JSON: {"picks":[{"i":0,"role":"hook"}],"card_name":"..."}"""
+
+LLM_CLIP_PROMPT = """You are a short-form editor building a CLIP-TO-EDIT of the movie "%s" (US audience).
+Below are IMPACT CANDIDATES: moments where picture motion and/or sound spike.
+Each line: INDEX | time-in-film | impact score | dialogue nearby.
+
+The edit is ONE continuous dialogue scene followed by a beat drop:
+- "hook": 1 shot of 2.8 s that OPENS on the action - the most instantly
+  readable impact, zero context needed, no intro, no establishing shot;
+- "scene": 1 candidate whose moment carries the LONGEST usable dialogue;
+  the renderer plays ~39 s CONTINUOUSLY forward from it (dead air removed),
+  so pick a passage that keeps paying off, not a single punchline;
+- "drop": 5 different high-impact moments for a rapid-fire ending (each cut
+  under 1 s): the biggest action beats of the film, they will run with zoom,
+  shake and slow motion while the music takes over.
+
+Every "drop" candidate must be a DIFFERENT moment from the "scene"
+passage, and the five drops must not repeat each other.
+Use every candidate AT MOST once.
+Also return "card_name": the character name (or movie title), UPPERCASE, <= 22 chars.
+
+CANDIDATES:
+%s
+
+Return strict JSON: {"picks":[{"i":0,"role":"hook"}],"card_name":"..."}"""
+
+
+def _detect_silences(src, t0, t1, timeout=240):
+    """[(start, end)] silences inside [t0,t1], in ABSOLUTE film seconds.
+
+    Input seek + asetpts=PTS-STARTPTS so silencedetect reports 0-based times
+    even on a 4K two-hour source (an output seek would decode from the file
+    head and cost minutes). Empty list on any failure: the scene then plays
+    un-cut, which is the pre-existing behaviour, never a crash.
+    """
+    span = max(0.5, float(t1) - float(t0))
+    cmd = ["ffmpeg", "-hide_banner", "-nostdin", "-ss", "%.3f" % float(t0),
+           "-t", "%.3f" % span, "-i", str(src), "-vn",
+           "-af", "asetpts=PTS-STARTPTS,silencedetect=noise=%.1fdB:d=%.2f"
+                  % (_SILENCE_NOISE_DB, _SILENCE_MIN_D),
+           "-f", "null", "-"]
+    code, out = C.run(cmd, capture=True, timeout=timeout)
+    if code != 0:
+        C.log("[scenes] silencedetect failed (exit %s) - scene kept whole"
+              % code)
+        return []
+    found, cur = [], None
+    for line in (out or "").splitlines():
+        if "silence_start:" in line:
+            try:
+                cur = float(line.split("silence_start:")[1].split()[0])
+            except (IndexError, ValueError):
+                cur = None
+        elif "silence_end:" in line and cur is not None:
+            try:
+                end = float(line.split("silence_end:")[1].split()[0])
+            except (IndexError, ValueError):
+                cur = None
+                continue
+            if end - cur >= _SILENCE_MIN_D * 0.9:
+                found.append((round(cur + float(t0), 3),
+                              round(end + float(t0), 3)))
+            cur = None
+    return found
+
+
+def _scene_keep_ranges(src, t0, target_kept, film_dur,
+                       max_window=_SCENE_MAX_WINDOW):
+    """ONE continuous scene as kept [(start,end)] pieces, silences removed.
+
+    Walks FORWARD from t0, cuts the detected internal silences and stops as
+    soon as `target_kept` seconds of live material are collected - so removing
+    dead air never shortens the edit, it pulls the next line in earlier.
+    Order is preserved; a jump over a silence is a jump cut, never a reorder.
+    The shortest silences are merged back once the piece count would explode.
+    Returns (pieces, kept_seconds); ([], 0.0) when nothing usable.
+    """
+    t0 = max(0.4, float(t0))
+    t1 = min(float(film_dur) - 0.3, t0 + float(max_window))
+    if t1 - t0 < 2.0:
+        return [], 0.0
+    sil = sorted(_detect_silences(src, t0, t1))
+    if len(sil) > _SCENE_MAX_PIECES - 1:
+        keep = sorted(sil, key=lambda se: se[1] - se[0])[:_SCENE_MAX_PIECES - 1]
+        sil = sorted(keep)
+    pieces, cur = [], t0
+    for a, b in sil:
+        if a - cur >= 0.40:
+            pieces.append((cur, a))
+        cur = max(cur, b)
+    if t1 - cur >= 0.40:
+        pieces.append((cur, t1))
+    if not pieces:
+        return [], 0.0
+    out, acc = [], 0.0
+    for a, b in pieces:
+        if acc >= target_kept - 0.05:
+            break
+        take = min(b - a, target_kept - acc)
+        if take < 0.40:
+            break
+        out.append((round(a, 3), round(a + take, 3)))
+        acc += take
+    return out, round(acc, 3)
+
+
+def _clip_relocate_hook(picks, shortlist):
+    """Keep the 2.8 s hook OUT of the continuous scene's source span.
+
+    In clip_to_edit the scene reads ~39 s forward from its candidate; a hook
+    taken from those same seconds would replay frames the viewer is about to
+    see. The best-scoring candidate outside that span takes the role; the
+    role itself is never dropped.
+    """
+    scene = next((p for p in picks if p["role"] == "scene"), None)
+    hook = next((p for p in picks if p["role"] == "hook"), None)
+    if scene is None or hook is None:
+        return picks
+    t_sc = float(shortlist[scene["i"]]["t"])
+    lo, hi = t_sc - 2.0, t_sc + _CLIP_SCENE_S * 1.6
+    t_h = float(shortlist[hook["i"]]["t"])
+    if not (lo <= t_h <= hi):
+        return picks
+    used = {p["i"] for p in picks}
+    best = None
+    for i, c in enumerate(shortlist):
+        if i in used or lo <= float(c["t"]) <= hi:
+            continue
+        if best is None or c["score"] > shortlist[best]["score"]:
+            best = i
+    if best is None:
+        C.log("[scenes] clip: hook @%.1fs sits in the scene span and no "
+              "other candidate exists - kept" % t_h)
+        return picks
+    C.log("[scenes] clip: hook moved off the scene span (%.1fs -> %.1fs)"
+          % (t_h, float(shortlist[best]["t"])))
+    return [{"i": best, "role": "hook"} if p is hook else p for p in picks]
 
 
 def _motion_events(diff, dfps, z_thr=1.7, min_sep=1.4):
@@ -831,9 +1013,11 @@ def fan_scene_intel(movie_title):
     return lines
 
 
-def _assign_roles(cands, movie_title, fan_intel=None, feature_zone=None):
+def _assign_roles(cands, movie_title, fan_intel=None, feature_zone=None,
+                  fmt="reference"):
     """LLM director pick, heuristic arc fallback. Returns (picks, card_name)."""
-    plan_counts = {r: n for r, n, _, _ in MONTAGE_ROLE_PLAN}
+    fmt = montage_format(fmt)
+    plan_counts = {r: n for r, n, _, _ in montage_plan(fmt)}
     target = sum(plan_counts.values())
     # 30, not 24: the 19-slot reference plan needs 19 picks + re-fill
     # candidates for the overlay re-checks. A 24-wide shortlist left only 5
@@ -848,7 +1032,8 @@ def _assign_roles(cands, movie_title, fan_intel=None, feature_zone=None):
                 "%d | t=%.1fs | score=%.2f | dialogue: %s"
                 % (i, c["t"], c["score"], c["text"][:180] or "(none)")
                 for i, c in enumerate(shortlist))
-            prompt = LLM_MONTAGE_PROMPT % (movie_title, block)
+            prompt = (LLM_CLIP_PROMPT if fmt == "clip_to_edit"
+                      else LLM_MONTAGE_PROMPT) % (movie_title, block)
             if fan_intel or feature_zone:
                 extra = ""
                 if fan_intel:
@@ -878,7 +1063,9 @@ def _assign_roles(cands, movie_title, fan_intel=None, feature_zone=None):
             by_role = {}
             for c in cleaned:
                 by_role.setdefault(c["role"], []).append(c["i"])
-            if sum(len(v) for v in by_role.values()) >= max(8, target - 4):
+            # accept once enough slots are covered: the reference arc needs
+            # 15/19, the 7-slot clip format can never return 8 picks.
+            if sum(len(v) for v in by_role.values()) >= min(target, max(8, target - 4)):
                 picks = cleaned
                 cn = str(data.get("card_name") or "").strip().upper()[:22]
                 if len(cn) >= 3:
@@ -899,18 +1086,27 @@ def _assign_roles(cands, movie_title, fan_intel=None, feature_zone=None):
             chosen += rest[: target - len(chosen)]
         chosen = chosen[:target]
         idx_of = {id(c): i for i, c in enumerate(shortlist)}
-        order = (["hook"] * plan_counts["hook"]
-                 + ["feature"] * plan_counts["feature"]
-                 + ["build"] * plan_counts["build"]
-                 + ["peak"] * plan_counts["peak"]
-                 + ["outro"] * plan_counts["outro"])[:len(chosen)]
+        order = []
+        for role, n, _disp, _sp in montage_plan(fmt):
+            order.extend([role] * n)
+        order = order[:len(chosen)]
+        if fmt == "clip_to_edit" and chosen:
+            # hook = the single biggest impact; scene = the passage that
+            # carries the most dialogue (the renderer plays 39 s forward
+            # from it); the remaining five become the beat drop.
+            hb = max(range(len(chosen)), key=lambda j: chosen[j]["score"])
+            chosen[0], chosen[hb] = chosen[hb], chosen[0]
+            if len(chosen) > 1:
+                sj = max(range(1, len(chosen)),
+                         key=lambda j: len(chosen[j].get("text") or ""))
+                chosen[1], chosen[sj] = chosen[sj], chosen[1]
         # the most dialogue-heavy chosen candidate becomes feature #1: swap
         # it into the first feature slot (plan index = hook count). Feature
         # #2 = the closest-in-time remaining candidate <= _FEAT_MAX_GAP
         # seconds from feature #1 - a continuous scene continuation for the
         # pro extract-first structure.
-        feat_slot = plan_counts["hook"]
-        if len(chosen) > feat_slot + 1:
+        feat_slot = plan_counts.get("hook", 1)
+        if fmt == "reference" and len(chosen) > feat_slot + 1:
             feat_j = max(range(len(chosen)),
                          key=lambda j: len(chosen[j].get("text") or ""))
             chosen[feat_slot], chosen[feat_j] = chosen[feat_j], chosen[feat_slot]
@@ -931,14 +1127,19 @@ def _assign_roles(cands, movie_title, fan_intel=None, feature_zone=None):
 def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
                        fan_intel=None, scan_spans=None, heatmap=None,
                        buzz=None):
-    """MONTAGE shot plan: impact-driven multi-scene arc (hook -> feature ->
-    build -> peak slow-mo -> black separator -> outro) + end-card name.
+    """MONTAGE shot plan for the configured format + end-card name.
+
+    Format "reference": impact-driven arc (hook -> feature -> build ->
+    peak slow-mo -> outro).
+    Format "clip_to_edit": hook -> ONE continuous scene with its dead air
+    removed -> 5-cut beat drop.
 
     Returns (shots, meta) or ([], None) so the caller can fall back to the
     single-window scene path. Shots are EDIT-ORDER dicts:
       {role, t, src_start, src_end, display, speed, lead_black, shake,
        zoom_dir, text}
     """
+    fmt = montage_format((cfg.get("movies") or {}).get("montage_format"))
     try:
         cands = _montage_candidates(src, vinfo, transcript, cfg, movie_title,
                                     spans=scan_spans, heatmap=heatmap,
@@ -954,7 +1155,8 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
             feature_zone = (zone_lo, zone_hi)
         picks, card_name, shortlist = _assign_roles(cands, movie_title,
                                                     fan_intel=fan_intel,
-                                                    feature_zone=feature_zone)
+                                                    feature_zone=feature_zone,
+                                                    fmt=fmt)
         dur = float(vinfo.get("duration") or 0.0)
 
         # NORMALIZE the picks to the role plan: dedupe by index, then fill
@@ -962,7 +1164,7 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
         # into plan order so the zip below can never misalign a role. The
         # old direct zip silently dropped plan slots when the LLM returned
         # fewer picks (truncated arc) or duplicated one (index clash).
-        _counts = {r: n for r, n, _, _ in MONTAGE_ROLE_PLAN}
+        _counts = {r: n for r, n, _, _ in montage_plan(fmt)}
         seen_i, norm = set(), []
         for p in picks:
             i = int(p.get("i"))
@@ -986,6 +1188,8 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
             C.log("[scenes] montage picks normalized: %d -> %d"
                   % (len(picks), len(norm)))
         picks = norm
+        if fmt == "clip_to_edit":
+            picks = _clip_relocate_hook(picks, shortlist)
 
         # OVERLAY RE-CHECK, GRADED - never a veto. The whole-source scan
         # samples the timeline sparsely, so a burned mark can hide inside ONE
@@ -1056,14 +1260,15 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
                 C.log("[scenes] montage: overlay re-check %d re-filled / "
                       "%d kept (roles lost: 0)" % (replaced_n, kept_bad))
             picks = clean
-        if len(picks) < 8:
+        _min_shots = 8 if fmt == "reference" else 6
+        if len(picks) < _min_shots:
             C.log("[scenes] montage: only %d overlay-clean picks -> "
                   "single-window fallback" % len(picks))
             return [], None
 
         # role -> display plan (build accelerates, outro tightens,
         # feature pair = long dialogue moment + shorter continuation)
-        plan = montage_plan_slots()
+        plan = montage_plan_slots(fmt)
         bi = fi = oi = 0
 
         shots, allocated = [], []
@@ -1082,6 +1287,38 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
             s = max(0.5, c["t"] - 0.15)
             e = min(dur - 0.3, s + span)
             if e - s < 0.5:
+                continue
+            # CLIP-TO-EDIT: the single "scene" slot is ONE continuous passage.
+            # Scan FORWARD, cut the dead air, and collect `span` seconds of
+            # live material - so removing silences never shortens the edit.
+            # The pieces keep source order: a removed silence is a jump cut.
+            if role == "scene":
+                t_sc = max(0.6, float(c["t"]) - _SCENE_LEAD_S)
+                keep, kept = _scene_keep_ranges(src, t_sc, span, dur)
+                if not keep:
+                    end_sc = min(dur - 0.3, t_sc + span)
+                    keep, kept = [(round(t_sc, 3), round(end_sc, 3))], end_sc - t_sc
+                    C.log("[scenes] clip: no usable silence split at %.1fs "
+                          "- scene kept whole" % t_sc)
+                C.log("[scenes] clip: scene @%.1fs -> %d piece(s), %.1fs "
+                      "kept, %.1fs of dead air removed"
+                      % (t_sc, len(keep), kept, max(0.0, span - kept)))
+                first_scene = True
+                for (a, b) in keep:
+                    piece = round((b - a) / max(0.2, speed), 3)
+                    if piece < 0.42:
+                        continue
+                    allocated.append((a, b))
+                    shots.append({
+                        "role": "scene", "t": c["t"], "src_start": a,
+                        "src_end": b, "display": piece, "speed": speed,
+                        "lead_black": 0.0, "shake": False, "flash": False,
+                        "zoom_dir": "in" if len(shots) % 2 == 0 else "out",
+                        # the candidate's line belongs to the FIRST piece;
+                        # the follow-up pieces are transcribed on their own.
+                        "text": (c.get("text") or "") if first_scene else "",
+                    })
+                    first_scene = False
                 continue
             # FEATURE PAIR = ONE CONTINUOUS SCENE (the user's "pas une
             # reelle scene" complaint). With 8.5 s + 6.5 s holds, two impact
@@ -1102,14 +1339,40 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
             def _clash(s0, e0):
                 return any(e0 > a + 0.12 and s0 < b - 0.12 for a, b in allocated)
             if _clash(s, e):
-                s2 = max(b for _, b in allocated if b <= c["t"] + 2.0) + 0.12 \
-                    if any(b <= c["t"] + 2.0 for _, b in allocated) else s
-                if _clash(s2, s2 + (e - s)) and (s2 - s) <= 1.6 \
-                        and s2 + (e - s) <= dur - 0.3:
-                    s, e = s2, s2 + (e - s)
+                if role == "drop":
+                    # a drop cut is 0.9 s: move the sample to the nearest free
+                    # window instead of losing the cut (the ending must stay
+                    # five cuts). Falls back to the overlap only if the whole
+                    # neighbourhood is taken.
+                    moved = None
+                    # the scene owns ~40 s of the film, so the search has to
+                    # reach past it: +-40 s at 0.5 s steps, nearest first.
+                    for step in range(1, 81):
+                        for cand_s in (s + step * 0.5, s - step * 0.5):
+                            if cand_s >= 0.5 \
+                                    and cand_s + (e - s) <= dur - 0.3 \
+                                    and not _clash(cand_s, cand_s + (e - s)):
+                                moved = cand_s
+                                break
+                        if moved is not None:
+                            break
+                    if moved is None:
+                        C.log("[scenes] clip: drop @%.1fs has no free source "
+                              "window - kept as planned" % c["t"])
+                    else:
+                        C.log("[scenes] clip: drop @%.1fs moved to %.2fs "
+                              "(source taken by the scene)" % (c["t"], moved))
+                        s, e = moved, moved + (e - s)
                 else:
-                    C.log("[scenes] montage: drop overlapping shot t=%.1f" % c["t"])
-                    continue
+                    s2 = max(b for _, b in allocated if b <= c["t"] + 2.0) + 0.12 \
+                        if any(b <= c["t"] + 2.0 for _, b in allocated) else s
+                    if _clash(s2, s2 + (e - s)) and (s2 - s) <= 1.6 \
+                            and s2 + (e - s) <= dur - 0.3:
+                        s, e = s2, s2 + (e - s)
+                    else:
+                        C.log("[scenes] montage: drop overlapping shot t=%.1f"
+                              % c["t"])
+                        continue
             allocated.append((s, e))
             shots.append({
                 "role": role, "t": c["t"], "src_start": round(s, 3),
@@ -1117,15 +1380,20 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
                 "lead_black": _BLACK_SEP if role in ("peak", "outro")
                 and not any(x["role"] in ("peak", "outro") for x in shots)
                 else 0.0,
-                "shake": role == "peak" or (role == "build" and len(shots) % 2 == 0),
+                # the drop is the only shaken section of the clip format:
+                # zoom + shake + 0.85 speed on every one of its 5 cuts.
+                "shake": role in ("drop", "peak") or (
+                    role == "build" and len(shots) % 2 == 0),
                 # flash is assigned BELOW to the LAST cuts only: the reference
                 # keeps hard cuts and flashes on its final beats, never a
                 # strobe across the whole ending.
                 "flash": False,
                 "zoom_dir": "in" if len(shots) % 2 == 0 else "out",
-                "text": c.get("text") or "",
+                # no voice plays over the drop (the audio cuts the film track
+                # at that boundary), so it never carries a caption.
+                "text": "" if role == "drop" else (c.get("text") or ""),
             })
-        if len(shots) < 8:
+        if len(shots) < _min_shots:
             C.log("[scenes] montage: only %d shots survived -> fallback" % len(shots))
             return [], None
         # lead_black goes on exactly TWO shots: the first peak + the first outro
@@ -1142,10 +1410,13 @@ def pick_montage_shots(src, vinfo, transcript, cfg, movie_title, root=None,
         for x in shots:
             tot += x["display"] + x["lead_black"]
             bounds.append(round(tot, 3))
+        drop_index = next((i for i, x in enumerate(shots)
+                           if x["role"] == "drop"), None)
         meta = {"boundaries": bounds, "card_name": card_name,
-                "total": round(tot, 2)}
-        C.log("[scenes] MONTAGE PLAN: %d shots, %.1fs, card=%r"
-              % (len(shots), tot, card_name))
+                "total": round(tot, 2), "format": fmt,
+                "drop_index": drop_index}
+        C.log("[scenes] MONTAGE PLAN (%s): %d shots, %.1fs, card=%r"
+              % (fmt, len(shots), tot, card_name))
         for i, x in enumerate(shots):
             C.log("  shot %02d %-7s src %7.2f->%7.2f disp %.2f speed %.2f%s"
                   % (i, x["role"], x["src_start"], x["src_end"],

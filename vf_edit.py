@@ -381,6 +381,16 @@ MONTAGE_COMP_MAKEUP = 1.5     # +3.5 dB lift for quiet film dialogue
 MONTAGE_DUCK_THR = 0.02       # -34 dBFS sidechain key threshold
 MONTAGE_DUCK_RATIO = 8.0
 MONTAGE_TARGET_LUFS = -14.0   # delivery level; the STYLE pass owns -9.7
+# CLIP-TO-EDIT drop: the film's voices stop on the drop boundary and the
+# track jumps from the bed (MONTAGE_MUSIC_BED) to the LEAD. The target is an
+# ABSOLUTE gain so the step stays identical if the bed level is retuned:
+# 0.85 = -1.4 dBFS, ~+19 dB over a -10.5 dB bed.
+MONTAGE_DROP_LEVEL = 0.85
+
+
+def _montage_drop_gain(mus_vol=MONTAGE_MUSIC_BED):
+    """Multiplier lifting the bed to MONTAGE_DROP_LEVEL at the drop."""
+    return MONTAGE_DROP_LEVEL / max(0.01, float(mus_vol))
 
 
 def _measure_mix_i(inputs, audio_lines, timeout=900):
@@ -408,7 +418,8 @@ def _measure_mix_i(inputs, audio_lines, timeout=900):
     return i
 
 
-def _montage_audio_filters(mus_vol=MONTAGE_MUSIC_BED, norm=True, gain_db=None):
+def _montage_audio_filters(mus_vol=MONTAGE_MUSIC_BED, norm=True, gain_db=None,
+                           drop_t=None):
     """Dialogue-first filter lines for the montage final pass.
 
     Bus layout (stable labels - the mix is verified by rendering each bus):
@@ -417,17 +428,36 @@ def _montage_audio_filters(mus_vol=MONTAGE_MUSIC_BED, norm=True, gain_db=None):
       [duck]         = music bed after sidechaincompress keyed on dialogue
       [aout]         = dialogue + ducked bed, limiter, loudness target
 
+    `drop_t` (clip_to_edit) cuts the film track to SILENCE at that output
+    second and steps the music from the bed to MONTAGE_DROP_GAIN: the drop
+    is the music taking over, so the voices must not ride through it. The
+    sidechain key goes silent with them, so the bed is unducked from there.
+
     `norm=False` keeps the raw sum (no loudnorm) so a test can render each
     contribution separately and measure the real voice/music offset.
     """
-    lines = [
-        "[1:a]aresample=48000,aformat=channel_layouts=stereo,"
-        "volume=%.3f[mm]" % float(mus_vol),
+    d = None if drop_t is None else max(0.0, float(drop_t))
+    drop_gain = _montage_drop_gain(mus_vol)
+    if d is None:
+        music_lines = [
+            "[1:a]aresample=48000,aformat=channel_layouts=stereo,"
+            "volume=%.3f[mm]" % float(mus_vol)]
+    else:
+        # two gated stages: BED before the drop, DROP_GAIN after it
+        music_lines = [
+            "[1:a]aresample=48000,aformat=channel_layouts=stereo[mus0]",
+            "[mus0]volume=volume=%.3f:enable='lt(t,%.3f)'[mb]"
+            % (float(mus_vol), d),
+            "[mb]volume=volume=%.3f:enable='gte(t,%.3f)'[mm]"
+            % (drop_gain, d)]
+    lines = music_lines + [
         "[0:a]aresample=48000,aformat=channel_layouts=stereo,"
         "asplit=2[ma][msc]",
         "[ma]acompressor=threshold=%.1fdB:ratio=%.2f:attack=8:release=180:"
-        "makeup=%.2f[dlg]" % (MONTAGE_COMP_THR, MONTAGE_COMP_RATIO,
-                              MONTAGE_COMP_MAKEUP),
+        "makeup=%.2f[dlg0]" % (MONTAGE_COMP_THR, MONTAGE_COMP_RATIO,
+                               MONTAGE_COMP_MAKEUP),
+        "[dlg0]volume=volume=0:enable='gte(t,%.3f)'[dlg]" % d
+        if d is not None else "[dlg0]anull[dlg]",
         "[msc]volume=1.0[dkey]",
         "[mm][dkey]sidechaincompress=threshold=%.3f:ratio=%.1f:attack=8:"
         "release=320:makeup=1[duck]" % (MONTAGE_DUCK_THR,
@@ -1040,6 +1070,20 @@ def render_final_edit(src, shots, music, music_offset, out_mp4, fps=30,
 
     total = sum(float(s.get("lead_black") or 0.0) + float(s["display"])
                 for s in shots) + (card_seconds if card_png else 0.0)
+    # CLIP-TO-EDIT: the film's voices stop on the FIRST drop cut and the beat
+    # takes over. The boundary is read from the REAL displays (the beat-snap
+    # rewrote them), so the audio cut can never drift from the picture cut.
+    drop_t = None
+    if any(str(s.get("role")) == "drop" for s in shots):
+        acc = 0.0
+        for s in shots:
+            if str(s.get("role")) == "drop":
+                drop_t = round(acc, 3)
+                break
+            acc += float(s.get("lead_black") or 0.0) + float(s["display"])
+        C.log("[montage] clip drop at %.2fs: film audio cut, music at "
+              "%.2fx (%.2f absolute) from there"
+              % (float(drop_t or 0.0), _montage_drop_gain(), MONTAGE_DROP_LEVEL))
     fc = []
     inputs = ["-i", str(montage),
               "-ss", "%.3f" % (music_offset or 0.0), "-i", str(music)]
@@ -1087,7 +1131,8 @@ def render_final_edit(src, shots, music, music_offset, out_mp4, fps=30,
     # constant gain: the integrated level lands on -14 LUFS and the programme's
     # own dynamic range survives untouched. The [style] pass does the -9.7
     # reference master afterwards.
-    base_audio = _montage_audio_filters(MONTAGE_MUSIC_BED, norm=False)
+    base_audio = _montage_audio_filters(MONTAGE_MUSIC_BED, norm=False,
+                                        drop_t=drop_t)
     i_mix = _measure_mix_i(inputs, base_audio)
     gain_db = None if i_mix is None else (MONTAGE_TARGET_LUFS - i_mix)
     if gain_db is None:
@@ -1096,7 +1141,7 @@ def render_final_edit(src, shots, music, music_offset, out_mp4, fps=30,
         C.log("[montage] mix measured I=%.1f LUFS -> constant %+.1f dB gain, "
               "no loudnorm (LRA preserved)" % (i_mix, gain_db))
     fc.extend(_montage_audio_filters(MONTAGE_MUSIC_BED, norm=True,
-                                     gain_db=gain_db))
+                                     gain_db=gain_db, drop_t=drop_t))
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"] + inputs + [
         "-filter_complex", ";".join(fc),
         "-map", map_v, "-map", "[aout]",

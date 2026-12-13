@@ -157,6 +157,11 @@ llm_arbiter = true        # LLM picks THE striking scene among finalists
 music_volume = 0.11       # ducked bed: the ORIGINAL movie audio is the star
 layout = "crop"           # full-bleed 9:16 (movie-edit aesthetic)
 montage = true            # v5 : arc montage pro (hook->build->peak->outro)
+# FORMAT de montage :
+#   reference    = arc mesure sur la Short de reference (8 scenes tenues)
+#   clip_to_edit = 1 scene continue (~39 s, silences coupes) + drop beat
+#                  (5 coupes rapides, voix coupees, beat a plein)
+montage_format = "clip_to_edit"
 card_seconds = 3.0        # outro title card length
 # v5.1 : qualite image + films recents (retours utilisateur)
 min_source_height = 720   # plancher de resolution (rejet si sonde < 720p)
