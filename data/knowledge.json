@@ -494,12 +494,46 @@
      "Jose Esteves"
     ]
    }
+  },
+  {
+   "ts": "2026-12-14T17:15:47Z",
+   "stats": {
+    "n": 79,
+    "title_len_median": 52,
+    "title_len_p10": 29,
+    "title_len_p90": 78,
+    "emoji_rate": 0.75,
+    "question_rate": 0.03,
+    "number_rate": 0.46,
+    "durations_median": 39,
+    "top_openers": [
+     "did",
+     "the",
+     "100",
+     "facts",
+     "interesting",
+     "50",
+     "101",
+     "crazy"
+    ],
+    "top_channels": [
+     "Sleepy Science Channel",
+     "List 25",
+     "Sleepy Science ",
+     "SciShow Kids",
+     "101 Amazing Facts and 9 more",
+     "Pixar",
+     "Did You Know ?",
+     "BRIGHT SIDE"
+    ]
+   }
   }
  ],
  "titles": [
   "#Shorts #Facts#CuriosityFacts#ScienceFacts #DidYouKnow #Octopus#Heart#Honey",
   "#Shorts Did you know? In The Lorax,",
   "#Shorts​#HistoryFacts​#DidYouKnow​#ViralHistory​#IndiaHistoryShorts",
+  "$1 vs $10,000 AI School Products!",
   "(Vertical)Did you miss me? | Intense fun games | CODM #shorts #shortslive #viral #verticallive",
   "100 History Facts | These Historical Facts Will Leave You Speechless !!",
   "100 Incredibly Interesting Geography Facts",
@@ -542,6 +576,7 @@
   "50 Science Facts that Will Shock You",
   "6 Amazing Scientific Facts of the Bible | Proof for God",
   "90 Facts You Never Knew You Wanted to Know",
+  "91 Unbelievable Facts That You’ll Never Forget!",
   "A 6-Year-Old Girl Predicted a CEO's Death-But Had No Idea He Was Her Real Dad! #drama #shortdrama",
   "A Bird Got Sheldon This Emotional?! | THE BIG BANG THEORY S5 E6–10 Reaction – First Time Watching",
   "A Jobless Man Meets His Online Date—A Beijing Heiress Arrives with Millions to Marry Him!",
@@ -553,6 +588,7 @@
   "Assistant Slaps Me 5 Times, Husband Funds His Mistress! I Revoke My Patent & Make Him Beg!",
   "BARBIE Fun facts??   #didyouknow #shorts",
   "Beautiful CEO Mistaken for Adopted Girl—Paid 3 Months!All Think He's Done;She Throws $100M to Wed!",
+  "Billionaire Pretends to Be Homeless to Test a Waitress… Her Kindness Changes Everything!",
   "Bloody Amazing Facts About Vampire Bats",
   "CHÄIR | Horror Short Film | ALTER",
   "Calm & Cozy Penguin Facts to Drift Off To",
@@ -604,6 +640,7 @@
   "Did you know this? #shorts",
   "Did you know this?? #shorts",
   "Did you know you blink 14.000 times a day? #shorts #fun #kids #eyes #blink",
+  "Did you know you can chant your Hephasto? #shorts",
   "Did you know you dream every night? #shorts ",
   "Did you know-Almonds #delicious #shorts #healthy #diet #yummy #yummyfood #food #mouthwatering #nuts",
   "Did you know? #shorts",
@@ -664,6 +701,7 @@
   "Pixar Shorts | Pixar Did You Know? by Disney•Pixar",
   "RT Shorts - What Do You Know About Science?",
   "Rainbows Demystified: Soothing Facts for Restful Sleep",
+  "Rakesh Sharma: The One-Second Decision #shorts #facts #didyouknow #randomfacts",
   "Run Away! Dangerous Animals! | Pinkfong, Did You Know That? | Pinkfong Official",
   "SANTA (2026) | Christmas Horror Short Film",
   "SEC Shorts - Teams hold retirement party for Championship Game",
@@ -713,33 +751,33 @@
  ],
  "stats": {
   "n": 79,
-  "title_len_median": 54,
-  "title_len_p10": 26,
-  "title_len_p90": 80,
-  "emoji_rate": 0.73,
-  "question_rate": 0.06,
+  "title_len_median": 52,
+  "title_len_p10": 29,
+  "title_len_p90": 78,
+  "emoji_rate": 0.75,
+  "question_rate": 0.03,
   "number_rate": 0.46,
-  "durations_median": 38,
+  "durations_median": 39,
   "top_openers": [
    "did",
    "the",
    "100",
-   "how",
+   "facts",
    "interesting",
    "50",
    "101",
-   "3"
+   "crazy"
   ],
   "top_channels": [
    "Sleepy Science Channel",
    "List 25",
    "Sleepy Science ",
    "SciShow Kids",
-   "BRIGHT SIDE",
-   "Naked Science",
-   "Happy Learning English",
-   "Jose Esteves"
+   "101 Amazing Facts and 9 more",
+   "Pixar",
+   "Did You Know ?",
+   "BRIGHT SIDE"
   ]
  },
- "ts": "2026-12-13T20:22:57Z"
+ "ts": "2026-12-14T17:15:47Z"
 }

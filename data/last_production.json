@@ -1,33 +1,34 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/1pzFUDp6ZN0/final_short.mp4",
-  "title": "Is Zero A.D. accurate? 🏛️",
-  "description": "Was Jesus actually two years old? Theologians react to the historical truth.\n\nWatch how the creators handled the timeline debate.\n\nTell us your thoughts in the comments below.\n#shorts #theology #history\n\nSource video: \"Is Zero A.D.: The Birth Of Christ Scripturally Accurate? | Theologians React | In Theaters Dec 11\" (Inside Angel) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/T16Bnml62iQ/final_short.mp4",
+  "title": "The Backrooms flashlight discovery changes everything 🔦",
+  "description": "Was someone else down here in the maze? Watch to the end to find the flashlight! Like and subscribe for more horror. #shorts #thebackrooms #horror\n\nSource video: \"The Backrooms (2023) | Full Horror Movie\" (Stromedy) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Is Zero A.D.: The Birth Of Christ Scripturally Accurate",
-    "Theologians React",
-    "birth of christ",
-    "biblical history",
-    "zero a.d.",
-    "theological debate",
-    "movie reaction",
-    "historical accuracy",
-    "christian history",
-    "biblical timeline"
+    "The Backrooms",
+    "The Backrooms movie",
+    "horror movie clips",
+    "found footage horror",
+    "scary scenes",
+    "eerie maze",
+    "terrifying discovery",
+    "survival horror",
+    "2023 horror movies",
+    "creepy hallways"
   ],
-  "comment": "Team Matthew or Team Luke on the age of Christ?",
+  "comment": "Would you pick up the strange flashlight or run away immediately? 🔦",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/1pzFUDp6ZN0/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=1pzFUDp6ZN0",
-  "source_title": "Is Zero A.D.: The Birth Of Christ Scripturally Accurate? | Theologians React | In Theaters Dec 11",
-  "source_channel": "Inside Angel",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/T16Bnml62iQ/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=T16Bnml62iQ",
+  "source_title": "The Backrooms (2023) | Full Horror Movie",
+  "source_channel": "Stromedy",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Is Zero A.D.: The Birth Of Christ Scripturally Accurate? | Theologians React | In Theaters Dec 11",
+  "movie": "The Backrooms (2023) | Full Horror Movie",
   "scene": {
     "engine": "montage",
-    "n_shots": 7,
+    "n_shots": 8,
     "roles": [
       "hook",
+      "scene",
       "scene",
       "drop",
       "drop",
@@ -35,49 +36,50 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.56,
-    "card": "ZERO A.D.",
+    "montage_total": 46.41,
+    "card": "THE BACKROOMS 2023",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.56
+    "dur": 49.41
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/1pzFUDp6ZN0/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/T16Bnml62iQ/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 125.0,
-      "lag_s": 0.48,
-      "offset_s": 0.336,
-      "boundaries_moved": 5,
-      "n_cuts": 7,
+      "bpm": 142.9,
+      "lag_s": 0.42,
+      "offset_s": 0.344,
+      "boundaries_moved": 7,
+      "n_cuts": 8,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 37.5,
+      "pct_cuts_le80ms_beat": 33.3,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:feelgood",
+    "key": "ncs:dreams2",
     "source": "ncs",
-    "slug": "feelgood",
-    "title": "Feel Good",
+    "slug": "Dreams2",
+    "title": "Dreams pt. II (feat. Sara Skinner)",
     "artists": [
-      "Syn Cole"
+      "Lost Sky",
+      "Sara Skinner"
     ],
-    "ncs_downloads": 172484,
-    "spotify_plays": 112433116,
-    "genre": "Future House",
-    "mood": "Happy",
-    "duration": 182.0,
-    "page_url": "https://ncs.io/feelgood",
+    "ncs_downloads": 83736,
+    "spotify_plays": 107486985,
+    "genre": "Future Trap",
+    "mood": "Dreamy",
+    "duration": 215.0,
+    "page_url": "https://ncs.io/Dreams2",
     "instrumental_url": "",
-    "file": "ncs_feelgood.orig.mp3",
+    "file": "ncs_Dreams2.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.56,
-  "created_at": "2026-12-14T09:32:34Z"
+  "final_duration": 49.41,
+  "created_at": "2026-12-14T17:31:46Z"
 }
