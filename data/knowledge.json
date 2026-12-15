@@ -527,6 +527,39 @@
      "BRIGHT SIDE"
     ]
    }
+  },
+  {
+   "ts": "2026-12-15T13:52:41Z",
+   "stats": {
+    "n": 79,
+    "title_len_median": 55,
+    "title_len_p10": 34,
+    "title_len_p90": 78,
+    "emoji_rate": 0.77,
+    "question_rate": 0.04,
+    "number_rate": 0.44,
+    "durations_median": 30,
+    "top_openers": [
+     "did",
+     "the",
+     "100",
+     "how",
+     "50",
+     "101",
+     "crazy",
+     "fun"
+    ],
+    "top_channels": [
+     "Sleepy Science Channel",
+     "Sleepy Science ",
+     "SciShow Kids",
+     "List 25",
+     "Jude Boi",
+     "Did You Know ?",
+     "BRIGHT SIDE",
+     "Naked Science"
+    ]
+   }
   }
  ],
  "titles": [
@@ -544,6 +577,7 @@
   "100 Quiet Science Facts That Sound Fake But Are True to Fall Asleep To",
   "100 Science Facts that Will Shock You",
   "100 Sleepy Facts About Fungi — Fall Asleep to Science",
+  "1000 Amazing Facts You Didn't Know",
   "101 Amazing Mind Blowing Facts You didn't know! | Part 1 |",
   "101 Interesting Facts # 22 | The Truth They Didn't Want You To Know !!",
   "14 Minutes of Mind-Blowing Space Facts! | With Astrophysicist Brian Cox",
@@ -582,6 +616,7 @@
   "A Jobless Man Meets His Online Date—A Beijing Heiress Arrives with Millions to Marry Him!",
   "A Solid 15 Minutes Of Science Facts (w/ Mark Rober & More!)",
   "A Solid 20 Minutes of Useless Science Facts (ft. Hank Green & More!)",
+  "A VERY soft spoken British man tells you interesting space facts while you sleep",
   "Ajeeb Science Facts #Shorts",
   "Alex & Sierra - Little Do You Know (Lyrics)",
   "Animal Facts YOU Didn’t Know!",
@@ -623,6 +658,7 @@
   "Did You Know? | Episode 1 | EcoTraining #shorts",
   "Did You Know? 🐙 Octopus Has 3 Hearts! 😱 | Amazing Facts #shorts",
   "Did You Know??",
+  "Did You know About These Secret Heretics In Outlast 2? #Shorts",
   "Did You know About This Grave Digger In Outlast 2? #Shorts",
   "Did YouTube Change the Shorts Algorithm? (10X Views Drop Data)",
   "Did you Know #1 France @DeMapper69 #shorts",
@@ -670,9 +706,11 @@
   "How to Make Fact Radar Like Videos with AI for FREE | Hidden Niche Full Tutorial",
   "How to Make Mind-Blowing Skeleton Science Facts YouTube Shorts Using Only AI (Faceless Tutorial)",
   "Human Body Facts You Didn't Know!🧬🧠 #humanbody #didyouknow #shorts",
+  "I Built a Dream Nursery for My Baby!",
   "I Chased My Childhood Love for Years in Vain, Then Married His Rival! Now He Regrets It!",
   "I Know English, But I Can't Speak! | English Conversation Practice",
   "Imam Bukhari was Blind as a Child! #DidYouKnow #shorts",
+  "Insane Facts About Sleep You've Never Heard",
   "Interesting Animal Facts: We Bet You Didn’t Know! | Animal Facts for Kids",
   "Interesting facts about The Human Body | Educational Video for Kids.",
   "Interesting facts about The Moon | Educational Video for Kids.",
@@ -732,12 +770,14 @@
   "Totally Incorrect Facts Everyone Still Believes",
   "Unbelievable Space Facts That Are Both Terrifying and Cool",
   "Volcanoes for Kids 🌋 | Fun Facts and Science Explained!",
+  "Welcome to Bro, Did You Know? 🤯 One Crazy Fact Every Day! #shorts",
   "What Is Genetics? | Science Facts For Kids | Learn About Genetics | Biology Facts For Kids",
   "Why Octopuses Are Basically Aliens 🐙 #shorts #octopus #oceanfacts #wildlife",
   "YOUTUBE SHORTS DID YOU KNOW?",
   "You Eat This... But Did You Know It Has 3 Hearts?",
   "You From The Future | Sci-Fi Short Film | DUST",
   "chapter 11: Fun facts & Did you know \"Fire\" #shorts",
+  "did you know that bug? #shorts #viral #mariokartworld #karting #memes",
   "did you know that?#37 #shorts #astronomy",
   "did you know this before ??🤔🤔vid by conggeshuoche #shorts  #trending #viral",
   "how to get out of 30k view jail youtube shorts (i did it)",
@@ -751,33 +791,33 @@
  ],
  "stats": {
   "n": 79,
-  "title_len_median": 52,
-  "title_len_p10": 29,
+  "title_len_median": 55,
+  "title_len_p10": 34,
   "title_len_p90": 78,
-  "emoji_rate": 0.75,
-  "question_rate": 0.03,
-  "number_rate": 0.46,
-  "durations_median": 39,
+  "emoji_rate": 0.77,
+  "question_rate": 0.04,
+  "number_rate": 0.44,
+  "durations_median": 30,
   "top_openers": [
    "did",
    "the",
    "100",
-   "facts",
-   "interesting",
+   "how",
    "50",
    "101",
-   "crazy"
+   "crazy",
+   "fun"
   ],
   "top_channels": [
    "Sleepy Science Channel",
-   "List 25",
    "Sleepy Science ",
    "SciShow Kids",
-   "101 Amazing Facts and 9 more",
-   "Pixar",
+   "List 25",
+   "Jude Boi",
    "Did You Know ?",
-   "BRIGHT SIDE"
+   "BRIGHT SIDE",
+   "Naked Science"
   ]
  },
- "ts": "2026-12-14T17:15:47Z"
+ "ts": "2026-12-15T13:52:41Z"
 }
