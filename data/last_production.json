@@ -1,28 +1,28 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/T16Bnml62iQ/final_short.mp4",
-  "title": "The Backrooms flashlight discovery changes everything 🔦",
-  "description": "Was someone else down here in the maze? Watch to the end to find the flashlight! Like and subscribe for more horror. #shorts #thebackrooms #horror\n\nSource video: \"The Backrooms (2023) | Full Horror Movie\" (Stromedy) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/final_short.mp4",
+  "title": "Spider Man Brand New Day release date secret 🗓️",
+  "description": "Are you ready for the major marketing push this June? Watch to find out when tickets drop. Subscribe for more updates! #shorts #SpiderMan #BrandNewDay\n\nSource video: \"Spider Man : Brand New Day | 2026 Full Movie\" (Neliplay Studio) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "The Backrooms",
-    "The Backrooms movie",
-    "horror movie clips",
-    "found footage horror",
-    "scary scenes",
-    "eerie maze",
-    "terrifying discovery",
-    "survival horror",
-    "2023 horror movies",
-    "creepy hallways"
+    "Spider Man Brand New Day",
+    "2026 Full Movie",
+    "ticket sales",
+    "release date",
+    "Marvel movie",
+    "superhero film",
+    "Peter Parker",
+    "action movie",
+    "movie trailer",
+    "upcoming films"
   ],
-  "comment": "Would you pick up the strange flashlight or run away immediately? 🔦",
+  "comment": "Team July or Team June? 🍿",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/T16Bnml62iQ/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=T16Bnml62iQ",
-  "source_title": "The Backrooms (2023) | Full Horror Movie",
-  "source_channel": "Stromedy",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=ZhCwgcEZQL4",
+  "source_title": "Spider Man : Brand New Day | 2026 Full Movie",
+  "source_channel": "Neliplay Studio",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "The Backrooms (2023) | Full Horror Movie",
+  "movie": "Spider Man : Brand New Day | 2026 Full Movie",
   "scene": {
     "engine": "montage",
     "n_shots": 8,
@@ -36,50 +36,50 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.41,
-    "card": "THE BACKROOMS 2023",
+    "montage_total": 46.54,
+    "card": "SPIDER-MAN: BRAND NEW",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.41
+    "dur": 49.54
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/T16Bnml62iQ/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 142.9,
-      "lag_s": 0.42,
-      "offset_s": 0.344,
-      "boundaries_moved": 7,
+      "bpm": 115.4,
+      "lag_s": 0.52,
+      "offset_s": 1.695,
+      "boundaries_moved": 8,
       "n_cuts": 8,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 33.3,
+      "pct_cuts_le80ms_beat": 55.6,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:dreams2",
+    "key": "ncs:whydoi",
     "source": "ncs",
-    "slug": "Dreams2",
-    "title": "Dreams pt. II (feat. Sara Skinner)",
+    "slug": "WhyDoI",
+    "title": "Why Do I? (feat. Bri Tolani)",
     "artists": [
-      "Lost Sky",
-      "Sara Skinner"
+      "Unknown Brain",
+      "Bri Tolani"
     ],
-    "ncs_downloads": 83736,
-    "spotify_plays": 107486985,
-    "genre": "Future Trap",
-    "mood": "Dreamy",
-    "duration": 215.0,
-    "page_url": "https://ncs.io/Dreams2",
-    "instrumental_url": "",
-    "file": "ncs_Dreams2.orig.mp3",
+    "ncs_downloads": 23322,
+    "spotify_plays": 99213274,
+    "genre": "Trap",
+    "mood": "Floating",
+    "duration": 224.0,
+    "page_url": "https://ncs.io/WhyDoI",
+    "instrumental_url": "https://ncs.io/api/download/whydoi?v=instrumental",
+    "file": "ncs_WhyDoI.inst.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.41,
-  "created_at": "2026-12-14T17:31:46Z"
+  "final_duration": 49.54,
+  "created_at": "2026-12-15T07:27:49Z"
 }
