@@ -1,27 +1,26 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/wx9Q4KARHDw/final_short.mp4",
-  "title": "Did Disclosure Day 2026 just expose the ultimate smuggling cover-up?",
-  "description": "What the hell else could this massive corruption mean? Watch until the end to uncover the truth. Drop your thoughts below! #shorts #scifi #disclosureday\n\nSource video: \"Disclosure Day 2026 Full Movie | Sci-Fi Movie ||4K ULTRA HD|| ENGLISH 2026 | Steven Spielberg |\" (TheBossM7) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/final_short.mp4",
+  "title": "Did Spider Man : Brand New Day ruin Peter's coffee shop choice? 🕷️",
+  "description": "Did Peter make the worst choice in the coffee shop? Watch what happens when the past returns. Drop a comment below! #shorts #spiderman #peterparker\n\nSource video: \"Spider Man : Brand New Day | 2026 Full Movie\" (Neliplay Studio) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Disclosure Day 2026",
-    "Sci-Fi Movie",
-    "Steven Spielberg",
-    "Disclosure Day full movie",
-    "sci fi thriller",
-    "movie clips",
-    "4K ULTRA HD movies",
-    "English movies 2026",
-    "sci fi scenes"
+    "Spider Man Brand New Day 2026 Full Movie",
+    "Spider Man Brand New Day",
+    "Peter Parker",
+    "coffee shop scene",
+    "Marvel movies",
+    "MCU 2026",
+    "Spider Man scene",
+    "superhero movies"
   ],
-  "comment": "Is this massive corruption actually linked to smuggling or something much worse? 👽",
+  "comment": "Team coffee shop or Team mechanical restoration?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/wx9Q4KARHDw/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=wx9Q4KARHDw",
-  "source_title": "Disclosure Day 2026 Full Movie | Sci-Fi Movie ||4K ULTRA HD|| ENGLISH 2026 | Steven Spielberg |",
-  "source_channel": "TheBossM7",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=ZhCwgcEZQL4",
+  "source_title": "Spider Man : Brand New Day | 2026 Full Movie",
+  "source_channel": "Neliplay Studio",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Disclosure Day 2026 Full Movie | Sci-Fi Movie ||4K ULTRA HD|| ENGLISH 2026 | Steven Spielberg |",
+  "movie": "Spider Man : Brand New Day | 2026 Full Movie",
   "scene": {
     "engine": "montage",
     "n_shots": 12,
@@ -39,49 +38,51 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.18,
-    "card": "DISCLOSURE DAY",
+    "montage_total": 46.54,
+    "card": "SPIDER-MAN: BRAND NEW",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.18
+    "dur": 49.54
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/wx9Q4KARHDw/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 69.8,
-      "lag_s": 0.86,
-      "offset_s": 1.251,
-      "boundaries_moved": 7,
+      "bpm": 115.4,
+      "lag_s": 0.52,
+      "offset_s": 0.501,
+      "boundaries_moved": 12,
       "n_cuts": 12,
-      "mean_err_halfbeat_ms": 66.5,
-      "pct_cuts_le80ms_halfbeat": 61.5,
-      "pct_cuts_le80ms_beat": 46.2,
+      "mean_err_halfbeat_ms": 0.0,
+      "pct_cuts_le80ms_halfbeat": 100.0,
+      "pct_cuts_le80ms_beat": 69.2,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:everything",
+    "key": "ncs:onandon",
     "source": "ncs",
-    "slug": "Everything",
-    "title": "Everything",
+    "slug": "onandon",
+    "title": "On & On (feat. Daniel Levi)",
     "artists": [
-      "Diamond Eyes"
+      "Jéja",
+      "Daniel Levi",
+      "Cartoon"
     ],
-    "ncs_downloads": 18737,
-    "spotify_plays": 64377646,
-    "genre": "Melodic Dubstep",
-    "mood": "Suspense",
-    "duration": 267.0,
-    "page_url": "https://ncs.io/Everything",
+    "ncs_downloads": 705296,
+    "spotify_plays": 608759202,
+    "genre": "Dance-Pop",
+    "mood": "Floating",
+    "duration": 207.0,
+    "page_url": "https://ncs.io/onandon",
     "instrumental_url": "",
-    "file": "ncs_Everything.orig.mp3",
+    "file": "ncs_onandon.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.181,
-  "created_at": "2026-12-16T03:48:10Z"
+  "final_duration": 49.54,
+  "created_at": "2026-12-16T07:25:20Z"
 }
