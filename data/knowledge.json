@@ -560,6 +560,39 @@
      "Naked Science"
     ]
    }
+  },
+  {
+   "ts": "2026-12-16T14:51:15Z",
+   "stats": {
+    "n": 79,
+    "title_len_median": 52,
+    "title_len_p10": 29,
+    "title_len_p90": 78,
+    "emoji_rate": 0.77,
+    "question_rate": 0.05,
+    "number_rate": 0.43,
+    "durations_median": 45,
+    "top_openers": [
+     "did",
+     "100",
+     "the",
+     "how",
+     "50",
+     "101",
+     "crazy",
+     "pixar"
+    ],
+    "top_channels": [
+     "Sleepy Science ",
+     "Sleepy Science Channel",
+     "List 25",
+     "Does It Hold Up?",
+     "101 Amazing Facts and 9 more",
+     "SciShow Kids",
+     "Pixar",
+     "BRIGHT SIDE"
+    ]
+   }
   }
  ],
  "titles": [
@@ -609,6 +642,7 @@
   "50 Geography Facts So Crazy They’ll Change How You See the World",
   "50 Science Facts that Will Shock You",
   "6 Amazing Scientific Facts of the Bible | Proof for God",
+  "85 Weird Facts | Random Facts You Didn’t Know",
   "90 Facts You Never Knew You Wanted to Know",
   "91 Unbelievable Facts That You’ll Never Forget!",
   "A 6-Year-Old Girl Predicted a CEO's Death-But Had No Idea He Was Her Real Dad! #drama #shortdrama",
@@ -645,7 +679,9 @@
   "Did You Know About This Hidden Patient In Outlast Whistleblower? #Shorts",
   "Did You Know Nintendo Episode 2 #shorts",
   "Did You Know Octopuses Have 3 Hearts? #Shorts",
+  "Did You Know Pokemon Vtuber Edition #shorts",
   "Did You Know This About Elephants? 🐘 #Shorts",
+  "Did You Know This About Red Dead Redemption 2 😱🖼️ #shorts #youtubeshorts #rdr2",
   "Did You Know This? 🤯 | WillTech Facts #3 #Shorts",
   "Did You Know This? 🤯 | WillTech Facts #4 #Shorts",
   "Did You Know This? 🤯 | WillTech Facts #5 #Shorts",
@@ -665,6 +701,8 @@
   "Did you Know? | Episode 2 | EcoTraining #shorts",
   "Did you know about your neighboring country BANGLADESH #Shorts #Facts @shorts",
   "Did you know cachalots sleep vertically? #shorts #fun #kids #didyouknow #cachalots #sleep #vertical",
+  "Did you know in ENCHANTED? #shorts",
+  "Did you know in GOOD WILL HUNTING? #shorts",
   "Did you know in I LOVE YOU, MAN? #shorts",
   "Did you know in JOKER? #shorts",
   "Did you know in THAT THING YOU DO!? #shorts",
@@ -791,33 +829,33 @@
  ],
  "stats": {
   "n": 79,
-  "title_len_median": 55,
-  "title_len_p10": 34,
+  "title_len_median": 52,
+  "title_len_p10": 29,
   "title_len_p90": 78,
   "emoji_rate": 0.77,
-  "question_rate": 0.04,
-  "number_rate": 0.44,
-  "durations_median": 30,
+  "question_rate": 0.05,
+  "number_rate": 0.43,
+  "durations_median": 45,
   "top_openers": [
    "did",
-   "the",
    "100",
+   "the",
    "how",
    "50",
    "101",
    "crazy",
-   "fun"
+   "pixar"
   ],
   "top_channels": [
-   "Sleepy Science Channel",
    "Sleepy Science ",
-   "SciShow Kids",
+   "Sleepy Science Channel",
    "List 25",
-   "Jude Boi",
-   "Did You Know ?",
-   "BRIGHT SIDE",
-   "Naked Science"
+   "Does It Hold Up?",
+   "101 Amazing Facts and 9 more",
+   "SciShow Kids",
+   "Pixar",
+   "BRIGHT SIDE"
   ]
  },
- "ts": "2026-12-15T13:52:41Z"
+ "ts": "2026-12-16T14:51:15Z"
 }

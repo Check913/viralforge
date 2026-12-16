@@ -683,7 +683,7 @@
       "channel": ""
     },
     "h_UtPitFnXc": {
-      "ts": 1797405216.428085,
+      "ts": 1797433468.367269,
       "note": "overlay check: ['cell-00'] | Resident Evil (2026): Mutated Virus Spreads in Silence—She Finds Out Her Wound Is No Ordinary Injury",
       "channel": ""
     },
@@ -703,7 +703,7 @@
       "channel": "Avengers.team6"
     },
     "uHBd_6oEFIQ": {
-      "ts": 1797318997.825588,
+      "ts": 1797434404.690769,
       "note": "footage check: REJECTED as slideshow/fake footage: alive_long_ratio=0.10 < 0.15 (no moving content) | Resident Evil (2026) Horror/Action Full Movie in English HD Facts & Updates | Austin Abrams",
       "channel": ""
     },
@@ -763,7 +763,7 @@
       "channel": ""
     },
     "QkChal5ttsc": {
-      "ts": 1797195129.551547,
+      "ts": 1797433747.429199,
       "note": "overlay check: ['cell-00', 'cell-01'] | He was the best fighter on the streets | Crime thriller movie in English",
       "channel": ""
     },
@@ -791,6 +791,11 @@
       "ts": 1797240753.448358,
       "note": "Is Zero A.D. accurate? 🏛️",
       "channel": "Inside Angel"
+    },
+    "L2NAh3CIdig": {
+      "ts": 1797434905.744332,
+      "note": "Avengers: Three Teams, One Shot!",
+      "channel": "Marvel Entertainment"
     }
   }
 }

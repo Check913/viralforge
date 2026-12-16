@@ -237,5 +237,19 @@
    "quotes": [],
    "source": "none"
   }
+ },
+ "avengers endgame encore": {
+  "ts": 1797434607.206605,
+  "data": {
+   "matches": 34,
+   "upvotes": 38,
+   "controversy": 0.0,
+   "moments": {},
+   "quotes": [
+    "Tickets for Avengers: Endgame Encore will go on sale tomorrow!",
+    "My bad, tickets for Avengers: Endgame Encore will go on sale Tuesday, not Monday"
+   ],
+   "source": "pullpush"
+  }
  }
 }
