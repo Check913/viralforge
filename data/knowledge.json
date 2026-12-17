@@ -593,6 +593,39 @@
      "BRIGHT SIDE"
     ]
    }
+  },
+  {
+   "ts": "2026-12-17T12:52:12Z",
+   "stats": {
+    "n": 79,
+    "title_len_median": 55,
+    "title_len_p10": 35,
+    "title_len_p90": 78,
+    "emoji_rate": 0.73,
+    "question_rate": 0.05,
+    "number_rate": 0.46,
+    "durations_median": 32,
+    "top_openers": [
+     "did",
+     "the",
+     "100",
+     "how",
+     "50",
+     "101",
+     "3",
+     "crazy"
+    ],
+    "top_channels": [
+     "Sleepy Science ",
+     "Sleepy Science Channel",
+     "List 25",
+     "Jude Boi",
+     "Didyouknow...?",
+     "SciShow Kids",
+     "Pixar",
+     "Did You Know ?"
+    ]
+   }
   }
  ],
  "titles": [
@@ -601,6 +634,7 @@
   "#Shorts​#HistoryFacts​#DidYouKnow​#ViralHistory​#IndiaHistoryShorts",
   "$1 vs $10,000 AI School Products!",
   "(Vertical)Did you miss me? | Intense fun games | CODM #shorts #shortslive #viral #verticallive",
+  "10 Microscopic Facts That Sound Fake (But Are True) 🔬 | Did You Know Science",
   "100 History Facts | These Historical Facts Will Leave You Speechless !!",
   "100 Incredibly Interesting Geography Facts",
   "100 Mind-Blowing Science Facts You Won’t Believe!",
@@ -677,6 +711,7 @@
   "Did You Know 3.0 (Official Video Edition)",
   "Did You Know 3.0 (Officially updated for 2012) HD",
   "Did You Know About This Hidden Patient In Outlast Whistleblower? #Shorts",
+  "Did You Know About This Outlast 2 Door Animation? #Shorts",
   "Did You Know Nintendo Episode 2 #shorts",
   "Did You Know Octopuses Have 3 Hearts? #Shorts",
   "Did You Know Pokemon Vtuber Edition #shorts",
@@ -689,9 +724,11 @@
   "Did You Know? #shorts #facts #youtube #interestingfacts #youtubeshorts",
   "Did You Know? / Shift Happens 2026",
   "Did You Know? An Octopus Has 3 Hearts!#shorts #viral #trending #trivia #facts ",
+  "Did You Know? Rocket Jump vs Pillars #shorts",
   "Did You Know? Science Videos For Kids | Highlights | Fun with a Purpose",
   "Did You Know? This Fact Will Blow Your Mind #shorts #USA",
   "Did You Know? | Episode 1 | EcoTraining #shorts",
+  "Did You Know? 🐙 Octopus Has 3 Hearts! 😱 | Amazing Facts",
   "Did You Know? 🐙 Octopus Has 3 Hearts! 😱 | Amazing Facts #shorts",
   "Did You Know??",
   "Did You know About These Secret Heretics In Outlast 2? #Shorts",
@@ -706,6 +743,7 @@
   "Did you know in I LOVE YOU, MAN? #shorts",
   "Did you know in JOKER? #shorts",
   "Did you know in THAT THING YOU DO!? #shorts",
+  "Did you know in THE ROOKIE? #shorts",
   "Did you know that the Chicken a Living Dinosaur? #Shorts #dinosaurs #evolution #trex",
   "Did you know this about Dolphins? #Shorts",
   "Did you know this about cabbage? #shorts",
@@ -717,6 +755,9 @@
   "Did you know you can chant your Hephasto? #shorts",
   "Did you know you dream every night? #shorts ",
   "Did you know-Almonds #delicious #shorts #healthy #diet #yummy #yummyfood #food #mouthwatering #nuts",
+  "Did you know...? Avengers: Doomsday could become the highest-grossing movie ever 💰🎬",
+  "Did you know...? Why SAURON couldn't control the DWARVES 💍",
+  "Did you know...? Why SAURON never feared that his RING would be destroyed 💍",
   "Did you know? #shorts",
   "Did you know? 🍌            #shorts ",
   "Diljit Dosanjh: Do You Know Lyric Video | Latest Punjabi Song",
@@ -829,33 +870,33 @@
  ],
  "stats": {
   "n": 79,
-  "title_len_median": 52,
-  "title_len_p10": 29,
+  "title_len_median": 55,
+  "title_len_p10": 35,
   "title_len_p90": 78,
-  "emoji_rate": 0.77,
+  "emoji_rate": 0.73,
   "question_rate": 0.05,
-  "number_rate": 0.43,
-  "durations_median": 45,
+  "number_rate": 0.46,
+  "durations_median": 32,
   "top_openers": [
    "did",
-   "100",
    "the",
+   "100",
    "how",
    "50",
    "101",
-   "crazy",
-   "pixar"
+   "3",
+   "crazy"
   ],
   "top_channels": [
    "Sleepy Science ",
    "Sleepy Science Channel",
    "List 25",
-   "Does It Hold Up?",
-   "101 Amazing Facts and 9 more",
+   "Jude Boi",
+   "Didyouknow...?",
    "SciShow Kids",
    "Pixar",
-   "BRIGHT SIDE"
+   "Did You Know ?"
   ]
  },
- "ts": "2026-12-16T14:51:15Z"
+ "ts": "2026-12-17T12:52:12Z"
 }

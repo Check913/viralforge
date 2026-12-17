@@ -1,32 +1,33 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/final_short.mp4",
-  "title": "Did they just find the way out of Backrooms Movie? 🚪",
-  "description": "Is this actually the exit? Follow them as they desperately search for a way out. Drop a comment and let us know. #shorts #backrooms #survival\n\nSource video: \"Backrooms Movie | A Full Length Feature Film\" (Digital Film Boss) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/final_short.mp4",
+  "title": "Spider Man Brand New Day: How did Peter survive four years later?",
+  "description": "See what changed for Peter four years later. Watch till the end to see his new life. Tell us your thoughts below! #shorts #SpiderMan #BrandNewDay\n\nSource video: \"Spider Man : Brand New Day | 2026 Full Movie\" (Neliplay Studio) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Backrooms Movie",
-    "Full Length Feature Film",
-    "Backrooms escape",
-    "finding the exit",
-    "horror movie scenes",
-    "scary movie moments",
-    "thriller films",
-    "Backrooms film",
-    "lost footage"
+    "Spider Man Brand New Day",
+    "Spider Man Brand New Day 2026",
+    "Peter Parker",
+    "Spider Man movie scene",
+    "Marvel movies",
+    "superhero edits",
+    "new Spider Man movie",
+    "Brand New Day full movie"
   ],
-  "comment": "Would you trust this exit or keep looking? 🚪",
+  "comment": "Team Peter living on his own or Team Peter asking for help?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=1jEdI2Vfwn8",
-  "source_title": "Backrooms Movie | A Full Length Feature Film",
-  "source_channel": "Digital Film Boss",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=ZhCwgcEZQL4",
+  "source_title": "Spider Man : Brand New Day | 2026 Full Movie",
+  "source_channel": "Neliplay Studio",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Backrooms Movie | A Full Length Feature Film",
+  "movie": "Spider Man : Brand New Day | 2026 Full Movie",
   "scene": {
     "engine": "montage",
-    "n_shots": 7,
+    "n_shots": 9,
     "roles": [
       "hook",
+      "scene",
+      "scene",
       "scene",
       "drop",
       "drop",
@@ -34,50 +35,49 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.46,
-    "card": "BACKROOMS",
+    "montage_total": 46.5,
+    "card": "SPIDER-MAN",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.46
+    "dur": 49.5
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 130.4,
-      "lag_s": 0.46,
-      "offset_s": 1.878,
+      "bpm": 120.0,
+      "lag_s": 0.5,
+      "offset_s": 1.442,
       "boundaries_moved": 7,
-      "n_cuts": 7,
+      "n_cuts": 9,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 12.5,
+      "pct_cuts_le80ms_beat": 40.0,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:fearlessfunk",
+    "key": "ncs:tspversace",
     "source": "ncs",
-    "slug": "FearlessFunk",
-    "title": "Fearless Funk",
+    "slug": "TSPVersace",
+    "title": "Versace",
     "artists": [
-      "DR MØB",
-      "Chris Linton"
+      "The Same Persons"
     ],
-    "ncs_downloads": 71625,
-    "spotify_plays": 12407500,
-    "genre": "Brazilian Phonk",
+    "ncs_downloads": 29244,
+    "spotify_plays": 9026926,
+    "genre": "House",
     "mood": "Dark",
-    "duration": 139.0,
-    "page_url": "https://ncs.io/FearlessFunk",
+    "duration": 152.0,
+    "page_url": "https://ncs.io/TSPVersace",
     "instrumental_url": "",
-    "file": "ncs_FearlessFunk.orig.mp3",
+    "file": "ncs_TSPVersace.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.46,
-  "created_at": "2026-12-17T11:30:35Z"
+  "final_duration": 49.5,
+  "created_at": "2026-12-17T13:11:54Z"
 }
