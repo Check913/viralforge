@@ -44,16 +44,14 @@
   }
  },
  "street fighter 2026": {
-  "ts": 1797113676.3116815,
+  "ts": 1797487895.5060656,
   "data": {
-   "matches": 21,
-   "upvotes": 34,
+   "matches": 0,
+   "upvotes": 0,
    "controversy": 0.0,
-   "moments": {
-    "opening": 1.0
-   },
+   "moments": {},
    "quotes": [],
-   "source": "pullpush"
+   "source": "none"
   }
  },
  "you can see everything 2026": {
