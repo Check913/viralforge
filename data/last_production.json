@@ -1,28 +1,27 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/final_short.mp4",
-  "title": "How does Ryu survive Bison fighting Blanka? ⚡",
-  "description": "The ultimate Street Fighter confrontation revealed! Watch how Ryu and Ken react to the danger. Drop a comment below and share your thoughts. #shorts #StreetFighter #ActionThriller\n\nSource video: \"Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts\" (Ali Explica) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/final_short.mp4",
+  "title": "Did they just find the way out of Backrooms Movie? 🚪",
+  "description": "Is this actually the exit? Follow them as they desperately search for a way out. Drop a comment and let us know. #shorts #backrooms #survival\n\nSource video: \"Backrooms Movie | A Full Length Feature Film\" (Digital Film Boss) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Street Fighter 2026",
-    "Street Fighter Full Movie",
-    "Action Thriller Movie",
-    "Martial Art Movie",
-    "Street Fighter Explain",
-    "Street Fighter Facts",
-    "Ryu and Ken",
-    "Bison and Blanka",
-    "Street Fighter Scene",
-    "Action Movie Clips"
+    "Backrooms Movie",
+    "Full Length Feature Film",
+    "Backrooms escape",
+    "finding the exit",
+    "horror movie scenes",
+    "scary movie moments",
+    "thriller films",
+    "Backrooms film",
+    "lost footage"
   ],
-  "comment": "Team Ryu or Team Bison in this ultimate martial arts showdown?",
+  "comment": "Would you trust this exit or keep looking? 🚪",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=U3O73QXrx7c",
-  "source_title": "Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts",
-  "source_channel": "Ali Explica",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=1jEdI2Vfwn8",
+  "source_title": "Backrooms Movie | A Full Length Feature Film",
+  "source_channel": "Digital Film Boss",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts",
+  "movie": "Backrooms Movie | A Full Length Feature Film",
   "scene": {
     "engine": "montage",
     "n_shots": 7,
@@ -35,49 +34,50 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.5,
-    "card": "STREET FIGHTER 2026",
+    "montage_total": 46.46,
+    "card": "BACKROOMS",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.5
+    "dur": 49.46
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 200.0,
-      "lag_s": 0.3,
-      "offset_s": 2.362,
-      "boundaries_moved": 3,
+      "bpm": 130.4,
+      "lag_s": 0.46,
+      "offset_s": 1.878,
+      "boundaries_moved": 7,
       "n_cuts": 7,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 87.5,
+      "pct_cuts_le80ms_beat": 12.5,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:invincible",
+    "key": "ncs:fearlessfunk",
     "source": "ncs",
-    "slug": "invincible",
-    "title": "Invincible",
+    "slug": "FearlessFunk",
+    "title": "Fearless Funk",
     "artists": [
-      "DEAF KEV"
+      "DR MØB",
+      "Chris Linton"
     ],
-    "ncs_downloads": 275639,
-    "spotify_plays": 130439184,
-    "genre": "Melodic Dubstep",
-    "mood": "Floating",
-    "duration": 280.0,
-    "page_url": "https://ncs.io/invincible",
+    "ncs_downloads": 71625,
+    "spotify_plays": 12407500,
+    "genre": "Brazilian Phonk",
+    "mood": "Dark",
+    "duration": 139.0,
+    "page_url": "https://ncs.io/FearlessFunk",
     "instrumental_url": "",
-    "file": "ncs_invincible.orig.mp3",
+    "file": "ncs_FearlessFunk.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.5,
-  "created_at": "2026-12-17T06:14:49Z"
+  "final_duration": 49.46,
+  "created_at": "2026-12-17T11:30:35Z"
 }
