@@ -1,33 +1,31 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/final_short.mp4",
-  "title": "Spider Man Brand New Day: How did Peter survive four years later?",
-  "description": "See what changed for Peter four years later. Watch till the end to see his new life. Tell us your thoughts below! #shorts #SpiderMan #BrandNewDay\n\nSource video: \"Spider Man : Brand New Day | 2026 Full Movie\" (Neliplay Studio) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/Itpikn__PY4/final_short.mp4",
+  "title": "Did the Michael Jackson phenomenon really start with just 10 concerts?",
+  "description": "Was this the real reason behind his global phenomenon? See how the massive announcement changed everything. Share your thoughts below. #shorts #michaeljackson #music\n\nSource video: \"Michael Jackson: Life, Death and Legacy (FULL MOVIE)\" (FREE MOVIES) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Spider Man Brand New Day",
-    "Spider Man Brand New Day 2026",
-    "Peter Parker",
-    "Spider Man movie scene",
-    "Marvel movies",
-    "superhero edits",
-    "new Spider Man movie",
-    "Brand New Day full movie"
+    "Michael Jackson Life Death and Legacy",
+    "global phenomenon",
+    "personal life",
+    "dietitian",
+    "concerts",
+    "music legend",
+    "pop star",
+    "entertainment history"
   ],
-  "comment": "Team Peter living on his own or Team Peter asking for help?",
+  "comment": "Were those 10 concerts doomed from the start or would it have been the greatest tour ever?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=ZhCwgcEZQL4",
-  "source_title": "Spider Man : Brand New Day | 2026 Full Movie",
-  "source_channel": "Neliplay Studio",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/Itpikn__PY4/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=Itpikn__PY4",
+  "source_title": "Michael Jackson: Life, Death and Legacy (FULL MOVIE)",
+  "source_channel": "FREE MOVIES",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Spider Man : Brand New Day | 2026 Full Movie",
+  "movie": "Michael Jackson: Life, Death and Legacy (FULL MOVIE)",
   "scene": {
     "engine": "montage",
-    "n_shots": 9,
+    "n_shots": 7,
     "roles": [
       "hook",
-      "scene",
-      "scene",
       "scene",
       "drop",
       "drop",
@@ -35,49 +33,49 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.5,
-    "card": "SPIDER-MAN",
+    "montage_total": 46.44,
+    "card": "MICHAEL JACKSON",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.5
+    "dur": 49.44
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/Itpikn__PY4/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 120.0,
-      "lag_s": 0.5,
-      "offset_s": 1.442,
-      "boundaries_moved": 7,
-      "n_cuts": 9,
-      "mean_err_halfbeat_ms": 0.0,
-      "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 40.0,
+      "bpm": 69.8,
+      "lag_s": 0.86,
+      "offset_s": 0.687,
+      "boundaries_moved": 4,
+      "n_cuts": 7,
+      "mean_err_halfbeat_ms": 97.1,
+      "pct_cuts_le80ms_halfbeat": 37.5,
+      "pct_cuts_le80ms_beat": 25.0,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:tspversace",
+    "key": "ncs:magnetic",
     "source": "ncs",
-    "slug": "TSPVersace",
-    "title": "Versace",
+    "slug": "Magnetic",
+    "title": "Magnetic",
     "artists": [
-      "The Same Persons"
+      "springs!"
     ],
-    "ncs_downloads": 29244,
-    "spotify_plays": 9026926,
-    "genre": "House",
-    "mood": "Dark",
-    "duration": 152.0,
-    "page_url": "https://ncs.io/TSPVersace",
+    "ncs_downloads": 42599,
+    "spotify_plays": 610229,
+    "genre": "Pluggnb",
+    "mood": "Dreamy",
+    "duration": 123.0,
+    "page_url": "https://ncs.io/Magnetic",
     "instrumental_url": "",
-    "file": "ncs_TSPVersace.orig.mp3",
+    "file": "ncs_Magnetic.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.5,
-  "created_at": "2026-12-17T13:11:54Z"
+  "final_duration": 49.44,
+  "created_at": "2026-12-17T17:16:13Z"
 }
