@@ -1,26 +1,28 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/1pzFUDp6ZN0/final_short.mp4",
-  "title": "Did Is Zero A.D. get this location right?",
-  "description": "Was this filming location actually scripted correctly? Discover how the crew adapted. Tell us your thoughts below! #shorts #theologians #zeroad\n\nSource video: \"Is Zero A.D.: The Birth Of Christ Scripturally Accurate? | Theologians React | In Theaters Dec 11\" (Inside Angel) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/final_short.mp4",
+  "title": "Backrooms Movie moment gets way too weird 🚪",
+  "description": "What is going on in this weird room?\n\nThey try to figure out what to do next while filming.\n\nDrop a comment below!\n\n#shorts #backrooms #foundfootage\n\nSource video: \"Backrooms Movie | A Full Length Feature Film\" (Digital Film Boss) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Is Zero A.D.",
-    "The Birth Of Christ",
-    "Theologians React",
-    "movie location",
-    "scriptural accuracy",
-    "film set",
-    "movie behind the scenes",
-    "casting choice"
+    "Backrooms Movie",
+    "Full Length Feature Film",
+    "found footage horror",
+    "backrooms creepy",
+    "scary rooms",
+    "weird footage",
+    "internet mystery",
+    "strange encounter",
+    "horror movie scenes",
+    "backrooms lore"
   ],
-  "comment": "Team accurate history or team creative license?",
+  "comment": "Would you keep filming or run out of the room immediately? 🏃‍♂️",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/1pzFUDp6ZN0/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=1pzFUDp6ZN0",
-  "source_title": "Is Zero A.D.: The Birth Of Christ Scripturally Accurate? | Theologians React | In Theaters Dec 11",
-  "source_channel": "Inside Angel",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=1jEdI2Vfwn8",
+  "source_title": "Backrooms Movie | A Full Length Feature Film",
+  "source_channel": "Digital Film Boss",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Is Zero A.D.: The Birth Of Christ Scripturally Accurate? | Theologians React | In Theaters Dec 11",
+  "movie": "Backrooms Movie | A Full Length Feature Film",
   "scene": {
     "engine": "montage",
     "n_shots": 7,
@@ -33,50 +35,49 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.4,
-    "card": "ZERO A.D.",
+    "montage_total": 46.42,
+    "card": "BACKROOMS MOVIE",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.4
+    "dur": 49.42
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/1pzFUDp6ZN0/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 93.7,
-      "lag_s": 0.64,
-      "offset_s": 0.398,
-      "boundaries_moved": 5,
+      "bpm": 136.4,
+      "lag_s": 0.44,
+      "offset_s": 0.603,
+      "boundaries_moved": 7,
       "n_cuts": 7,
-      "mean_err_halfbeat_ms": 36.6,
-      "pct_cuts_le80ms_halfbeat": 75.0,
-      "pct_cuts_le80ms_beat": 50.0,
+      "mean_err_halfbeat_ms": 0.0,
+      "pct_cuts_le80ms_halfbeat": 100.0,
+      "pct_cuts_le80ms_beat": 87.5,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:jandro",
+    "key": "ncs:underground",
     "source": "ncs",
-    "slug": "jandro",
-    "title": "jandro",
+    "slug": "underground",
+    "title": "UNDERGROUND",
     "artists": [
-      "Sace",
-      "defyer"
+      "Julian"
     ],
-    "ncs_downloads": 2417,
-    "spotify_plays": 178983,
-    "genre": "UK House",
-    "mood": "Dark",
-    "duration": 143.0,
-    "page_url": "https://ncs.io/jandro",
+    "ncs_downloads": 1285,
+    "spotify_plays": 0,
+    "genre": "Melodic House",
+    "mood": "Dreamy",
+    "duration": 189.0,
+    "page_url": "https://ncs.io/underground",
     "instrumental_url": "",
-    "file": "ncs_jandro.orig.mp3",
+    "file": "ncs_underground.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.4,
-  "created_at": "2026-12-18T07:57:25Z"
+  "final_duration": 49.42,
+  "created_at": "2026-12-18T08:35:24Z"
 }
