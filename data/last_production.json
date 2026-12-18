@@ -1,28 +1,27 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/final_short.mp4",
-  "title": "Backrooms Movie moment gets way too weird 🚪",
-  "description": "What is going on in this weird room?\n\nThey try to figure out what to do next while filming.\n\nDrop a comment below!\n\n#shorts #backrooms #foundfootage\n\nSource video: \"Backrooms Movie | A Full Length Feature Film\" (Digital Film Boss) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/final_short.mp4",
+  "title": "Did Spider Man: Brand New Day just change everything? 🕷️",
+  "description": "Can you spot the biggest detail in this Spider-Man: Brand New Day scene?\nWatch the scene carefully until the final seconds reveal it.\nFollow for more movie scenes.\n#shorts #SpiderMan #BrandNewDay\n\nSource video: \"Spider Man : Brand New Day | 2026 Full Movie\" () - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Backrooms Movie",
-    "Full Length Feature Film",
-    "found footage horror",
-    "backrooms creepy",
-    "scary rooms",
-    "weird footage",
-    "internet mystery",
-    "strange encounter",
-    "horror movie scenes",
-    "backrooms lore"
+    "Spider Man Brand New Day",
+    "Spider Man 2026 Full Movie",
+    "Spider Man Brand New Day scene",
+    "Spider Man Brand New Day clip",
+    "Brand New Day movie",
+    "Spider Man 2026 movie",
+    "Spider Man scene edit",
+    "Brand New Day 2026",
+    "new Spider Man movie"
   ],
-  "comment": "Would you keep filming or run out of the room immediately? 🏃‍♂️",
+  "comment": "Is this Spider-Man: Brand New Day scene a 10/10 or a 1/10? 🕷️",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=1jEdI2Vfwn8",
-  "source_title": "Backrooms Movie | A Full Length Feature Film",
-  "source_channel": "Digital Film Boss",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=ZhCwgcEZQL4",
+  "source_title": "Spider Man : Brand New Day | 2026 Full Movie",
+  "source_channel": "",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Backrooms Movie | A Full Length Feature Film",
+  "movie": "Spider Man : Brand New Day | 2026 Full Movie",
   "scene": {
     "engine": "montage",
     "n_shots": 7,
@@ -35,49 +34,49 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.42,
-    "card": "BACKROOMS MOVIE",
+    "montage_total": 46.48,
+    "card": "SPIDER-MAN",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.42
+    "dur": 49.48
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 136.4,
-      "lag_s": 0.44,
-      "offset_s": 0.603,
-      "boundaries_moved": 7,
+      "bpm": 107.1,
+      "lag_s": 0.56,
+      "offset_s": 0.946,
+      "boundaries_moved": 4,
       "n_cuts": 7,
-      "mean_err_halfbeat_ms": 0.0,
-      "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 87.5,
+      "mean_err_halfbeat_ms": 16.6,
+      "pct_cuts_le80ms_halfbeat": 87.5,
+      "pct_cuts_le80ms_beat": 62.5,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:underground",
+    "key": "ncs:controlcxsmpx",
     "source": "ncs",
-    "slug": "underground",
-    "title": "UNDERGROUND",
+    "slug": "controlcxsmpx",
+    "title": "control",
     "artists": [
-      "Julian"
+      "CXSMPX"
     ],
-    "ncs_downloads": 1285,
+    "ncs_downloads": 1167,
     "spotify_plays": 0,
-    "genre": "Melodic House",
+    "genre": "Lofi House",
     "mood": "Dreamy",
-    "duration": 189.0,
-    "page_url": "https://ncs.io/underground",
+    "duration": 221.0,
+    "page_url": "https://ncs.io/controlcxsmpx",
     "instrumental_url": "",
-    "file": "ncs_underground.orig.mp3",
+    "file": "ncs_controlcxsmpx.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.42,
-  "created_at": "2026-12-18T08:35:24Z"
+  "final_duration": 49.48,
+  "created_at": "2026-12-18T14:51:25Z"
 }

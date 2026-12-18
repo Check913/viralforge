@@ -626,12 +626,46 @@
      "Did You Know ?"
     ]
    }
+  },
+  {
+   "ts": "2026-12-18T14:23:43Z",
+   "stats": {
+    "n": 80,
+    "title_len_median": 58,
+    "title_len_p10": 37,
+    "title_len_p90": 83,
+    "emoji_rate": 0.74,
+    "question_rate": 0.05,
+    "number_rate": 0.46,
+    "durations_median": 35,
+    "top_openers": [
+     "did",
+     "the",
+     "100",
+     "how",
+     "101",
+     "3",
+     "crazy",
+     "fun"
+    ],
+    "top_channels": [
+     "Sleepy Science ",
+     "Sleepy Science Channel",
+     "List 25",
+     "SciShow Kids",
+     "Didyouknow...?",
+     "Did You Know ?",
+     "BRIGHT SIDE",
+     "Naked Science"
+    ]
+   }
   }
  ],
  "titles": [
   "#Shorts #Facts#CuriosityFacts#ScienceFacts #DidYouKnow #Octopus#Heart#Honey",
   "#Shorts Did you know? In The Lorax,",
   "#Shorts​#HistoryFacts​#DidYouKnow​#ViralHistory​#IndiaHistoryShorts",
+  "#Unknown facts#AmazingFacts #ScienceFacts  #InterestingFacts #HindiFacts #DidYouKnow #Shorts",
   "$1 vs $10,000 AI School Products!",
   "(Vertical)Did you miss me? | Intense fun games | CODM #shorts #shortslive #viral #verticallive",
   "10 Microscopic Facts That Sound Fake (But Are True) 🔬 | Did You Know Science",
@@ -676,6 +710,7 @@
   "50 Geography Facts So Crazy They’ll Change How You See the World",
   "50 Science Facts that Will Shock You",
   "6 Amazing Scientific Facts of the Bible | Proof for God",
+  "7 UNREAL Facts About Human Body🤯| Only 0.1% Know this Secret | Prashant Kirad",
   "85 Weird Facts | Random Facts You Didn’t Know",
   "90 Facts You Never Knew You Wanted to Know",
   "91 Unbelievable Facts That You’ll Never Forget!",
@@ -687,6 +722,7 @@
   "A VERY soft spoken British man tells you interesting space facts while you sleep",
   "Ajeeb Science Facts #Shorts",
   "Alex & Sierra - Little Do You Know (Lyrics)",
+  "Amazing Facts You Didn't Know! #Facts #DidYouKnow #Shorts",
   "Animal Facts YOU Didn’t Know!",
   "Assistant Slaps Me 5 Times, Husband Funds His Mistress! I Revoke My Patent & Make Him Beg!",
   "BARBIE Fun facts??   #didyouknow #shorts",
@@ -756,6 +792,7 @@
   "Did you know you dream every night? #shorts ",
   "Did you know-Almonds #delicious #shorts #healthy #diet #yummy #yummyfood #food #mouthwatering #nuts",
   "Did you know...? Avengers: Doomsday could become the highest-grossing movie ever 💰🎬",
+  "Did you know...? Dune: Part Three is the LOWEST-RATED film of the trilogy 🏜️📉",
   "Did you know...? Why SAURON couldn't control the DWARVES 💍",
   "Did you know...? Why SAURON never feared that his RING would be destroyed 💍",
   "Did you know? #shorts",
@@ -866,37 +903,38 @@
   "【ENG DUB】Sent to Kill Hades' Son—She Fell for Him in a Deadly School Trap!",
   "🌍 Interesting Facts About Our World | Did You Know? #Shorts",
   "🐙 Did You Know? Octopus Has 3 Hearts! 😱 | Amazing Ocean Facts #Shorts",
+  "🦖 Did You Know These 3 Amazing Stegosaurus Facts? | Dinosaur Facts for Kids #Shorts",
   "🧠 How Well Do You Know Animals? 🦁🦓✅ General Knowledge Trivia Quiz"
  ],
  "stats": {
-  "n": 79,
-  "title_len_median": 55,
-  "title_len_p10": 35,
-  "title_len_p90": 78,
-  "emoji_rate": 0.73,
+  "n": 80,
+  "title_len_median": 58,
+  "title_len_p10": 37,
+  "title_len_p90": 83,
+  "emoji_rate": 0.74,
   "question_rate": 0.05,
   "number_rate": 0.46,
-  "durations_median": 32,
+  "durations_median": 35,
   "top_openers": [
    "did",
    "the",
    "100",
    "how",
-   "50",
    "101",
    "3",
-   "crazy"
+   "crazy",
+   "fun"
   ],
   "top_channels": [
    "Sleepy Science ",
    "Sleepy Science Channel",
    "List 25",
-   "Jude Boi",
-   "Didyouknow...?",
    "SciShow Kids",
-   "Pixar",
-   "Did You Know ?"
+   "Didyouknow...?",
+   "Did You Know ?",
+   "BRIGHT SIDE",
+   "Naked Science"
   ]
  },
- "ts": "2026-12-17T12:52:12Z"
+ "ts": "2026-12-18T14:23:43Z"
 }
