@@ -1,31 +1,36 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/final_short.mp4",
-  "title": "Street Fighter 2026: Why does this secret fighting style matter?",
-  "description": "Discover the hidden truth behind the iconic martial arts in Street Fighter. Drop a comment and tell us what you think! #shorts #StreetFighter #Action\n\nSource video: \"Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts\" (Ali Explica) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/final_short.mp4",
+  "title": "How You Can See Everything 2026 changes Elizabeth Holmes 🤫",
+  "description": "How does life change when the entire world knows your name for the wrong reasons?\n\nWatch how Theranos operated differently.\n\nTell us your thoughts below.\n#shorts #elizabethholmes #documentary\n\nSource video: \"You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary\" (Black Frames) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Street Fighter 2026",
-    "Street Fighter Full Movie",
-    "Action Thriller",
-    "Martial Art Movie",
-    "Street Fighter Explain",
-    "Street Fighter Facts",
-    "fighting style",
-    "action movie facts"
+    "You Can See Everything 2026 Full Movie",
+    "Elizabeth Holmes",
+    "Nathan Fielder",
+    "Theranos documentary",
+    "You Can See Everything documentary",
+    "Elizabeth Holmes story",
+    "corporate scandal",
+    "business documentaries",
+    "true crime documentaries"
   ],
-  "comment": "Are you Team Geil or Team classic fighters?",
+  "comment": "Team Elizabeth Holmes or Team Skeptics? 🧐",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=U3O73QXrx7c",
-  "source_title": "Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts",
-  "source_channel": "Ali Explica",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=WdMG3ZIYVwE",
+  "source_title": "You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary",
+  "source_channel": "Black Frames",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts",
+  "movie": "You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary",
   "scene": {
     "engine": "montage",
-    "n_shots": 7,
+    "n_shots": 11,
     "roles": [
       "hook",
+      "scene",
+      "scene",
+      "scene",
+      "scene",
       "scene",
       "drop",
       "drop",
@@ -33,49 +38,35 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.54,
-    "card": "STREET FIGHTER 2026",
+    "montage_total": 46.2,
+    "card": "ELIZABETH HOLMES",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.54
+    "dur": 49.2
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 115.4,
-      "lag_s": 0.52,
-      "offset_s": 0.366,
+      "bpm": 200.0,
+      "lag_s": 0.3,
+      "offset_s": 1.5,
       "boundaries_moved": 7,
-      "n_cuts": 7,
+      "n_cuts": 11,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 50.0,
+      "pct_cuts_le80ms_beat": 58.3,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:whycouldntyoustay",
-    "source": "ncs",
-    "slug": "whycouldntyoustay",
-    "title": "why couldn't you stay",
-    "artists": [
-      "vinter"
-    ],
-    "ncs_downloads": 315,
-    "spotify_plays": 0,
-    "genre": "Electro House",
-    "mood": "Dreamy",
-    "duration": 174.0,
-    "page_url": "https://ncs.io/whycouldntyoustay",
-    "instrumental_url": "",
-    "file": "ncs_whycouldntyoustay.orig.mp3",
-    "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
+    "source": "built-in synth",
+    "title": "Deep Storyteller"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.54,
-  "created_at": "2026-12-19T10:56:53Z"
+  "final_duration": 49.2,
+  "created_at": "2026-12-19T15:46:57Z"
 }
