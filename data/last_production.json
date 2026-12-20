@@ -1,36 +1,31 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/0bgRGwVbDNU/final_short.mp4",
-  "title": "Clayface identity: How much of you remains?",
-  "description": "What exactly remains of the person you used to be in Clayface (2026)? Watch to hear the chilling question asked in this DC horror thriller scene. Drop a comment and share your thoughts. #shorts #clayface #horror\n\nSource video: \"Clayface (2026) Full Movie | Tom Rhys Harries | DC Horror Thriller\" (Black Frames) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/KTwyc3tbBk4/final_short.mp4",
+  "title": "Did Resident Evil (2026) really let Brian escape?",
+  "description": "Did Bryan actually survive the nightmare? Uncovering the final battle story twist. Drop your theory below! #shorts #ResidentEvil #AustinAbrams\n\nSource video: \"Resident Evil (2026) Movie  | Austin Abrams Zach Cherry | Final Battle, Story of Bryan Analysis\" (Cara Films) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Clayface 2026",
-    "Tom Rhys Harries",
-    "DC Horror Thriller",
-    "Clayface full movie",
-    "horror thriller movie",
-    "DC horror",
-    "movie scenes",
-    "thriller clips"
+    "Resident Evil 2026 movie",
+    "Austin Abrams",
+    "Zach Cherry",
+    "Bryan final battle",
+    "Resident Evil ending explained",
+    "horror movie analysis",
+    "movie scene",
+    "action thriller"
   ],
-  "comment": "Would you still recognize yourself after losing your identity?",
+  "comment": "Team Brian escape or team total doom? 🧟",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/0bgRGwVbDNU/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=0bgRGwVbDNU",
-  "source_title": "Clayface (2026) Full Movie | Tom Rhys Harries | DC Horror Thriller",
-  "source_channel": "Black Frames",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/KTwyc3tbBk4/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=KTwyc3tbBk4",
+  "source_title": "Resident Evil (2026) Movie  | Austin Abrams Zach Cherry | Final Battle, Story of Bryan Analysis",
+  "source_channel": "Cara Films",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Clayface (2026) Full Movie | Tom Rhys Harries | DC Horror Thriller",
+  "movie": "Resident Evil (2026) Movie  | Austin Abrams Zach Cherry | Final Battle, Story of Bryan Analysis",
   "scene": {
     "engine": "montage",
-    "n_shots": 13,
+    "n_shots": 8,
     "roles": [
       "hook",
-      "scene",
-      "scene",
-      "scene",
-      "scene",
-      "scene",
       "scene",
       "scene",
       "drop",
@@ -40,25 +35,25 @@
       "drop"
     ],
     "montage_total": 46.5,
-    "card": "CLAYFACE 2026",
+    "card": "RESIDENT EVIL 2026",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
     "dur": 49.5
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/0bgRGwVbDNU/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/KTwyc3tbBk4/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
       "bpm": 200.0,
       "lag_s": 0.3,
       "offset_s": 1.5,
-      "boundaries_moved": 9,
-      "n_cuts": 13,
+      "boundaries_moved": 4,
+      "n_cuts": 8,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 71.4,
+      "pct_cuts_le80ms_beat": 77.8,
       "free_running": false
     },
     "words": 0
@@ -69,5 +64,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 49.5,
-  "created_at": "2026-12-20T01:47:51Z"
+  "created_at": "2026-12-20T02:20:58Z"
 }

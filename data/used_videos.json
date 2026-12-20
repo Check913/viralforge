@@ -683,7 +683,7 @@
       "channel": ""
     },
     "h_UtPitFnXc": {
-      "ts": 1797670586.185673,
+      "ts": 1797731953.748215,
       "note": "overlay check: ['cell-00'] | Resident Evil (2026): Mutated Virus Spreads in Silence—She Finds Out Her Wound Is No Ordinary Injury",
       "channel": ""
     },
@@ -703,7 +703,7 @@
       "channel": "Avengers.team6"
     },
     "uHBd_6oEFIQ": {
-      "ts": 1797604527.363102,
+      "ts": 1797732703.005303,
       "note": "footage check: REJECTED as slideshow/fake footage: alive_long_ratio=0.10 < 0.15 (no moving content) | Resident Evil (2026) Horror/Action Full Movie in English HD Facts & Updates | Austin Abrams",
       "channel": ""
     },
@@ -821,6 +821,11 @@
       "ts": 1797731270.915233,
       "note": "Clayface identity: How much of you remains?",
       "channel": "Black Frames"
+    },
+    "KTwyc3tbBk4": {
+      "ts": 1797733257.4454,
+      "note": "Did Resident Evil (2026) really let Brian escape?",
+      "channel": "Cara Films"
     }
   }
 }
