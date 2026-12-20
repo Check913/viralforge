@@ -1,32 +1,32 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/pF6ke8X1deE/final_short.mp4",
-  "title": "Why Moana 2026 Full Movie changes everything 🌊",
-  "description": "Discover the true meaning behind the new journey. Watch until the end for the shocking realization. Comment your thoughts below!\n#shorts #moana #dwaynejohnson\n\nSource video: \"Moana 2026 Full Movie | Dwayne Johnson | Moana 3 Movie Facts And Explain\" (ANIL LOHRA) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/final_short.mp4",
+  "title": "Did Spider Man : Brand New Day change everything?",
+  "description": "Was this the biggest consequence in the entire franchise? Watch until the end to see what actually happened. Drop your thoughts below.\n\n#shorts #spiderman #brandnewday\n\nSource video: \"Spider Man : Brand New Day\" (Neliplay Originals) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Moana 2026 Full Movie",
-    "Dwayne Johnson",
-    "Moana 3 Movie Facts",
-    "Moana movie facts",
-    "Moana explain",
-    "Disney movie facts",
-    "movie explanation",
-    "Moana 2026",
-    "Dwayne Johnson movies"
+    "Spider Man : Brand New Day",
+    "solo Spider Man films",
+    "No way home",
+    "movie consequences",
+    "Marvel universe",
+    "superhero films",
+    "cinematic universe",
+    "film analysis"
   ],
-  "comment": "Are you team Moana or team Dwayne Johnson in this new epic adventure? 🌊",
+  "comment": "Team No Way Home or Team Brand New Day? 🕷️",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/pF6ke8X1deE/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=pF6ke8X1deE",
-  "source_title": "Moana 2026 Full Movie | Dwayne Johnson | Moana 3 Movie Facts And Explain",
-  "source_channel": "ANIL LOHRA",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=ZhCwgcEZQL4",
+  "source_title": "Spider Man : Brand New Day",
+  "source_channel": "Neliplay Originals",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Moana 2026 Full Movie | Dwayne Johnson | Moana 3 Movie Facts And Explain",
+  "movie": "Spider Man : Brand New Day",
   "scene": {
     "engine": "montage",
-    "n_shots": 8,
+    "n_shots": 9,
     "roles": [
       "hook",
+      "scene",
       "scene",
       "scene",
       "drop",
@@ -36,14 +36,14 @@
       "drop"
     ],
     "montage_total": 46.5,
-    "card": "MOANA 2026",
+    "card": "SPIDER-MAN: BRAND NEW",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
     "dur": 49.5
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/pF6ke8X1deE/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
@@ -51,10 +51,10 @@
       "lag_s": 0.3,
       "offset_s": 1.5,
       "boundaries_moved": 4,
-      "n_cuts": 8,
+      "n_cuts": 9,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 77.8,
+      "pct_cuts_le80ms_beat": 70.0,
       "free_running": false
     },
     "words": 0
@@ -65,5 +65,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 49.5,
-  "created_at": "2026-12-20T07:28:30Z"
+  "created_at": "2026-12-20T08:26:02Z"
 }
