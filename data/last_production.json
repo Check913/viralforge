@@ -1,26 +1,27 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/KTwyc3tbBk4/final_short.mp4",
-  "title": "Did Resident Evil (2026) really let Brian escape?",
-  "description": "Did Bryan actually survive the nightmare? Uncovering the final battle story twist. Drop your theory below! #shorts #ResidentEvil #AustinAbrams\n\nSource video: \"Resident Evil (2026) Movie  | Austin Abrams Zach Cherry | Final Battle, Story of Bryan Analysis\" (Cara Films) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/pF6ke8X1deE/final_short.mp4",
+  "title": "Why Moana 2026 Full Movie changes everything 🌊",
+  "description": "Discover the true meaning behind the new journey. Watch until the end for the shocking realization. Comment your thoughts below!\n#shorts #moana #dwaynejohnson\n\nSource video: \"Moana 2026 Full Movie | Dwayne Johnson | Moana 3 Movie Facts And Explain\" (ANIL LOHRA) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Resident Evil 2026 movie",
-    "Austin Abrams",
-    "Zach Cherry",
-    "Bryan final battle",
-    "Resident Evil ending explained",
-    "horror movie analysis",
-    "movie scene",
-    "action thriller"
+    "Moana 2026 Full Movie",
+    "Dwayne Johnson",
+    "Moana 3 Movie Facts",
+    "Moana movie facts",
+    "Moana explain",
+    "Disney movie facts",
+    "movie explanation",
+    "Moana 2026",
+    "Dwayne Johnson movies"
   ],
-  "comment": "Team Brian escape or team total doom? 🧟",
+  "comment": "Are you team Moana or team Dwayne Johnson in this new epic adventure? 🌊",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/KTwyc3tbBk4/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=KTwyc3tbBk4",
-  "source_title": "Resident Evil (2026) Movie  | Austin Abrams Zach Cherry | Final Battle, Story of Bryan Analysis",
-  "source_channel": "Cara Films",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/pF6ke8X1deE/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=pF6ke8X1deE",
+  "source_title": "Moana 2026 Full Movie | Dwayne Johnson | Moana 3 Movie Facts And Explain",
+  "source_channel": "ANIL LOHRA",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Resident Evil (2026) Movie  | Austin Abrams Zach Cherry | Final Battle, Story of Bryan Analysis",
+  "movie": "Moana 2026 Full Movie | Dwayne Johnson | Moana 3 Movie Facts And Explain",
   "scene": {
     "engine": "montage",
     "n_shots": 8,
@@ -35,14 +36,14 @@
       "drop"
     ],
     "montage_total": 46.5,
-    "card": "RESIDENT EVIL 2026",
+    "card": "MOANA 2026",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
     "dur": 49.5
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/KTwyc3tbBk4/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/pF6ke8X1deE/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
@@ -64,5 +65,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 49.5,
-  "created_at": "2026-12-20T02:20:58Z"
+  "created_at": "2026-12-20T07:28:30Z"
 }

@@ -692,6 +692,39 @@
      "Naked Science"
     ]
    }
+  },
+  {
+   "ts": "2026-12-20T07:05:17Z",
+   "stats": {
+    "n": 79,
+    "title_len_median": 54,
+    "title_len_p10": 35,
+    "title_len_p90": 75,
+    "emoji_rate": 0.75,
+    "question_rate": 0.04,
+    "number_rate": 0.42,
+    "durations_median": 45,
+    "top_openers": [
+     "did",
+     "the",
+     "100",
+     "how",
+     "50",
+     "101",
+     "3",
+     "crazy"
+    ],
+    "top_channels": [
+     "Sleepy Science ",
+     "Sleepy Science Channel",
+     "List 25",
+     "Jude Boi",
+     "101 Amazing Facts and 9 more",
+     "SciShow Kids",
+     "Did You Know ?",
+     "BRIGHT SIDE"
+    ]
+   }
   }
  ],
  "titles": [
@@ -815,6 +848,7 @@
   "Did you know in THAT THING YOU DO!? #shorts",
   "Did you know in THE ROOKIE? #shorts",
   "Did you know that the Chicken a Living Dinosaur? #Shorts #dinosaurs #evolution #trex",
+  "Did you know this Space Marine Trivia? #shorts",
   "Did you know this about Dolphins? #Shorts",
   "Did you know this about cabbage? #shorts",
   "Did you know this about the flamingo?! #fun #shorts #kids #flamingoes #didyouknow",
@@ -832,6 +866,7 @@
   "Did you know...? Why SAURON never feared that his RING would be destroyed 💍",
   "Did you know? #shorts",
   "Did you know? 🍌            #shorts ",
+  "Did you know?#facts #shorts",
   "Diljit Dosanjh: Do You Know Lyric Video | Latest Punjabi Song",
   "Do You Know Housefull 2 Full Video Song (official ) Akshay Kumar, Asin",
   "Do You Know who You Are? | Bob Proctor",
@@ -944,33 +979,33 @@
  ],
  "stats": {
   "n": 79,
-  "title_len_median": 57,
-  "title_len_p10": 37,
-  "title_len_p90": 82,
-  "emoji_rate": 0.77,
-  "question_rate": 0.03,
-  "number_rate": 0.43,
-  "durations_median": 37,
+  "title_len_median": 54,
+  "title_len_p10": 35,
+  "title_len_p90": 75,
+  "emoji_rate": 0.75,
+  "question_rate": 0.04,
+  "number_rate": 0.42,
+  "durations_median": 45,
   "top_openers": [
    "did",
    "the",
    "100",
    "how",
-   "pentatonix",
    "50",
    "101",
-   "3"
+   "3",
+   "crazy"
   ],
   "top_channels": [
    "Sleepy Science ",
    "Sleepy Science Channel",
    "List 25",
+   "Jude Boi",
+   "101 Amazing Facts and 9 more",
    "SciShow Kids",
-   "Pixar",
    "Did You Know ?",
-   "BRIGHT SIDE",
-   "Naked Science"
+   "BRIGHT SIDE"
   ]
  },
- "ts": "2026-12-19T10:40:45Z"
+ "ts": "2026-12-20T07:05:17Z"
 }
