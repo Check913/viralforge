@@ -683,7 +683,7 @@
       "channel": ""
     },
     "h_UtPitFnXc": {
-      "ts": 1797821704.46697,
+      "ts": 1797868678.931282,
       "note": "overlay check: ['cell-00'] | Resident Evil (2026): Mutated Virus Spreads in Silence—She Finds Out Her Wound Is No Ordinary Injury",
       "channel": ""
     },
@@ -703,7 +703,7 @@
       "channel": "Avengers.team6"
     },
     "uHBd_6oEFIQ": {
-      "ts": 1797732703.005303,
+      "ts": 1797868820.987049,
       "note": "footage check: REJECTED as slideshow/fake footage: alive_long_ratio=0.10 < 0.15 (no moving content) | Resident Evil (2026) Horror/Action Full Movie in English HD Facts & Updates | Austin Abrams",
       "channel": ""
     },
@@ -838,7 +838,7 @@
       "channel": ""
     },
     "Dj0l04Qd2Qc": {
-      "ts": 1797821330.982832,
+      "ts": 1797866589.915815,
       "note": "overlay check: ['cell-20', 'bottom-strip'] | AVENGERS: DOOMSDAY WORLD PREMIERE RED CARPET",
       "channel": ""
     },
@@ -856,6 +856,11 @@
       "ts": 1797848101.216541,
       "note": "DISCLOSURE DAY: The Lies End?",
       "channel": "Universal Pictures UK"
+    },
+    "OGO4Mqvo3jI": {
+      "ts": 1797869305.679876,
+      "note": "Clayface: Human Trials?!",
+      "channel": "DC"
     }
   }
 }
