@@ -683,7 +683,7 @@
       "channel": ""
     },
     "h_UtPitFnXc": {
-      "ts": 1797731953.748215,
+      "ts": 1797821704.46697,
       "note": "overlay check: ['cell-00'] | Resident Evil (2026): Mutated Virus Spreads in Silence—She Finds Out Her Wound Is No Ordinary Injury",
       "channel": ""
     },
@@ -763,7 +763,7 @@
       "channel": ""
     },
     "QkChal5ttsc": {
-      "ts": 1797579820.562696,
+      "ts": 1797822196.755894,
       "note": "overlay check: ['cell-00', 'cell-01'] | He was the best fighter on the streets | Crime thriller movie in English",
       "channel": ""
     },
@@ -836,6 +836,16 @@
       "ts": 1797754364.346243,
       "note": "dialogue gate: audio sans dialogue: 335 mot(s) / 1950s = 0.17 mot/s (seuil 0.35) - upload fabrique/boucle | No Escape (A Backrooms Film)",
       "channel": ""
+    },
+    "Dj0l04Qd2Qc": {
+      "ts": 1797821330.982832,
+      "note": "overlay check: ['cell-20', 'bottom-strip'] | AVENGERS: DOOMSDAY WORLD PREMIERE RED CARPET",
+      "channel": ""
+    },
+    "67-NVFrxQDA": {
+      "ts": 1797822673.781777,
+      "note": "Did they just find an alien in Project Hail Mary?",
+      "channel": "JoBlo Movie Clips"
     }
   }
 }
