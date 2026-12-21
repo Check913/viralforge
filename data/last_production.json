@@ -1,33 +1,28 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/OGO4Mqvo3jI/final_short.mp4",
-  "title": "Clayface: Human Trials?!",
-  "description": "He's back. But this time, he's testing a new form. 🤯 Watch him transform!\n\nSource video: \"Clayface | Official Trailer\" (DC) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/pKuokpDLYuo/final_short.mp4",
+  "title": "Did you spot the E.T. cameo in MINIONS & MONSTERS? 👽",
+  "description": "Spot the secret movie cameo hidden in plain sight. Watch until the exact moment E.T. appears. Drop a comment below! #shorts #minions #movieclips\n\nSource video: \"Gru Cameo Scene | MINIONS & MONSTERS (2026) Movie CLIP 4K\" (JoBlo Animation 4K) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Clayface",
-    "movie trailer",
-    "transformation",
-    "monster",
-    "science fiction",
-    "horror",
-    "Clayface trailer",
-    "official trailer",
-    "superhero",
-    "villain",
-    "creature",
-    "monster movie",
-    "clay",
-    "transformation effects",
-    "Clayface movie"
+    "Gru Cameo Scene",
+    "MINIONS & MONSTERS",
+    "Movie CLIP",
+    "Minions",
+    "Gru",
+    "E.T. cameo",
+    "animated movie",
+    "movie scene",
+    "2026 movie",
+    "monsters"
   ],
-  "comment": "Team A: He's a monster! Team B: He's a tragic hero? 🤔",
+  "comment": "Team Minions or Team E.T.? 🎬",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/OGO4Mqvo3jI/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=OGO4Mqvo3jI",
-  "source_title": "Clayface | Official Trailer",
-  "source_channel": "DC",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/pKuokpDLYuo/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=pKuokpDLYuo",
+  "source_title": "Gru Cameo Scene | MINIONS & MONSTERS (2026) Movie CLIP 4K",
+  "source_channel": "JoBlo Animation 4K",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Clayface | Official Trailer",
+  "movie": "Gru Cameo Scene | MINIONS & MONSTERS (2026) Movie CLIP 4K",
   "scene": {
     "engine": "montage",
     "n_shots": 7,
@@ -40,22 +35,22 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.56,
-    "card": "CLAYFACE",
+    "montage_total": 46.41,
+    "card": "MINIONS & MONSTERS",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.56
+    "dur": 49.41
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/OGO4Mqvo3jI/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/pKuokpDLYuo/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 125.0,
-      "lag_s": 0.48,
-      "offset_s": 0.336,
-      "boundaries_moved": 5,
+      "bpm": 142.9,
+      "lag_s": 0.42,
+      "offset_s": 0.344,
+      "boundaries_moved": 6,
       "n_cuts": 7,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
@@ -65,24 +60,25 @@
     "words": 0
   },
   "music": {
-    "key": "ncs:feelgood",
+    "key": "ncs:dreams2",
     "source": "ncs",
-    "slug": "feelgood",
-    "title": "Feel Good",
+    "slug": "Dreams2",
+    "title": "Dreams pt. II (feat. Sara Skinner)",
     "artists": [
-      "Syn Cole"
+      "Lost Sky",
+      "Sara Skinner"
     ],
-    "ncs_downloads": 172484,
-    "spotify_plays": 112433116,
-    "genre": "Future House",
-    "mood": "Happy",
-    "duration": 182.0,
-    "page_url": "https://ncs.io/feelgood",
+    "ncs_downloads": 83736,
+    "spotify_plays": 107486985,
+    "genre": "Future Trap",
+    "mood": "Dreamy",
+    "duration": 215.0,
+    "page_url": "https://ncs.io/Dreams2",
     "instrumental_url": "",
-    "file": "ncs_feelgood.orig.mp3",
+    "file": "ncs_Dreams2.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.56,
-  "created_at": "2026-12-21T16:08:26Z"
+  "final_duration": 49.41,
+  "created_at": "2026-12-21T21:16:09Z"
 }
