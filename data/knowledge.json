@@ -725,6 +725,39 @@
      "BRIGHT SIDE"
     ]
    }
+  },
+  {
+   "ts": "2026-12-21T09:42:19Z",
+   "stats": {
+    "n": 78,
+    "title_len_median": 55,
+    "title_len_p10": 35,
+    "title_len_p90": 82,
+    "emoji_rate": 0.77,
+    "question_rate": 0.04,
+    "number_rate": 0.42,
+    "durations_median": 41,
+    "top_openers": [
+     "did",
+     "the",
+     "100",
+     "how",
+     "3",
+     "50",
+     "101",
+     "crazy"
+    ],
+    "top_channels": [
+     "Sleepy Science ",
+     "Sleepy Science Channel",
+     "List 25",
+     "SciShow Kids",
+     "Did You Know ?",
+     "BRIGHT SIDE",
+     "Siblings Of Ilm",
+     "LaxChris"
+    ]
+   }
   }
  ],
  "titles": [
@@ -761,6 +794,7 @@
   "3 Amazing Facts About America You Didn't Know! 🇺🇸 #shorts",
   "3 Fun Facts About Bats!  | SciShow Kids",
   "3 Hour Facts About Rivers to Fall Asleep To",
+  "3 Hours Of Facts About Space And Our Solar System",
   "3 Hours Universe Facts to Help You Sleep | Late Night Science",
   "3 Hours of Prehistoric Ocean Facts to Fall Asleep To",
   "3)Crazy Facts About America 🇺🇸#USAFacts #America #DidYouKnow #Shorts",
@@ -769,6 +803,7 @@
   "4 Hours of Relaxing Ocean Facts to Fall Asleep To | Dreamy Science",
   "4 More Hours Of Amazing Space & Science Facts To Fall Asleep To",
   "40 UNREAL Facts About Your Body",
+  "400 Mind Blowing Random Facts You Never Knew - COMPILATION",
   "5 Amazing Science Facts",
   "5 Fantastic Solar Eclipse Facts | Earth Science",
   "5 Incredible Science Facts About Babies",
@@ -848,6 +883,7 @@
   "Did you know in THAT THING YOU DO!? #shorts",
   "Did you know in THE ROOKIE? #shorts",
   "Did you know that the Chicken a Living Dinosaur? #Shorts #dinosaurs #evolution #trex",
+  "Did you know the ocean is mostly unexplored? 🌊😱 #shorts",
   "Did you know this Space Marine Trivia? #shorts",
   "Did you know this about Dolphins? #Shorts",
   "Did you know this about cabbage? #shorts",
@@ -871,6 +907,7 @@
   "Do You Know Housefull 2 Full Video Song (official ) Akshay Kumar, Asin",
   "Do You Know who You Are? | Bob Proctor",
   "Dreamy Forest Facts to Help You Unwind Before Bed",
+  "EVERYTHING You Need To Know Before Seeing Avengers: Doomsday",
   "Facts About Earth | Science for Kids | Educational Video | #PantsBear",
   "Facts About the Sun for Kids | What is the Sun? | Science Lesson for Kids | Twinkl USA",
   "Facts That Will Make You Say 'I Had No Idea!'",
@@ -892,6 +929,7 @@
   "How to Make Fact Radar Like Videos with AI for FREE | Hidden Niche Full Tutorial",
   "How to Make Mind-Blowing Skeleton Science Facts YouTube Shorts Using Only AI (Faceless Tutorial)",
   "Human Body Facts You Didn't Know!🧬🧠 #humanbody #didyouknow #shorts",
+  "Humans Used to Sleep TWICE a Night 😳🔥#stickman #history #didyouknow #animation #shorts",
   "I Built a Dream Nursery for My Baby!",
   "I Chased My Childhood Love for Years in Vain, Then Married His Rival! Now He Regrets It!",
   "I Know English, But I Can't Speak! | English Conversation Practice",
@@ -902,6 +940,7 @@
   "Interesting facts about The Moon | Educational Video for Kids.",
   "Jaxson Blue - Did You Know? (Official Lyrics Video)",
   "K9 Keeps Barking at Hay Bales… Officer Turns Pale When He Cuts One Open",
+  "KSG DYK - Rainbows in night | Rainbow | Moonbow #Shorts #FunFacts #KSGIndia #DYK #DidYouKnow",
   "Lana Del Rey - Did you know that there's a tunnel under Ocean Blvd (Audio)",
   "Lana Del Rey - Did you know that there's a tunnel under Ocean Blvd (Lyrics)",
   "Level 1 to 100 \"Impossible\" Science Tricks",
@@ -935,6 +974,7 @@
   "Ten of the Top Scientific Facts in the Bible",
   "The CEO Asked Her to Stay After the Meeting—She Thought She Was in Trouble, but He Proposed! 😱❤️",
   "The CEO Who Appeared at Her Hospital Was the Man She Left Behind—Now He's Chasing Her! 😱❤️",
+  "The Gentlest Fruit Facts for Falling Asleep",
   "The Largest Animal on Earth! 🐋😱 #Shorts",
   "The Most Relaxing Facts About Astrobiology to Fall Asleep To",
   "The Most Relaxing Facts About Cyclones to Fall Asleep To — No Adverts",
@@ -963,6 +1003,7 @@
   "YOUTUBE SHORTS DID YOU KNOW?",
   "You Eat This... But Did You Know It Has 3 Hearts?",
   "You From The Future | Sci-Fi Short Film | DUST",
+  "ZURAK'S ODYSSEY | EP2 | Sci-Fi Short Film | The Devil’s Cargo",
   "chapter 11: Fun facts & Did you know \"Fire\" #shorts",
   "did you know that bug? #shorts #viral #mariokartworld #karting #memes",
   "did you know that?#37 #shorts #astronomy",
@@ -978,34 +1019,34 @@
   "🧠 How Well Do You Know Animals? 🦁🦓✅ General Knowledge Trivia Quiz"
  ],
  "stats": {
-  "n": 79,
-  "title_len_median": 54,
+  "n": 78,
+  "title_len_median": 55,
   "title_len_p10": 35,
-  "title_len_p90": 75,
-  "emoji_rate": 0.75,
+  "title_len_p90": 82,
+  "emoji_rate": 0.77,
   "question_rate": 0.04,
   "number_rate": 0.42,
-  "durations_median": 45,
+  "durations_median": 41,
   "top_openers": [
    "did",
    "the",
    "100",
    "how",
+   "3",
    "50",
    "101",
-   "3",
    "crazy"
   ],
   "top_channels": [
    "Sleepy Science ",
    "Sleepy Science Channel",
    "List 25",
-   "Jude Boi",
-   "101 Amazing Facts and 9 more",
    "SciShow Kids",
    "Did You Know ?",
-   "BRIGHT SIDE"
+   "BRIGHT SIDE",
+   "Siblings Of Ilm",
+   "LaxChris"
   ]
  },
- "ts": "2026-12-20T07:05:17Z"
+ "ts": "2026-12-21T09:42:19Z"
 }
