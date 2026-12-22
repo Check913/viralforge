@@ -683,7 +683,7 @@
       "channel": ""
     },
     "h_UtPitFnXc": {
-      "ts": 1797868678.931282,
+      "ts": 1797910234.044982,
       "note": "overlay check: ['cell-00'] | Resident Evil (2026): Mutated Virus Spreads in Silence—She Finds Out Her Wound Is No Ordinary Injury",
       "channel": ""
     },
@@ -703,7 +703,7 @@
       "channel": "Avengers.team6"
     },
     "uHBd_6oEFIQ": {
-      "ts": 1797868820.987049,
+      "ts": 1797910345.638533,
       "note": "footage check: REJECTED as slideshow/fake footage: alive_long_ratio=0.10 < 0.15 (no moving content) | Resident Evil (2026) Horror/Action Full Movie in English HD Facts & Updates | Austin Abrams",
       "channel": ""
     },
@@ -838,7 +838,7 @@
       "channel": ""
     },
     "Dj0l04Qd2Qc": {
-      "ts": 1797866589.915815,
+      "ts": 1797909832.978174,
       "note": "overlay check: ['cell-20', 'bottom-strip'] | AVENGERS: DOOMSDAY WORLD PREMIERE RED CARPET",
       "channel": ""
     },
@@ -876,6 +876,21 @@
       "ts": 1797887768.151322,
       "note": "Did you spot the E.T. cameo in MINIONS & MONSTERS? 👽",
       "channel": "JoBlo Animation 4K"
+    },
+    "PKZdYv4KDnM": {
+      "ts": 1797910646.009157,
+      "note": "overlay check: ['cell-00', 'cell-01', 'cell-02', 'cell-20', 'cell-21', 'cell-22', 'bottom-strip'] | Resident Evil (2026) 4K - He's F*cking Infected! (10/10) | Movieclips",
+      "channel": ""
+    },
+    "fS35YSjopjE": {
+      "ts": 1797910679.915114,
+      "note": "overlay check: ['cell-00', 'cell-01', 'cell-02'] | The Hunger Games: Sunrise on the Reaping (2026) Official Trailer – Joseph Zada",
+      "channel": ""
+    },
+    "MPjxijuBuSo": {
+      "ts": 1797910709.985775,
+      "note": "overlay check: ['cell-00', 'cell-01', 'cell-02'] | The Hunger Games: Sunrise on the Reaping (2026) Official Teaser – Joseph Zada",
+      "channel": ""
     }
   }
 }
