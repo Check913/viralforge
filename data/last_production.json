@@ -1,28 +1,26 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/pKuokpDLYuo/final_short.mp4",
-  "title": "Did you spot the E.T. cameo in MINIONS & MONSTERS? 👽",
-  "description": "Spot the secret movie cameo hidden in plain sight. Watch until the exact moment E.T. appears. Drop a comment below! #shorts #minions #movieclips\n\nSource video: \"Gru Cameo Scene | MINIONS & MONSTERS (2026) Movie CLIP 4K\" (JoBlo Animation 4K) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/-pfqgkEw8Sc/final_short.mp4",
+  "title": "Did they really coordinate this in YOU CAN SEE EVERYTHING? 🤫",
+  "description": "Were they actually conspiring during that drunk conversation?\n\nWatch how the shocking Twitter account situation unfolds right to the end.\n\nDrop a comment below!\n#shorts #youcanseeeverything #twitter\n\nSource video: \"YOU CAN SEE EVERYTHING\" (YMS) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Gru Cameo Scene",
-    "MINIONS & MONSTERS",
-    "Movie CLIP",
-    "Minions",
-    "Gru",
-    "E.T. cameo",
-    "animated movie",
+    "YOU CAN SEE EVERYTHING",
     "movie scene",
-    "2026 movie",
-    "monsters"
+    "twitter account",
+    "conspiracy",
+    "drama movie",
+    "movie clips",
+    "thriller scene",
+    "film highlights"
   ],
-  "comment": "Team Minions or Team E.T.? 🎬",
+  "comment": "Were they actually conspiring or just talking nonsense?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/pKuokpDLYuo/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=pKuokpDLYuo",
-  "source_title": "Gru Cameo Scene | MINIONS & MONSTERS (2026) Movie CLIP 4K",
-  "source_channel": "JoBlo Animation 4K",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/-pfqgkEw8Sc/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=-pfqgkEw8Sc",
+  "source_title": "YOU CAN SEE EVERYTHING",
+  "source_channel": "YMS",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Gru Cameo Scene | MINIONS & MONSTERS (2026) Movie CLIP 4K",
+  "movie": "YOU CAN SEE EVERYTHING",
   "scene": {
     "engine": "montage",
     "n_shots": 7,
@@ -35,50 +33,50 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.41,
-    "card": "MINIONS & MONSTERS",
+    "montage_total": 46.54,
+    "card": "ELIZABETH HOLMES",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.41
+    "dur": 49.54
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/pKuokpDLYuo/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/-pfqgkEw8Sc/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 142.9,
-      "lag_s": 0.42,
-      "offset_s": 0.344,
-      "boundaries_moved": 6,
+      "bpm": 115.4,
+      "lag_s": 0.52,
+      "offset_s": 1.695,
+      "boundaries_moved": 7,
       "n_cuts": 7,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 37.5,
+      "pct_cuts_le80ms_beat": 50.0,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:dreams2",
+    "key": "ncs:whydoi",
     "source": "ncs",
-    "slug": "Dreams2",
-    "title": "Dreams pt. II (feat. Sara Skinner)",
+    "slug": "WhyDoI",
+    "title": "Why Do I? (feat. Bri Tolani)",
     "artists": [
-      "Lost Sky",
-      "Sara Skinner"
+      "Unknown Brain",
+      "Bri Tolani"
     ],
-    "ncs_downloads": 83736,
-    "spotify_plays": 107486985,
-    "genre": "Future Trap",
-    "mood": "Dreamy",
-    "duration": 215.0,
-    "page_url": "https://ncs.io/Dreams2",
-    "instrumental_url": "",
-    "file": "ncs_Dreams2.orig.mp3",
+    "ncs_downloads": 23322,
+    "spotify_plays": 99213274,
+    "genre": "Trap",
+    "mood": "Floating",
+    "duration": 224.0,
+    "page_url": "https://ncs.io/WhyDoI",
+    "instrumental_url": "https://ncs.io/api/download/whydoi?v=instrumental",
+    "file": "ncs_WhyDoI.inst.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.41,
-  "created_at": "2026-12-21T21:16:09Z"
+  "final_duration": 49.54,
+  "created_at": "2026-12-22T10:01:42Z"
 }
