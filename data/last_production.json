@@ -1,34 +1,33 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/wx9Q4KARHDw/final_short.mp4",
-  "title": "Did Disclosure Day change everything? 🛸",
-  "description": "The shocking truth revealed in Disclosure Day. Watch until the end to hear the full message. What would you do? #shorts #scifi #disclosureday\n\nSource video: \"Disclosure Day 2026 Full Movie | Sci-Fi Movie ||4K ULTRA HD|| ENGLISH 2026 | Steven Spielberg |\" (TheBossM7) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/final_short.mp4",
+  "title": "How Street Fighter 2026 hides Bison's secret plan",
+  "description": "Watch how Bison targets Ryu in Street Fighter.\n\nSee how their past experiences unfold in this action thriller.\n\nDrop a comment with your thoughts.\n#shorts #StreetFighter #ActionMovies\n\nSource video: \"Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts\" (Ali Explica) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Disclosure Day 2026 Full Movie",
-    "Sci-Fi Movie 2026",
-    "Steven Spielberg movies",
-    "Disclosure Day movie clip",
-    "sci fi action",
-    "4K ULTRA HD movies",
-    "alien disclosure movie",
-    "best sci fi scenes",
-    "movie clips",
-    "2026 sci fi films"
+    "Street Fighter 2026",
+    "Street Fighter full movie",
+    "Street Fighter action thriller",
+    "martial art movie",
+    "Bison secret plan",
+    "Ryu and Ken",
+    "action movie explain",
+    "Street Fighter facts",
+    "movie recap",
+    "martial arts thriller"
   ],
-  "comment": "Would you believe the truth or hide from it? 👽",
+  "comment": "Team Bison or Team Ryu in Street Fighter? 🥋",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/wx9Q4KARHDw/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=wx9Q4KARHDw",
-  "source_title": "Disclosure Day 2026 Full Movie | Sci-Fi Movie ||4K ULTRA HD|| ENGLISH 2026 | Steven Spielberg |",
-  "source_channel": "TheBossM7",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=U3O73QXrx7c",
+  "source_title": "Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts",
+  "source_channel": "Ali Explica",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Disclosure Day 2026 Full Movie | Sci-Fi Movie ||4K ULTRA HD|| ENGLISH 2026 | Steven Spielberg |",
+  "movie": "Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts",
   "scene": {
     "engine": "montage",
-    "n_shots": 8,
+    "n_shots": 7,
     "roles": [
       "hook",
-      "scene",
       "scene",
       "drop",
       "drop",
@@ -36,35 +35,50 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.5,
-    "card": "DISCLOSURE DAY 2026",
+    "montage_total": 46.4,
+    "card": "STREET FIGHTER 2026",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.5
+    "dur": 49.4
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/wx9Q4KARHDw/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 200.0,
-      "lag_s": 0.3,
-      "offset_s": 1.5,
-      "boundaries_moved": 4,
-      "n_cuts": 8,
-      "mean_err_halfbeat_ms": 0.0,
-      "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 77.8,
+      "bpm": 93.7,
+      "lag_s": 0.64,
+      "offset_s": 2.453,
+      "boundaries_moved": 5,
+      "n_cuts": 7,
+      "mean_err_halfbeat_ms": 36.6,
+      "pct_cuts_le80ms_halfbeat": 75.0,
+      "pct_cuts_le80ms_beat": 50.0,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "source": "built-in synth",
-    "title": "Deep Storyteller"
+    "key": "ncs:makememove",
+    "source": "ncs",
+    "slug": "makememove",
+    "title": "Make Me Move (feat. KARRA)",
+    "artists": [
+      "Culture Code",
+      "KARRA"
+    ],
+    "ncs_downloads": 77466,
+    "spotify_plays": 70478545,
+    "genre": "Future Bass",
+    "mood": "Elegant",
+    "duration": 197.0,
+    "page_url": "https://ncs.io/makememove",
+    "instrumental_url": "https://ncs.io/api/download/makememove?v=instrumental",
+    "file": "ncs_makememove.inst.mp3",
+    "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.5,
-  "created_at": "2026-12-22T11:48:44Z"
+  "final_duration": 49.4,
+  "created_at": "2026-12-23T01:28:31Z"
 }
