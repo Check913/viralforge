@@ -791,6 +791,39 @@
      "Saadi On Board"
     ]
    }
+  },
+  {
+   "ts": "2026-12-23T07:19:50Z",
+   "stats": {
+    "n": 79,
+    "title_len_median": 55,
+    "title_len_p10": 35,
+    "title_len_p90": 82,
+    "emoji_rate": 0.81,
+    "question_rate": 0.08,
+    "number_rate": 0.41,
+    "durations_median": 37,
+    "top_openers": [
+     "did",
+     "the",
+     "100",
+     "how",
+     "facts",
+     "101",
+     "3",
+     "5"
+    ],
+    "top_channels": [
+     "Sleepy Science Channel",
+     "Sleepy Science ",
+     "List 25",
+     "SciShow Kids",
+     "Jude Boi",
+     "LaxChris",
+     "Didyouknow...?",
+     "Dr Andrawis"
+    ]
+   }
   }
  ],
  "titles": [
@@ -798,10 +831,12 @@
   "#Shorts Did you know? In The Lorax,",
   "#Shorts​#HistoryFacts​#DidYouKnow​#ViralHistory​#IndiaHistoryShorts",
   "#Unknown facts#AmazingFacts #ScienceFacts  #InterestingFacts #HindiFacts #DidYouKnow #Shorts",
+  "#didyouknow #shorts What Happens If You Trap a Spider and Forget About It?",
   "#shorts|Did you know Pizza fun",
   "$1 vs $10,000 AI School Products!",
   "(Vertical)Did you miss me? | Intense fun games | CODM #shorts #shortslive #viral #verticallive",
   "**Did You Know This? 🤯 | WillTech Facts #6 #Shorts",
+  "10 Amazing Facts You Never Noticed in Daily Life!",
   "10 Microscopic Facts That Sound Fake (But Are True) 🔬 | Did You Know Science",
   "100 History Facts | These Historical Facts Will Leave You Speechless !!",
   "100 Incredibly Interesting Geography Facts",
@@ -866,6 +901,7 @@
   "Billionaire Pretends to Be Homeless to Test a Waitress… Her Kindness Changes Everything!",
   "Bloody Amazing Facts About Vampire Bats",
   "CHÄIR | Horror Short Film | ALTER",
+  "Cacti | Fun Facts About Cacti | Botany | The Good and the Beautiful",
   "Calm & Cozy Penguin Facts to Drift Off To",
   "Carrie Underwood - Mary, Did You Know? (Official Audio Video)",
   "Chicken Science Facts That Will Change Everything Forever",
@@ -884,6 +920,7 @@
   "Did You Know 3.0 (Officially updated for 2012) HD",
   "Did You Know About This Hidden Patient In Outlast Whistleblower? #Shorts",
   "Did You Know About This Outlast 2 Door Animation? #Shorts",
+  "Did You Know Butterflies Taste With Their Feet? 🦋 | Mr. Mapilton #Shorts",
   "Did You Know Nintendo Episode 1 #shorts",
   "Did You Know Nintendo Episode 2 #shorts",
   "Did You Know Octopuses Have 3 Hearts? #Shorts",
@@ -915,6 +952,7 @@
   "Did you know in BRUCE ALMIGHTY? #shorts",
   "Did you know in ENCHANTED? #shorts",
   "Did you know in GOOD WILL HUNTING? #shorts",
+  "Did you know in HOLES? #shorts",
   "Did you know in I LOVE YOU, MAN? #shorts",
   "Did you know in JOKER? #shorts",
   "Did you know in THAT THING YOU DO!? #shorts",
@@ -927,6 +965,7 @@
   "Did you know this about Dolphins? #Shorts",
   "Did you know this about cabbage? #shorts",
   "Did you know this about the flamingo?! #fun #shorts #kids #flamingoes #didyouknow",
+  "Did you know this about trains? #shorts",
   "Did you know this? #memes #kids #cocomelon #shorts  #trendingshorts  #now #new #facts  #disneyplus",
   "Did you know this? #shorts",
   "Did you know this?? #shorts",
@@ -936,6 +975,8 @@
   "Did you know-Almonds #delicious #shorts #healthy #diet #yummy #yummyfood #food #mouthwatering #nuts",
   "Did you know...? Avengers: Doomsday could become the highest-grossing movie ever 💰🎬",
   "Did you know...? Dune: Part Three is the LOWEST-RATED film of the trilogy 🏜️📉",
+  "Did you know...? How GOLLUM found out where BILBO lived 💍👀",
+  "Did you know...? PAUL ATREIDES is not the hero of Dune 🏜️",
   "Did you know...? Why GANDALF couldn't fight SAURON with all his power 🧙",
   "Did you know...? Why SAURON couldn't control the DWARVES 💍",
   "Did you know...? Why SAURON never feared that his RING would be destroyed 💍",
@@ -967,6 +1008,7 @@
   "How Did al-Kisai Get His Name? #DidYouKnow #shorts",
   "How I Make VIRAL Horror Shorts Using FREE AI Tools (FULL COURSE)",
   "How To Make Science Facts Shorts Video",
+  "How Well Do You Know Michael Jackson? Michael Jackson Movie Quiz | WhizQuizz",
   "How did you know? #ShareInvitation #shorts  #shortvideo #singer",
   "How to Actually Go Viral on YouTube Shorts (Real Data)",
   "How to Make Fact Radar Like Videos with AI for FREE | Hidden Niche Full Tutorial",
@@ -1013,6 +1055,7 @@
   "Run Away! Dangerous Animals! | Pinkfong, Did You Know That? | Pinkfong Official",
   "SANTA (2026) | Christmas Horror Short Film",
   "SEC Shorts - Teams hold retirement party for Championship Game",
+  "SEC Shorts - Tennessee blames Santa",
   "Science Experiments From Easy to Extreme",
   "Science Facts #shorts",
   "Science Facts For Kids",
@@ -1035,11 +1078,13 @@
   "The Most Relaxing Ocean Facts to Fall Asleep To — Dreamy Science",
   "The Most Soothing Facts About Mountains You’ve Never Heard",
   "The ONLY 8 YouTube Shorts Niches That Will Make You Rich In 2025",
+  "The Ocean is a Magical Place | Dreamy Facts to Fall Asleep To",
   "The Quiet Life of Body Fat — Calming Facts to Drift Off To",
   "The Scariest Scientific Facts Ever",
   "The Strangest Science Facts You Didn't Know | BBC Earth Science",
   "The last fact about cranberries is wild! Did you know? #shorts",
   "Things You Are Doing Wrong | It's Fact",
+  "This Is How Coconuts Clean Their Water # biology #science fact",
   "TikTok shorts #didyouknow #jessieletv",
   "Top 10 Amazing And Interesting Facts | did you know |🧠🤯 #Shorts #ytshorts #youtube",
   "Tornado Facts for Kids!",
@@ -1068,34 +1113,34 @@
   "🧠 How Well Do You Know Animals? 🦁🦓✅ General Knowledge Trivia Quiz"
  ],
  "stats": {
-  "n": 80,
-  "title_len_median": 52,
+  "n": 79,
+  "title_len_median": 55,
   "title_len_p10": 35,
-  "title_len_p90": 80,
-  "emoji_rate": 0.78,
-  "question_rate": 0.04,
-  "number_rate": 0.38,
-  "durations_median": 28,
+  "title_len_p90": 82,
+  "emoji_rate": 0.81,
+  "question_rate": 0.08,
+  "number_rate": 0.41,
+  "durations_median": 37,
   "top_openers": [
    "did",
    "the",
    "100",
    "how",
-   "mary,",
+   "facts",
    "101",
    "3",
-   "crazy"
+   "5"
   ],
   "top_channels": [
    "Sleepy Science Channel",
    "Sleepy Science ",
-   "Does It Hold Up?",
+   "List 25",
    "SciShow Kids",
-   "Pixar",
-   "BRIGHT SIDE",
+   "Jude Boi",
    "LaxChris",
-   "Saadi On Board"
+   "Didyouknow...?",
+   "Dr Andrawis"
   ]
  },
- "ts": "2026-12-22T09:31:52Z"
+ "ts": "2026-12-23T07:19:50Z"
 }
