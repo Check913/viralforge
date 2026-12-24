@@ -1,26 +1,26 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/8eLe5KDNtkQ/final_short.mp4",
-  "title": "Spider-Man: Brand New Day interrogates Peter Parker!",
-  "description": "Was Peter Parker telling the truth about the drones? Watch what happens when he demands a lawyer. Drop a comment and share! #shorts #spiderman #marvel\n\nSource video: \"🕷️ Spider-Man: Brand New Day (2026) Full Movie English | New Hollywood Movies | Marvel Movies 🔥\" (My Life 1M) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/final_short.mp4",
+  "title": "Did Street Fighter 2026 ruin the video game adaptation?",
+  "description": "How the new Street Fighter movie fixed the biggest video game adaptation mistake. Watch till the end to see the truth. Drop a comment below! #shorts #streetfighter #actionmovie\n\nSource video: \"Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts\" (Ali Explica) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Spider-Man Brand New Day",
-    "Spider-Man 2026",
-    "Marvel Movies",
-    "Peter Parker",
-    "Quentin Beck",
-    "superhero movies",
-    "action movies",
-    "comic book movies"
+    "Street Fighter 2026",
+    "Street Fighter Full Movie",
+    "Action Thriller Martial Art Movie",
+    "Street Fighter Explain",
+    "Street Fighter Facts",
+    "Video Game Adaptation",
+    "Martial Arts Movie",
+    "Action Movie 2026"
   ],
-  "comment": "Team Peter or Team Drones? Who was actually telling the truth in this scene? 🕷️",
+  "comment": "Team game accuracy or team clear storyline?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/8eLe5KDNtkQ/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=8eLe5KDNtkQ",
-  "source_title": "🕷️ Spider-Man: Brand New Day (2026) Full Movie English | New Hollywood Movies | Marvel Movies 🔥",
-  "source_channel": "My Life 1M",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=U3O73QXrx7c",
+  "source_title": "Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts",
+  "source_channel": "Ali Explica",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "🕷️ Spider-Man: Brand New Day (2026) Full Movie English | New Hollywood Movies | Marvel Movies 🔥",
+  "movie": "Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts",
   "scene": {
     "engine": "montage",
     "n_shots": 7,
@@ -33,49 +33,50 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.5,
-    "card": "SPIDER-MAN",
+    "montage_total": 46.44,
+    "card": "STREET FIGHTER",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.5
+    "dur": 49.44
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/8eLe5KDNtkQ/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 200.0,
-      "lag_s": 0.3,
-      "offset_s": 2.362,
-      "boundaries_moved": 3,
+      "bpm": 111.1,
+      "lag_s": 0.54,
+      "offset_s": 0.251,
+      "boundaries_moved": 7,
       "n_cuts": 7,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 87.5,
+      "pct_cuts_le80ms_beat": 62.5,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:invincible",
+    "key": "ncs:saygoodbye",
     "source": "ncs",
-    "slug": "invincible",
-    "title": "Invincible",
+    "slug": "SayGoodbye",
+    "title": "Say Goodbye (feat. Marvin Divine)",
     "artists": [
-      "DEAF KEV"
+      "Unknown Brain",
+      "Marvin Divine"
     ],
-    "ncs_downloads": 275639,
-    "spotify_plays": 130439184,
-    "genre": "Melodic Dubstep",
-    "mood": "Floating",
-    "duration": 280.0,
-    "page_url": "https://ncs.io/invincible",
-    "instrumental_url": "",
-    "file": "ncs_invincible.orig.mp3",
+    "ncs_downloads": 183534,
+    "spotify_plays": 40737435,
+    "genre": "Future Trap",
+    "mood": "Heavy",
+    "duration": 230.0,
+    "page_url": "https://ncs.io/SayGoodbye",
+    "instrumental_url": "https://ncs.io/api/download/saygoodbye?v=instrumental",
+    "file": "ncs_SayGoodbye.inst.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.5,
-  "created_at": "2026-12-24T09:07:13Z"
+  "final_duration": 49.44,
+  "created_at": "2026-12-24T12:16:57Z"
 }
