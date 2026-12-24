@@ -824,6 +824,39 @@
      "Dr Andrawis"
     ]
    }
+  },
+  {
+   "ts": "2026-12-24T08:43:49Z",
+   "stats": {
+    "n": 77,
+    "title_len_median": 54,
+    "title_len_p10": 30,
+    "title_len_p90": 86,
+    "emoji_rate": 0.77,
+    "question_rate": 0.05,
+    "number_rate": 0.44,
+    "durations_median": 35,
+    "top_openers": [
+     "did",
+     "100",
+     "the",
+     "how",
+     "mary,",
+     "science",
+     "facts",
+     "101"
+    ],
+    "top_channels": [
+     "Sleepy Science Channel",
+     "Sleepy Science ",
+     "List 25",
+     "SciShow Kids",
+     "Pixar",
+     "Did You Know ?",
+     "Dr Andrawis",
+     "Ethereal Music"
+    ]
+   }
   }
  ],
  "titles": [
@@ -856,6 +889,7 @@
   "20 Extraordinary Facts About the Human Body",
   "25 Amazing Science Facts That Are Weird, Wild, and True",
   "25 Crazy Science Facts You May Not Know",
+  "25 Science “Facts” You Learned in School That Are Wrong",
   "25 WEIRD Science Facts You May Not Know",
   "25 Weird and Random Science Facts You Need To Know",
   "27 Facts That Will Make You Question Your Existence",
@@ -912,6 +946,7 @@
   "DID YOU KNOW 2025",
   "DID YOU KNOW 2026",
   "DID YOU KNOW ? #SS #SOCIALSCIENCE #SHORTS #YOUTUBE #SDSIR #GPSC #UPSC #ARVALLI #BESTWAY #STD #GK",
+  "DID YOU KNOW THIS? 💀 #stealanegg #roblox #shorts",
   "DIGITAL CIRCUS: SIDESHOW - Ep 1 -  The Train One",
   "Did Aliens Cut This Rock In Half? #DidYouKnow #Shorts #Facts",
   "Did You Know (feat. Debbie Winans)",
@@ -930,8 +965,10 @@
   "Did You Know This? 🤯 | WillTech Facts #3 #Shorts",
   "Did You Know This? 🤯 | WillTech Facts #4 #Shorts",
   "Did You Know This? 🤯 | WillTech Facts #5 #Shorts",
+  "Did You Know Unknown Facts about Programming Languages #Shorts",
   "Did You Know World's Thickest Book? | Shree Haricharitramrut Sagar | Fact Knowledge #shorts",
   "Did You Know Youtube Founder #Shorts",
+  "Did You Know: Uncle Ben",
   "Did You Know? #shorts #facts #youtube #interestingfacts #youtubeshorts",
   "Did You Know? / Shift Happens 2026",
   "Did You Know? An Octopus Has 3 Hearts!#shorts #viral #trending #trivia #facts ",
@@ -1002,11 +1039,13 @@
   "Fun Science Facts",
   "Gentle Orca Facts from the Deep Ocean for Sleep",
   "HOW DID YOU KNOW - Chiqui Pineda (HD Karaoke)",
+  "Have You Noticed the Tiny Hole in Airplane Windows? Did You Know Why It's There? #shorts #science",
   "Her Clothes Fell onto a Shy Man's Balcony—She Thought He Was a Creep, But He Was a Hidden CEO! 😱❤️",
   "Hidden Things Only Seen Under a Microscope",
   "How AI Recognizes Images 🤖 #ai #aiknowledge #aicontent #programming #didyouknow #shorts #aishorts",
   "How Did al-Kisai Get His Name? #DidYouKnow #shorts",
   "How I Make VIRAL Horror Shorts Using FREE AI Tools (FULL COURSE)",
+  "How Nintendo Remade Ocarina of Time",
   "How To Make Science Facts Shorts Video",
   "How Well Do You Know Michael Jackson? Michael Jackson Movie Quiz | WhizQuizz",
   "How did you know? #ShareInvitation #shorts  #shortvideo #singer",
@@ -1042,7 +1081,9 @@
   "NickEh30 plays GTA 6! (Final Day)",
   "No Views? No Subscribers? TURN THIS OFF NOW!",
   "OFFICIAL PILOT | Did You Know | รักครั้งไหน ก็ใช่เธอ",
+  "OH NO NO COLD! #JustTheBasicFacts  #DidYouKnow #InterestingFacts #LearnSomethingNew #Shorts",
   "Ocean Facts for Kids | Learn interesting facts about the world's largest pool!",
+  "Outer space | 100 Facts for Deep Sleep & Relaxation",
   "Over 3 Hours Of Incredible Space Physics Facts To Fall Asleep To",
   "Over 3 Hours Of Space Facts That Should TERRIFY You",
   "Pentatonix - Mary, Did You Know? (Lyrics)",
@@ -1057,6 +1098,7 @@
   "SEC Shorts - Teams hold retirement party for Championship Game",
   "SEC Shorts - Tennessee blames Santa",
   "Science Experiments From Easy to Extreme",
+  "Science Experiments That Work Like Magic",
   "Science Facts #shorts",
   "Science Facts For Kids",
   "Scientific Facts in the Quran - Proof that islam is the truth",
@@ -1113,34 +1155,34 @@
   "🧠 How Well Do You Know Animals? 🦁🦓✅ General Knowledge Trivia Quiz"
  ],
  "stats": {
-  "n": 79,
-  "title_len_median": 55,
-  "title_len_p10": 35,
-  "title_len_p90": 82,
-  "emoji_rate": 0.81,
-  "question_rate": 0.08,
-  "number_rate": 0.41,
-  "durations_median": 37,
+  "n": 77,
+  "title_len_median": 54,
+  "title_len_p10": 30,
+  "title_len_p90": 86,
+  "emoji_rate": 0.77,
+  "question_rate": 0.05,
+  "number_rate": 0.44,
+  "durations_median": 35,
   "top_openers": [
    "did",
-   "the",
    "100",
+   "the",
    "how",
+   "mary,",
+   "science",
    "facts",
-   "101",
-   "3",
-   "5"
+   "101"
   ],
   "top_channels": [
    "Sleepy Science Channel",
    "Sleepy Science ",
    "List 25",
    "SciShow Kids",
-   "Jude Boi",
-   "LaxChris",
-   "Didyouknow...?",
-   "Dr Andrawis"
+   "Pixar",
+   "Did You Know ?",
+   "Dr Andrawis",
+   "Ethereal Music"
   ]
  },
- "ts": "2026-12-23T07:19:50Z"
+ "ts": "2026-12-24T08:43:49Z"
 }
