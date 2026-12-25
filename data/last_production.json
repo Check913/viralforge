@@ -1,36 +1,31 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/wx9Q4KARHDw/final_short.mp4",
-  "title": "Who is actually to blame in Disclosure Day? 🛸",
-  "description": "Was Agent at fault? Find out what really happened in this sci-fi thriller scene. Drop a comment below. #shorts #DisclosureDay #scifi\n\nSource video: \"Disclosure Day 2026 Full Movie | Sci-Fi Movie ||4K ULTRA HD|| ENGLISH 2026 | Steven Spielberg |\" (TheBossM7) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/_vUUyyuUkfU/final_short.mp4",
+  "title": "Did you hear the final warning in Avengers Doomsday? 💀",
+  "description": "The shocking truth behind the plan revealed in Avengers Doomsday Full Movie HD 2026. Watch till the end to hear the message.\n\nLike and share for more clips.\n#shorts #avengers #doomsday\n\nSource video: \"Avengers Doomsday Full Movie HD 2026\" (Clipnix) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Disclosure Day 2026 Full Movie",
-    "Sci Fi Movie",
-    "Steven Spielberg",
-    "Disclosure Day movie scene",
-    "sci fi thriller",
-    "alien disclosure movie",
-    "movie clips",
-    "4K ULTRA HD movies"
+    "Avengers Doomsday Full Movie HD 2026",
+    "Marvel movies",
+    "Avengers Doomsday scene",
+    "Victor",
+    "Marvel Cinematic Universe",
+    "superhero movies",
+    "sci fi action",
+    "Doomsday full movie"
   ],
-  "comment": "Team Agent or Team No One? Who is really at fault here?",
+  "comment": "Team Victor or Team Avengers? ⚔️",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/wx9Q4KARHDw/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=wx9Q4KARHDw",
-  "source_title": "Disclosure Day 2026 Full Movie | Sci-Fi Movie ||4K ULTRA HD|| ENGLISH 2026 | Steven Spielberg |",
-  "source_channel": "TheBossM7",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/_vUUyyuUkfU/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=_vUUyyuUkfU",
+  "source_title": "Avengers Doomsday Full Movie HD 2026",
+  "source_channel": "Clipnix",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Disclosure Day 2026 Full Movie | Sci-Fi Movie ||4K ULTRA HD|| ENGLISH 2026 | Steven Spielberg |",
+  "movie": "Avengers Doomsday Full Movie HD 2026",
   "scene": {
     "engine": "montage",
-    "n_shots": 12,
+    "n_shots": 7,
     "roles": [
       "hook",
-      "scene",
-      "scene",
-      "scene",
-      "scene",
-      "scene",
       "scene",
       "drop",
       "drop",
@@ -38,50 +33,49 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.46,
-    "card": "DISCLOSURE DAY",
+    "montage_total": 46.5,
+    "card": "DOCTOR DOOM",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.46
+    "dur": 49.5
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/wx9Q4KARHDw/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/_vUUyyuUkfU/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 130.4,
-      "lag_s": 0.46,
-      "offset_s": 1.878,
-      "boundaries_moved": 12,
-      "n_cuts": 12,
+      "bpm": 120.0,
+      "lag_s": 0.5,
+      "offset_s": 1.442,
+      "boundaries_moved": 5,
+      "n_cuts": 7,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 23.1,
+      "pct_cuts_le80ms_beat": 50.0,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:fearlessfunk",
+    "key": "ncs:tspversace",
     "source": "ncs",
-    "slug": "FearlessFunk",
-    "title": "Fearless Funk",
+    "slug": "TSPVersace",
+    "title": "Versace",
     "artists": [
-      "DR MØB",
-      "Chris Linton"
+      "The Same Persons"
     ],
-    "ncs_downloads": 71625,
-    "spotify_plays": 12407500,
-    "genre": "Brazilian Phonk",
+    "ncs_downloads": 29244,
+    "spotify_plays": 9026926,
+    "genre": "House",
     "mood": "Dark",
-    "duration": 139.0,
-    "page_url": "https://ncs.io/FearlessFunk",
+    "duration": 152.0,
+    "page_url": "https://ncs.io/TSPVersace",
     "instrumental_url": "",
-    "file": "ncs_FearlessFunk.orig.mp3",
+    "file": "ncs_TSPVersace.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.46,
-  "created_at": "2026-12-24T16:56:53Z"
+  "final_duration": 49.5,
+  "created_at": "2026-12-25T02:53:58Z"
 }
