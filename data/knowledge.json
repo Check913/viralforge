@@ -857,6 +857,39 @@
      "Ethereal Music"
     ]
    }
+  },
+  {
+   "ts": "2026-12-25T10:17:35Z",
+   "stats": {
+    "n": 77,
+    "title_len_median": 53,
+    "title_len_p10": 34,
+    "title_len_p90": 84,
+    "emoji_rate": 0.75,
+    "question_rate": 0.04,
+    "number_rate": 0.47,
+    "durations_median": 41,
+    "top_openers": [
+     "did",
+     "100",
+     "the",
+     "how",
+     "mary,",
+     "science",
+     "101",
+     "3"
+    ],
+    "top_channels": [
+     "Sleepy Science Channel",
+     "Sleepy Science ",
+     "List 25",
+     "Jude Boi",
+     "SciShow Kids",
+     "Did You Know ?",
+     "Does It Hold Up?",
+     "LaxChris"
+    ]
+   }
   }
  ],
  "titles": [
@@ -984,6 +1017,7 @@
   "Did YouTube Change the Shorts Algorithm? (10X Views Drop Data)",
   "Did you Know #1 France @DeMapper69 #shorts",
   "Did you Know? | Episode 2 | EcoTraining #shorts",
+  "Did you Notice Goldi's book in PUSS IN BOOTS 2 ??  #shorts #didyouknow",
   "Did you know about your neighboring country BANGLADESH #Shorts #Facts @shorts",
   "Did you know cachalots sleep vertically? #shorts #fun #kids #didyouknow #cachalots #sleep #vertical",
   "Did you know in BRUCE ALMIGHTY? #shorts",
@@ -1038,6 +1072,7 @@
   "Fun Facts About Turkeys! | Fall Science | Holiday Science | SciShow Kids",
   "Fun Science Facts",
   "Gentle Orca Facts from the Deep Ocean for Sleep",
+  "Ghana's new vehicle number plate registration system | PM Express (Business) with George Wiafe",
   "HOW DID YOU KNOW - Chiqui Pineda (HD Karaoke)",
   "Have You Noticed the Tiny Hole in Airplane Windows? Did You Know Why It's There? #shorts #science",
   "Her Clothes Fell onto a Shy Man's Balcony—She Thought He Was a Creep, But He Was a Hidden CEO! 😱❤️",
@@ -1156,13 +1191,13 @@
  ],
  "stats": {
   "n": 77,
-  "title_len_median": 54,
-  "title_len_p10": 30,
-  "title_len_p90": 86,
-  "emoji_rate": 0.77,
-  "question_rate": 0.05,
-  "number_rate": 0.44,
-  "durations_median": 35,
+  "title_len_median": 53,
+  "title_len_p10": 34,
+  "title_len_p90": 84,
+  "emoji_rate": 0.75,
+  "question_rate": 0.04,
+  "number_rate": 0.47,
+  "durations_median": 41,
   "top_openers": [
    "did",
    "100",
@@ -1170,19 +1205,19 @@
    "how",
    "mary,",
    "science",
-   "facts",
-   "101"
+   "101",
+   "3"
   ],
   "top_channels": [
    "Sleepy Science Channel",
    "Sleepy Science ",
    "List 25",
+   "Jude Boi",
    "SciShow Kids",
-   "Pixar",
    "Did You Know ?",
-   "Dr Andrawis",
-   "Ethereal Music"
+   "Does It Hold Up?",
+   "LaxChris"
   ]
  },
- "ts": "2026-12-24T08:43:49Z"
+ "ts": "2026-12-25T10:17:35Z"
 }

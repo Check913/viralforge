@@ -1,26 +1,28 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/_vUUyyuUkfU/final_short.mp4",
-  "title": "Did you hear the final warning in Avengers Doomsday? 💀",
-  "description": "The shocking truth behind the plan revealed in Avengers Doomsday Full Movie HD 2026. Watch till the end to hear the message.\n\nLike and share for more clips.\n#shorts #avengers #doomsday\n\nSource video: \"Avengers Doomsday Full Movie HD 2026\" (Clipnix) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/1pzFUDp6ZN0/final_short.mp4",
+  "title": "Is Zero A.D. historically accurate?",
+  "description": "Discover why the filmmaker chose to portray this story. Watch until the end to see the truth. Drop your thoughts below! #shorts #theology #history\n\nSource video: \"Is Zero A.D.: The Birth Of Christ Scripturally Accurate? | Theologians React | In Theaters Dec 11\" (Inside Angel) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Avengers Doomsday Full Movie HD 2026",
-    "Marvel movies",
-    "Avengers Doomsday scene",
-    "Victor",
-    "Marvel Cinematic Universe",
-    "superhero movies",
-    "sci fi action",
-    "Doomsday full movie"
+    "Is Zero A.D.: The Birth Of Christ Scripturally Accurate?",
+    "Theologians React",
+    "movie review",
+    "film analysis",
+    "historical accuracy",
+    "biblical history",
+    "filmmakers",
+    "movie release",
+    "theology discussion",
+    "cinema"
   ],
-  "comment": "Team Victor or Team Avengers? ⚔️",
+  "comment": "Team historical accuracy or team cinematic drama?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/_vUUyyuUkfU/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=_vUUyyuUkfU",
-  "source_title": "Avengers Doomsday Full Movie HD 2026",
-  "source_channel": "Clipnix",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/1pzFUDp6ZN0/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=1pzFUDp6ZN0",
+  "source_title": "Is Zero A.D.: The Birth Of Christ Scripturally Accurate? | Theologians React | In Theaters Dec 11",
+  "source_channel": "Inside Angel",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Avengers Doomsday Full Movie HD 2026",
+  "movie": "Is Zero A.D.: The Birth Of Christ Scripturally Accurate? | Theologians React | In Theaters Dec 11",
   "scene": {
     "engine": "montage",
     "n_shots": 7,
@@ -33,49 +35,50 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.5,
-    "card": "DOCTOR DOOM",
+    "montage_total": 46.41,
+    "card": "ZERO A.D.",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.5
+    "dur": 49.41
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/_vUUyyuUkfU/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/1pzFUDp6ZN0/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 120.0,
-      "lag_s": 0.5,
-      "offset_s": 1.442,
-      "boundaries_moved": 5,
+      "bpm": 142.9,
+      "lag_s": 0.42,
+      "offset_s": 2.558,
+      "boundaries_moved": 6,
       "n_cuts": 7,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 50.0,
+      "pct_cuts_le80ms_beat": 37.5,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:tspversace",
+    "key": "ncs:badhabit",
     "source": "ncs",
-    "slug": "TSPVersace",
-    "title": "Versace",
+    "slug": "badhabit",
+    "title": "Bad Habit (feat. Zaug)",
     "artists": [
-      "The Same Persons"
+      "Zaug",
+      "Jéja"
     ],
-    "ncs_downloads": 29244,
-    "spotify_plays": 9026926,
+    "ncs_downloads": 19530,
+    "spotify_plays": 11250747,
     "genre": "House",
-    "mood": "Dark",
-    "duration": 152.0,
-    "page_url": "https://ncs.io/TSPVersace",
-    "instrumental_url": "",
-    "file": "ncs_TSPVersace.orig.mp3",
+    "mood": "Happy",
+    "duration": 148.0,
+    "page_url": "https://ncs.io/badhabit",
+    "instrumental_url": "https://ncs.io/api/download/badhabit?v=instrumental",
+    "file": "ncs_badhabit.inst.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.5,
-  "created_at": "2026-12-25T02:53:58Z"
+  "final_duration": 49.41,
+  "created_at": "2026-12-25T11:29:33Z"
 }
