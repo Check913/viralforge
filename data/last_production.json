@@ -1,31 +1,35 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/8eLe5KDNtkQ/final_short.mp4",
-  "title": "Spider-Man Brand New Day: Who is the mystery lawyer?",
-  "description": "Did Peter Parker just get the worst advice ever? Watch until the end to find out who shows up. Drop your thoughts below! #shorts #spiderman #marvel\n\nSource video: \"🕷️ Spider-Man: Brand New Day (2026) Full Movie English | New Hollywood Movies | Marvel Movies 🔥\" (My Life 1M) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/final_short.mp4",
+  "title": "You Can See Everything inside Elizabeth Holmes's home? 👁️",
+  "description": "What did the filmmakers really discover inside her home? Watch to see the shocking personal reveal. Drop a comment below! #shorts #elizabethholmes #documentary\n\nSource video: \"You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary\" (Black Frames) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Spider-Man Brand New Day",
-    "Marvel Movies",
-    "Peter Parker",
-    "New Hollywood Movies",
-    "Spider-Man Scene",
-    "Marvel Universe",
-    "Superhero Movies",
-    "Peter Parker Lawyer"
+    "You Can See Everything 2026",
+    "Elizabeth Holmes documentary",
+    "Nathan Fielder documentary",
+    "You Can See Everything movie",
+    "Elizabeth Holmes home life",
+    "documentary film clips",
+    "2026 documentaries"
   ],
-  "comment": "Team awkward Peter or Team calm down fellows? Which side are you on?",
+  "comment": "Team Elizabeth Holmes or team the filmmakers? ⚖️",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/8eLe5KDNtkQ/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=8eLe5KDNtkQ",
-  "source_title": "🕷️ Spider-Man: Brand New Day (2026) Full Movie English | New Hollywood Movies | Marvel Movies 🔥",
-  "source_channel": "My Life 1M",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=WdMG3ZIYVwE",
+  "source_title": "You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary",
+  "source_channel": "Black Frames",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "🕷️ Spider-Man: Brand New Day (2026) Full Movie English | New Hollywood Movies | Marvel Movies 🔥",
+  "movie": "You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary",
   "scene": {
     "engine": "montage",
-    "n_shots": 7,
+    "n_shots": 12,
     "roles": [
       "hook",
+      "scene",
+      "scene",
+      "scene",
+      "scene",
+      "scene",
       "scene",
       "drop",
       "drop",
@@ -33,49 +37,49 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.42,
-    "card": "SPIDER-MAN",
+    "montage_total": 46.41,
+    "card": "YOU CAN SEE EVERYTHING",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.42
+    "dur": 49.41
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/8eLe5KDNtkQ/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 136.4,
-      "lag_s": 0.44,
-      "offset_s": 0.603,
-      "boundaries_moved": 7,
-      "n_cuts": 7,
+      "bpm": 142.9,
+      "lag_s": 0.42,
+      "offset_s": 1.107,
+      "boundaries_moved": 11,
+      "n_cuts": 12,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 87.5,
+      "pct_cuts_le80ms_beat": 23.1,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:underground",
+    "key": "ncs:wastingdays",
     "source": "ncs",
-    "slug": "underground",
-    "title": "UNDERGROUND",
+    "slug": "wastingdays",
+    "title": "wasting days",
     "artists": [
-      "Julian"
+      "c8o"
     ],
-    "ncs_downloads": 1285,
+    "ncs_downloads": 480,
     "spotify_plays": 0,
-    "genre": "Melodic House",
-    "mood": "Dreamy",
-    "duration": 189.0,
-    "page_url": "https://ncs.io/underground",
+    "genre": "Wave",
+    "mood": "Heavy",
+    "duration": 159.0,
+    "page_url": "https://ncs.io/wastingdays",
     "instrumental_url": "",
-    "file": "ncs_underground.orig.mp3",
+    "file": "ncs_wastingdays.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.42,
-  "created_at": "2026-12-26T03:30:03Z"
+  "final_duration": 49.41,
+  "created_at": "2026-12-26T09:29:53Z"
 }

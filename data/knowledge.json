@@ -890,11 +890,42 @@
      "LaxChris"
     ]
    }
+  },
+  {
+   "ts": "2026-12-26T09:03:08Z",
+   "stats": {
+    "n": 78,
+    "title_len_median": 54,
+    "title_len_p10": 30,
+    "title_len_p90": 90,
+    "emoji_rate": 0.78,
+    "question_rate": 0.08,
+    "number_rate": 0.44,
+    "durations_median": 31,
+    "top_openers": [
+     "did",
+     "100",
+     "the",
+     "how",
+     "science",
+     "101",
+     "3",
+     "facts"
+    ],
+    "top_channels": [
+     "Sleepy Science Channel",
+     "Sleepy Science ",
+     "WILLTECHEDUCATIONALCONSULTING",
+     "SciShow Kids",
+     "List 25",
+     "Does It Hold Up?",
+     "LaxChris",
+     "Dr Andrawis"
+    ]
+   }
   }
  ],
  "titles": [
-  "#Shorts #Facts#CuriosityFacts#ScienceFacts #DidYouKnow #Octopus#Heart#Honey",
-  "#Shorts Did you know? In The Lorax,",
   "#Shorts​#HistoryFacts​#DidYouKnow​#ViralHistory​#IndiaHistoryShorts",
   "#Unknown facts#AmazingFacts #ScienceFacts  #InterestingFacts #HindiFacts #DidYouKnow #Shorts",
   "#didyouknow #shorts What Happens If You Trap a Spider and Forget About It?",
@@ -1004,10 +1035,12 @@
   "Did You Know: Uncle Ben",
   "Did You Know? #shorts #facts #youtube #interestingfacts #youtubeshorts",
   "Did You Know? / Shift Happens 2026",
+  "Did You Know? A Day on Venus Is Longer Than a Year! 🤯 #shorts #facts #space",
   "Did You Know? An Octopus Has 3 Hearts!#shorts #viral #trending #trivia #facts ",
   "Did You Know? Rocket Jump vs Pillars #shorts",
   "Did You Know? Science Videos For Kids | Highlights | Fun with a Purpose",
   "Did You Know? This Fact Will Blow Your Mind #shorts #USA",
+  "Did You Know? | 3AM: Morning is Coming #Shorts",
   "Did You Know? | Episode 1 | EcoTraining #shorts",
   "Did You Know? 🐙 Octopus Has 3 Hearts! 😱 | Amazing Facts",
   "Did You Know? 🐙 Octopus Has 3 Hearts! 😱 | Amazing Facts #shorts",
@@ -1018,6 +1051,7 @@
   "Did you Know #1 France @DeMapper69 #shorts",
   "Did you Know? | Episode 2 | EcoTraining #shorts",
   "Did you Notice Goldi's book in PUSS IN BOOTS 2 ??  #shorts #didyouknow",
+  "Did you know - Lychee #delicious #shorts #healthy #diet #yummy #yummyfood #food #mouthwatering",
   "Did you know about your neighboring country BANGLADESH #Shorts #Facts @shorts",
   "Did you know cachalots sleep vertically? #shorts #fun #kids #didyouknow #cachalots #sleep #vertical",
   "Did you know in BRUCE ALMIGHTY? #shorts",
@@ -1164,16 +1198,19 @@
   "This Is How Coconuts Clean Their Water # biology #science fact",
   "TikTok shorts #didyouknow #jessieletv",
   "Top 10 Amazing And Interesting Facts | did you know |🧠🤯 #Shorts #ytshorts #youtube",
+  "Top 30 Things You Can See Only Under Microscope | Amazing Facts Telugu | Telugu facts | BMC facts ",
   "Tornado Facts for Kids!",
   "Totally Incorrect Facts Everyone Still Believes",
   "Unbelievable Space Facts That Are Both Terrifying and Cool",
   "Volcanoes for Kids 🌋 | Fun Facts and Science Explained!",
   "Welcome to Bro, Did You Know? 🤯 One Crazy Fact Every Day! #shorts",
   "What Is Genetics? | Science Facts For Kids | Learn About Genetics | Biology Facts For Kids",
+  "What Is Ice? | Ice Facts | Science Facts | Science Facts For Kids | States of Matter Facts",
   "Why Octopuses Are Basically Aliens 🐙 #shorts #octopus #oceanfacts #wildlife",
   "YOUTUBE SHORTS DID YOU KNOW?",
   "You Eat This... But Did You Know It Has 3 Hearts?",
   "You From The Future | Sci-Fi Short Film | DUST",
+  "Your Exhaust Smoke Reveals More Than You Think",
   "ZURAK'S ODYSSEY | EP2 | Sci-Fi Short Film | The Devil’s Cargo",
   "chapter 11: Fun facts & Did you know \"Fire\" #shorts",
   "did you know that bug? #shorts #viral #mariokartworld #karting #memes",
@@ -1186,38 +1223,39 @@
   "【ENG DUB】Sent to Kill Hades' Son—She Fell for Him in a Deadly School Trap!",
   "🌍 Interesting Facts About Our World | Did You Know? #Shorts",
   "🐙 Did You Know? Octopus Has 3 Hearts! 😱 | Amazing Ocean Facts #Shorts",
+  "🐙Did you know an octopus has THREE hearts?#amazingfacts #oceanfacts #didyouknow #nature #shorts",
   "🦖 Did You Know These 3 Amazing Stegosaurus Facts? | Dinosaur Facts for Kids #Shorts",
   "🧠 How Well Do You Know Animals? 🦁🦓✅ General Knowledge Trivia Quiz"
  ],
  "stats": {
-  "n": 77,
-  "title_len_median": 53,
-  "title_len_p10": 34,
-  "title_len_p90": 84,
-  "emoji_rate": 0.75,
-  "question_rate": 0.04,
-  "number_rate": 0.47,
-  "durations_median": 41,
+  "n": 78,
+  "title_len_median": 54,
+  "title_len_p10": 30,
+  "title_len_p90": 90,
+  "emoji_rate": 0.78,
+  "question_rate": 0.08,
+  "number_rate": 0.44,
+  "durations_median": 31,
   "top_openers": [
    "did",
    "100",
    "the",
    "how",
-   "mary,",
    "science",
    "101",
-   "3"
+   "3",
+   "facts"
   ],
   "top_channels": [
    "Sleepy Science Channel",
    "Sleepy Science ",
-   "List 25",
-   "Jude Boi",
+   "WILLTECHEDUCATIONALCONSULTING",
    "SciShow Kids",
-   "Did You Know ?",
+   "List 25",
    "Does It Hold Up?",
-   "LaxChris"
+   "LaxChris",
+   "Dr Andrawis"
   ]
  },
- "ts": "2026-12-25T10:17:35Z"
+ "ts": "2026-12-26T09:03:08Z"
 }
