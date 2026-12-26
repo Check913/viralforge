@@ -1,25 +1,26 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/final_short.mp4",
-  "title": "You Can See Everything inside Elizabeth Holmes's home? 👁️",
-  "description": "What did the filmmakers really discover inside her home? Watch to see the shocking personal reveal. Drop a comment below! #shorts #elizabethholmes #documentary\n\nSource video: \"You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary\" (Black Frames) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/Qpbf9NUuuUk/final_short.mp4",
+  "title": "Did Scary Movie really trap someone in the door like this?",
+  "description": "Will they make it out before disaster strikes?\n\nWatch what happens when the chaos peaks.\n\nDrop a comment below!\n#shorts #scarymovie #comedy\n\nSource video: \"Scary Movie (9/12) Movie CLIP - Stuck in the Door (2000) HD\" (Movieclips) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "You Can See Everything 2026",
-    "Elizabeth Holmes documentary",
-    "Nathan Fielder documentary",
-    "You Can See Everything movie",
-    "Elizabeth Holmes home life",
-    "documentary film clips",
-    "2026 documentaries"
+    "Scary Movie",
+    "Scary Movie clip",
+    "Scary Movie door scene",
+    "comedy movie clips",
+    "2000s comedies",
+    "classic movie scenes",
+    "Scary Movie funny moments",
+    "cult classic movies"
   ],
-  "comment": "Team Elizabeth Holmes or team the filmmakers? ⚖️",
+  "comment": "Team escape or team stuck forever?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=WdMG3ZIYVwE",
-  "source_title": "You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary",
-  "source_channel": "Black Frames",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/Qpbf9NUuuUk/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=Qpbf9NUuuUk",
+  "source_title": "Scary Movie (9/12) Movie CLIP - Stuck in the Door (2000) HD",
+  "source_channel": "Movieclips",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "You Can See Everything 2026 Full Movie | Elizabeth Holmes, Nathan Fielder | Documentary",
+  "movie": "Scary Movie (9/12) Movie CLIP - Stuck in the Door (2000) HD",
   "scene": {
     "engine": "montage",
     "n_shots": 12,
@@ -37,49 +38,49 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.41,
-    "card": "YOU CAN SEE EVERYTHING",
+    "montage_total": 46.55,
+    "card": "SCARY MOVIE",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.41
+    "dur": 49.55
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/WdMG3ZIYVwE/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/Qpbf9NUuuUk/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 142.9,
-      "lag_s": 0.42,
-      "offset_s": 1.107,
-      "boundaries_moved": 11,
+      "bpm": 85.7,
+      "lag_s": 0.7,
+      "offset_s": 1.031,
+      "boundaries_moved": 8,
       "n_cuts": 12,
-      "mean_err_halfbeat_ms": 0.0,
-      "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 23.1,
+      "mean_err_halfbeat_ms": 23.1,
+      "pct_cuts_le80ms_halfbeat": 84.6,
+      "pct_cuts_le80ms_beat": 61.5,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:wastingdays",
+    "key": "ncs:burn",
     "source": "ncs",
-    "slug": "wastingdays",
-    "title": "wasting days",
+    "slug": "burn",
+    "title": "Burn",
     "artists": [
-      "c8o"
+      "Diamond Eyes"
     ],
-    "ncs_downloads": 480,
+    "ncs_downloads": 414,
     "spotify_plays": 0,
-    "genre": "Wave",
+    "genre": "Drum & Bass",
     "mood": "Heavy",
-    "duration": 159.0,
-    "page_url": "https://ncs.io/wastingdays",
+    "duration": 151.0,
+    "page_url": "https://ncs.io/burn",
     "instrumental_url": "",
-    "file": "ncs_wastingdays.orig.mp3",
+    "file": "ncs_burn.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.41,
-  "created_at": "2026-12-26T09:29:53Z"
+  "final_duration": 49.55,
+  "created_at": "2026-12-26T10:14:41Z"
 }
