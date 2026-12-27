@@ -1,32 +1,33 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/final_short.mp4",
-  "title": "Why is this classroom in the Backrooms? 🏫",
-  "description": "Entering a strange room in the Backrooms Movie | A Full Length Feature Film.\n\nWatch what happens when they find out who is different.\n\nDrop a comment below.\n\n#shorts #backrooms #classroom\n\nSource video: \"Backrooms Movie | A Full Length Feature Film\" (Digital Film Boss) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/final_short.mp4",
+  "title": "Did Street Fighter 2026 really need this? 🥊",
+  "description": "The truth behind the character conflicts in Street Fighter (2026). Watch till the end to see the real reason for their battles. Drop your thoughts below! #shorts #StreetFighter #ActionMovie\n\nSource video: \"Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts\" (Ali Explica) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Backrooms Movie",
-    "Full Length Feature Film",
-    "Backrooms classroom",
-    "strange room",
-    "difficult work days",
-    "finding classrooms",
-    "movie scene",
-    "scary rooms",
-    "eerie spaces"
+    "Street Fighter 2026",
+    "Street Fighter Full Movie",
+    "Action Thriller Movie",
+    "Martial Art Movie",
+    "Street Fighter Explained",
+    "Street Fighter Facts",
+    "Action Movie 2026",
+    "Movie Facts",
+    "Film Analysis"
   ],
-  "comment": "Team classroom or team hallway? Which way would you run?",
+  "comment": "Team character-driven drama or team pure action? 🥊",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=1jEdI2Vfwn8",
-  "source_title": "Backrooms Movie | A Full Length Feature Film",
-  "source_channel": "Digital Film Boss",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=U3O73QXrx7c",
+  "source_title": "Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts",
+  "source_channel": "Ali Explica",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Backrooms Movie | A Full Length Feature Film",
+  "movie": "Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts",
   "scene": {
     "engine": "montage",
-    "n_shots": 7,
+    "n_shots": 8,
     "roles": [
       "hook",
+      "scene",
       "scene",
       "drop",
       "drop",
@@ -35,14 +36,14 @@
       "drop"
     ],
     "montage_total": 46.5,
-    "card": "BACKROOMS MOVIE",
+    "card": "STREET FIGHTER",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
     "dur": 49.5
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
@@ -50,10 +51,10 @@
       "lag_s": 0.3,
       "offset_s": 1.5,
       "boundaries_moved": 3,
-      "n_cuts": 7,
+      "n_cuts": 8,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 87.5,
+      "pct_cuts_le80ms_beat": 88.9,
       "free_running": false
     },
     "words": 0
@@ -64,5 +65,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 49.5,
-  "created_at": "2026-12-27T07:54:16Z"
+  "created_at": "2026-12-27T14:26:18Z"
 }
