@@ -923,14 +923,42 @@
      "Dr Andrawis"
     ]
    }
+  },
+  {
+   "ts": "2026-12-27T06:32:43Z",
+   "stats": {
+    "n": 78,
+    "title_len_median": 52,
+    "title_len_p10": 30,
+    "title_len_p90": 86,
+    "emoji_rate": 0.78,
+    "question_rate": 0.1,
+    "number_rate": 0.44,
+    "durations_median": 31,
+    "top_openers": [
+     "did",
+     "the",
+     "100",
+     "how",
+     "3",
+     "101",
+     "crazy",
+     "facts"
+    ],
+    "top_channels": [
+     "Sleepy Science Channel",
+     "Sleepy Science ",
+     "List 25",
+     "WILLTECHEDUCATIONALCONSULTING",
+     "101 Amazing Facts and 9 more",
+     "LaxChris",
+     "Dr Andrawis",
+     "Dhruv Rathee"
+    ]
+   }
   }
  ],
  "titles": [
-  "#Shorts​#HistoryFacts​#DidYouKnow​#ViralHistory​#IndiaHistoryShorts",
-  "#Unknown facts#AmazingFacts #ScienceFacts  #InterestingFacts #HindiFacts #DidYouKnow #Shorts",
-  "#didyouknow #shorts What Happens If You Trap a Spider and Forget About It?",
-  "#shorts|Did you know Pizza fun",
-  "$1 vs $10,000 AI School Products!",
   "(Vertical)Did you miss me? | Intense fun games | CODM #shorts #shortslive #viral #verticallive",
   "**Did You Know This? 🤯 | WillTech Facts #6 #Shorts",
   "10 Amazing Facts You Never Noticed in Daily Life!",
@@ -1092,7 +1120,9 @@
   "Diljit Dosanjh: Do You Know Lyric Video | Latest Punjabi Song",
   "Do You Know Housefull 2 Full Video Song (official ) Akshay Kumar, Asin",
   "Do You Know who You Are? | Bob Proctor",
+  "Do You Know...? SEAGRASS 🌿 The Meadow Where Fish Hide! #shorts",
   "Dreamy Forest Facts to Help You Unwind Before Bed",
+  "EP 3: If India Had a Citizenship Test, Would You Pass It? | Bharat Bioscope with Palki Sharma",
   "EVERYTHING You Need To Know Before Seeing Avengers: Doomsday",
   "Electrifying experiments and discoveries! SHOCKING! ⚡ | Horrible Science | CBBC Epic Facts",
   "Facts About Earth | Science for Kids | Educational Video | #PantsBear",
@@ -1159,7 +1189,9 @@
   "Pentatonix - Mary, Did You Know? (Official Video)",
   "Pixar Short Films Collection Vol. 3 | Pixar Did You Know by Disney•Pixar",
   "Pixar Shorts | Pixar Did You Know? by Disney•Pixar",
+  "Priya cooked desi chicken for pappu #funnyvideo #viralvideo",
   "RT Shorts - What Do You Know About Science?",
+  "Racist Dad REJECTS Daughter's PROM DATE | Dhar Mann Bonus!",
   "Rainbows Demystified: Soothing Facts for Restful Sleep",
   "Rakesh Sharma: The One-Second Decision #shorts #facts #didyouknow #randomfacts",
   "Run Away! Dangerous Animals! | Pinkfong, Did You Know That? | Pinkfong Official",
@@ -1175,6 +1207,7 @@
   "Ten of the Top Scientific Facts in the Bible",
   "The CEO Asked Her to Stay After the Meeting—She Thought She Was in Trouble, but He Proposed! 😱❤️",
   "The CEO Who Appeared at Her Hospital Was the Man She Left Behind—Now He's Chasing Her! 😱❤️",
+  "The DARK Reality of Neem Karoli Baba | Dhruv Rathee",
   "The Gentlest Fruit Facts for Falling Asleep",
   "The Largest Animal on Earth! 🐋😱 #Shorts",
   "The Most Relaxing Facts About Astrobiology to Fall Asleep To",
@@ -1229,33 +1262,33 @@
  ],
  "stats": {
   "n": 78,
-  "title_len_median": 54,
+  "title_len_median": 52,
   "title_len_p10": 30,
-  "title_len_p90": 90,
+  "title_len_p90": 86,
   "emoji_rate": 0.78,
-  "question_rate": 0.08,
+  "question_rate": 0.1,
   "number_rate": 0.44,
   "durations_median": 31,
   "top_openers": [
    "did",
-   "100",
    "the",
+   "100",
    "how",
-   "science",
-   "101",
    "3",
+   "101",
+   "crazy",
    "facts"
   ],
   "top_channels": [
    "Sleepy Science Channel",
    "Sleepy Science ",
-   "WILLTECHEDUCATIONALCONSULTING",
-   "SciShow Kids",
    "List 25",
-   "Does It Hold Up?",
+   "WILLTECHEDUCATIONALCONSULTING",
+   "101 Amazing Facts and 9 more",
    "LaxChris",
-   "Dr Andrawis"
+   "Dr Andrawis",
+   "Dhruv Rathee"
   ]
  },
- "ts": "2026-12-26T09:03:08Z"
+ "ts": "2026-12-27T06:32:43Z"
 }
