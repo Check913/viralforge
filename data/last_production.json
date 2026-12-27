@@ -1,25 +1,27 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/_vUUyyuUkfU/final_short.mp4",
-  "title": "Did Avengers Doomsday reveal the final fate of every hero? 🤯",
-  "description": "The shocking truth behind Avengers Doomsday Full Movie HD 2026 revealed. Watch until the end to see what happens to the team.\n\nDrop a comment below!\n\n#shorts #avengers #doomsday\n\nSource video: \"Avengers Doomsday Full Movie HD 2026\" (Clipnix) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/final_short.mp4",
+  "title": "Why is this classroom in the Backrooms? 🏫",
+  "description": "Entering a strange room in the Backrooms Movie | A Full Length Feature Film.\n\nWatch what happens when they find out who is different.\n\nDrop a comment below.\n\n#shorts #backrooms #classroom\n\nSource video: \"Backrooms Movie | A Full Length Feature Film\" (Digital Film Boss) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Avengers Doomsday Full Movie HD 2026",
-    "Avengers Doomsday",
-    "Marvel movies",
-    "superhero action",
-    "Avengers scene",
-    "MCU 2026",
-    "Marvel Cinematic Universe"
+    "Backrooms Movie",
+    "Full Length Feature Film",
+    "Backrooms classroom",
+    "strange room",
+    "difficult work days",
+    "finding classrooms",
+    "movie scene",
+    "scary rooms",
+    "eerie spaces"
   ],
-  "comment": "Team Iron Man or Team Captain America, which side is actually surviving this battle? 🛡️",
+  "comment": "Team classroom or team hallway? Which way would you run?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/_vUUyyuUkfU/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=_vUUyyuUkfU",
-  "source_title": "Avengers Doomsday Full Movie HD 2026",
-  "source_channel": "Clipnix",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=1jEdI2Vfwn8",
+  "source_title": "Backrooms Movie | A Full Length Feature Film",
+  "source_channel": "Digital Film Boss",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Avengers Doomsday Full Movie HD 2026",
+  "movie": "Backrooms Movie | A Full Length Feature Film",
   "scene": {
     "engine": "montage",
     "n_shots": 7,
@@ -33,14 +35,14 @@
       "drop"
     ],
     "montage_total": 46.5,
-    "card": "DOCTOR DOOM",
+    "card": "BACKROOMS MOVIE",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
     "dur": 49.5
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/_vUUyyuUkfU/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
@@ -62,5 +64,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 49.5,
-  "created_at": "2026-12-27T06:55:06Z"
+  "created_at": "2026-12-27T07:54:16Z"
 }
