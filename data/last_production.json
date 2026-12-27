@@ -1,32 +1,31 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/Qpbf9NUuuUk/final_short.mp4",
-  "title": "Did Scary Movie really trap someone in the door like this?",
-  "description": "Will they make it out before disaster strikes?\n\nWatch what happens when the chaos peaks.\n\nDrop a comment below!\n#shorts #scarymovie #comedy\n\nSource video: \"Scary Movie (9/12) Movie CLIP - Stuck in the Door (2000) HD\" (Movieclips) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/final_short.mp4",
+  "title": "Spider Man Brand New Day villain secret revealed? 🕷️",
+  "description": "Will the central villain change everything?\n\nDiscover the hidden motive in Spider Man : Brand New Day.\n\nDrop your thoughts below!\n#shorts #spiderman #marvel\n\nSource video: \"Spider Man : Brand New Day | Full Movie\" (Neliplay Originals) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Scary Movie",
-    "Scary Movie clip",
-    "Scary Movie door scene",
-    "comedy movie clips",
-    "2000s comedies",
-    "classic movie scenes",
-    "Scary Movie funny moments",
-    "cult classic movies"
+    "Spider Man Brand New Day",
+    "Spider Man Brand New Day full movie",
+    "Spider Man movie clips",
+    "Marvel movies",
+    "superhero scenes",
+    "movie villains",
+    "Spider Man edit",
+    "MCU scenes"
   ],
-  "comment": "Team escape or team stuck forever?",
+  "comment": "Team sacrifice or team control for the villain's motive? 🕷️",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/Qpbf9NUuuUk/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=Qpbf9NUuuUk",
-  "source_title": "Scary Movie (9/12) Movie CLIP - Stuck in the Door (2000) HD",
-  "source_channel": "Movieclips",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=ZhCwgcEZQL4",
+  "source_title": "Spider Man : Brand New Day | Full Movie",
+  "source_channel": "Neliplay Originals",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Scary Movie (9/12) Movie CLIP - Stuck in the Door (2000) HD",
+  "movie": "Spider Man : Brand New Day | Full Movie",
   "scene": {
     "engine": "montage",
-    "n_shots": 12,
+    "n_shots": 11,
     "roles": [
       "hook",
-      "scene",
       "scene",
       "scene",
       "scene",
@@ -38,49 +37,49 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.55,
-    "card": "SCARY MOVIE",
+    "montage_total": 46.54,
+    "card": "SPIDER-MAN",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.55
+    "dur": 49.54
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/Qpbf9NUuuUk/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/ZhCwgcEZQL4/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 85.7,
-      "lag_s": 0.7,
-      "offset_s": 1.031,
-      "boundaries_moved": 8,
-      "n_cuts": 12,
-      "mean_err_halfbeat_ms": 23.1,
-      "pct_cuts_le80ms_halfbeat": 84.6,
-      "pct_cuts_le80ms_beat": 61.5,
+      "bpm": 115.4,
+      "lag_s": 0.52,
+      "offset_s": 1.406,
+      "boundaries_moved": 11,
+      "n_cuts": 11,
+      "mean_err_halfbeat_ms": 0.0,
+      "pct_cuts_le80ms_halfbeat": 100.0,
+      "pct_cuts_le80ms_beat": 41.7,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:burn",
+    "key": "ncs:whycouldntyoustay",
     "source": "ncs",
-    "slug": "burn",
-    "title": "Burn",
+    "slug": "whycouldntyoustay",
+    "title": "why couldn't you stay",
     "artists": [
-      "Diamond Eyes"
+      "vinter"
     ],
-    "ncs_downloads": 414,
+    "ncs_downloads": 315,
     "spotify_plays": 0,
-    "genre": "Drum & Bass",
-    "mood": "Heavy",
-    "duration": 151.0,
-    "page_url": "https://ncs.io/burn",
+    "genre": "Electro House",
+    "mood": "Dreamy",
+    "duration": 174.0,
+    "page_url": "https://ncs.io/whycouldntyoustay",
     "instrumental_url": "",
-    "file": "ncs_burn.orig.mp3",
+    "file": "ncs_whycouldntyoustay.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.55,
-  "created_at": "2026-12-26T10:14:41Z"
+  "final_duration": 49.54,
+  "created_at": "2026-12-27T00:28:53Z"
 }
