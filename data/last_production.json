@@ -1,19 +1,20 @@
 {
   "video_path": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/final_short.mp4",
-  "title": "Did Street Fighter 2026 really need this? 🥊",
-  "description": "The truth behind the character conflicts in Street Fighter (2026). Watch till the end to see the real reason for their battles. Drop your thoughts below! #shorts #StreetFighter #ActionMovie\n\nSource video: \"Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts\" (Ali Explica) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "title": "Did Street Fighter 2026 ruin the martial arts?",
+  "description": "How realistic is the new Street Fighter movie action? See how the franchise changed. Comment your thoughts below! #shorts #StreetFighter #ActionMovies\n\nSource video: \"Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts\" (Ali Explica) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
+    "Street Fighter",
     "Street Fighter 2026",
+    "Action Thriller Martial Art Movie",
     "Street Fighter Full Movie",
-    "Action Thriller Movie",
-    "Martial Art Movie",
-    "Street Fighter Explained",
-    "Street Fighter Facts",
-    "Action Movie 2026",
-    "Movie Facts",
-    "Film Analysis"
+    "martial arts action",
+    "movie explanation",
+    "movie facts",
+    "action thriller",
+    "Hollywood action",
+    "fighting movie"
   ],
-  "comment": "Team character-driven drama or team pure action? 🥊",
+  "comment": "Team realistic approach or team classic video game moves? 🥊",
   "packaging_engine": "llm",
   "caption_srt": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/moment.srt",
   "source_url": "https://www.youtube.com/watch?v=U3O73QXrx7c",
@@ -36,7 +37,7 @@
       "drop"
     ],
     "montage_total": 46.5,
-    "card": "STREET FIGHTER",
+    "card": "STREET FIGHTER 2026",
     "card_seconds": 3.0
   },
   "moment": {
@@ -65,5 +66,5 @@
   },
   "voice_duration": 0.0,
   "final_duration": 49.5,
-  "created_at": "2026-12-27T14:26:18Z"
+  "created_at": "2026-12-27T14:53:20Z"
 }
