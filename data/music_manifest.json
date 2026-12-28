@@ -1,24 +1,75 @@
 {
- "built_at": "2026-12-13T21:01:45Z",
- "built_at_ts": 1797195705.5301383,
+ "built_at": "2026-12-28T07:15:04Z",
+ "built_at_ts": 1798442104.649292,
  "notes": [],
  "tracks": [
   {
-   "key": "ncs:onandon",
+   "key": "ncs:cradles",
    "source": "ncs",
-   "slug": "onandon",
-   "title": "On & On (feat. Daniel Levi)",
+   "slug": "Cradles",
+   "title": "Cradles",
    "artists": [
-    "Jéja",
-    "Daniel Levi",
-    "Cartoon"
+    "Sub Urban"
    ],
-   "ncs_downloads": 705296,
-   "spotify_plays": 608759202,
-   "genre": "Dance-Pop",
-   "mood": "Floating",
-   "duration": 207.0,
-   "page_url": "https://ncs.io/onandon",
+   "ncs_downloads": 285054,
+   "spotify_plays": 1002420630,
+   "genre": "",
+   "mood": "",
+   "duration": 210.0,
+   "page_url": "https://ncs.io/Cradles",
+   "instrumental_url": "https://ncs.io/api/download/cradles?v=instrumental"
+  },
+  {
+   "key": "ncs:royalty",
+   "source": "ncs",
+   "slug": "Royalty",
+   "title": "Royalty",
+   "artists": [
+    "Egzod",
+    "Maestro Chives",
+    "Neoni"
+   ],
+   "ncs_downloads": 810517,
+   "spotify_plays": 733690715,
+   "genre": "Trap",
+   "mood": "Mysterious",
+   "duration": 224.0,
+   "page_url": "https://ncs.io/Royalty",
+   "instrumental_url": "https://ncs.io/api/download/royalty?v=instrumental"
+  },
+  {
+   "key": "ncs:fearless2",
+   "source": "ncs",
+   "slug": "Fearless2",
+   "title": "Fearless Pt. II (feat. Chris Linton)",
+   "artists": [
+    "Lost Sky",
+    "Chris Linton"
+   ],
+   "ncs_downloads": 334506,
+   "spotify_plays": 353830317,
+   "genre": "Trap",
+   "mood": "Mysterious",
+   "duration": 194.0,
+   "page_url": "https://ncs.io/Fearless2",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:mortals",
+   "source": "ncs",
+   "slug": "mortals",
+   "title": "Mortals (feat. Laura Brehm)",
+   "artists": [
+    "Warriyo",
+    "Laura Brehm",
+    "Whos Fault"
+   ],
+   "ncs_downloads": 679342,
+   "spotify_plays": 211351367,
+   "genre": "Trap",
+   "mood": "Sneaking",
+   "duration": 228.0,
+   "page_url": "https://ncs.io/mortals",
    "instrumental_url": ""
   },
   {
@@ -30,28 +81,12 @@
     "Janji",
     "Johnning"
    ],
-   "ncs_downloads": 312941,
+   "ncs_downloads": 315234,
    "spotify_plays": 290300572,
    "genre": "Melodic House",
    "mood": "Epic",
    "duration": 208.0,
    "page_url": "https://ncs.io/ht",
-   "instrumental_url": ""
-  },
-  {
-   "key": "ncs:invincible",
-   "source": "ncs",
-   "slug": "invincible",
-   "title": "Invincible",
-   "artists": [
-    "DEAF KEV"
-   ],
-   "ncs_downloads": 275639,
-   "spotify_plays": 130439184,
-   "genre": "Melodic Dubstep",
-   "mood": "Floating",
-   "duration": 280.0,
-   "page_url": "https://ncs.io/invincible",
    "instrumental_url": ""
   },
   {
@@ -63,7 +98,7 @@
     "Zeus X Crona",
     "Julius Dreisig"
    ],
-   "ncs_downloads": 280642,
+   "ncs_downloads": 282763,
    "spotify_plays": 127032329,
    "genre": "Trap",
    "mood": "Happy",
@@ -72,21 +107,38 @@
    "instrumental_url": ""
   },
   {
-   "key": "ncs:wherewestarted",
+   "key": "ncs:fearless",
    "source": "ncs",
-   "slug": "WhereWeStarted",
-   "title": "Where We Started (feat. Jex)",
+   "slug": "Fearless",
+   "title": "Fearless",
    "artists": [
-    "Lost Sky",
-    "Jex"
+    "Lost Sky"
    ],
-   "ncs_downloads": 267786,
-   "spotify_plays": 94906121,
-   "genre": "Chill Bass",
-   "mood": "Sad",
-   "duration": 222.0,
-   "page_url": "https://ncs.io/WhereWeStarted",
-   "instrumental_url": "https://ncs.io/api/download/wherewestarted?v=instrumental"
+   "ncs_downloads": 68818,
+   "spotify_plays": 194386453,
+   "genre": "Trap",
+   "mood": "Chasing",
+   "duration": 194.0,
+   "page_url": "https://ncs.io/Fearless",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:whywelose",
+   "source": "ncs",
+   "slug": "whywelose",
+   "title": "Why We Lose (feat. Coleman Trapp)",
+   "artists": [
+    "Jéja",
+    "Coleman Trapp",
+    "Cartoon"
+   ],
+   "ncs_downloads": 136319,
+   "spotify_plays": 165766889,
+   "genre": "Drum & Bass",
+   "mood": "Elegant",
+   "duration": 198.0,
+   "page_url": "https://ncs.io/whywelose",
+   "instrumental_url": "https://ncs.io/api/download/whywelose?v=instrumental"
   },
   {
    "key": "ncs:feelgood",
@@ -96,7 +148,7 @@
    "artists": [
     "Syn Cole"
    ],
-   "ncs_downloads": 172484,
+   "ncs_downloads": 174250,
    "spotify_plays": 112433116,
    "genre": "Future House",
    "mood": "Happy",
@@ -105,124 +157,88 @@
    "instrumental_url": ""
   },
   {
-   "key": "ncs:dreams2",
+   "key": "ncs:mortalsfunk",
    "source": "ncs",
-   "slug": "Dreams2",
-   "title": "Dreams pt. II (feat. Sara Skinner)",
+   "slug": "MortalsFunk",
+   "title": "Mortals (Funk Remix)",
    "artists": [
-    "Lost Sky",
-    "Sara Skinner"
+    "LXNGVX",
+    "Warriyo",
+    "Laura Brehm"
    ],
-   "ncs_downloads": 83736,
-   "spotify_plays": 107486985,
-   "genre": "Future Trap",
+   "ncs_downloads": 211195,
+   "spotify_plays": 66011021,
+   "genre": "Brazilian Phonk",
    "mood": "Dreamy",
-   "duration": 215.0,
-   "page_url": "https://ncs.io/Dreams2",
+   "duration": 146.0,
+   "page_url": "https://ncs.io/MortalsFunk",
    "instrumental_url": ""
   },
   {
-   "key": "ncs:saygoodbye",
+   "key": "ncs:symbolism",
    "source": "ncs",
-   "slug": "SayGoodbye",
-   "title": "Say Goodbye (feat. Marvin Divine)",
+   "slug": "symbolism",
+   "title": "Symbolism",
    "artists": [
-    "Unknown Brain",
-    "Marvin Divine"
+    "Electro-Light"
    ],
-   "ncs_downloads": 183534,
-   "spotify_plays": 40737435,
-   "genre": "Future Trap",
-   "mood": "Heavy",
-   "duration": 230.0,
-   "page_url": "https://ncs.io/SayGoodbye",
-   "instrumental_url": "https://ncs.io/api/download/saygoodbye?v=instrumental"
-  },
-  {
-   "key": "ncs:whydoi",
-   "source": "ncs",
-   "slug": "WhyDoI",
-   "title": "Why Do I? (feat. Bri Tolani)",
-   "artists": [
-    "Unknown Brain",
-    "Bri Tolani"
-   ],
-   "ncs_downloads": 23322,
-   "spotify_plays": 99213274,
+   "ncs_downloads": 171402,
+   "spotify_plays": 63721716,
    "genre": "Trap",
    "mood": "Floating",
-   "duration": 224.0,
-   "page_url": "https://ncs.io/WhyDoI",
-   "instrumental_url": "https://ncs.io/api/download/whydoi?v=instrumental"
+   "duration": 293.0,
+   "page_url": "https://ncs.io/symbolism",
+   "instrumental_url": ""
   },
   {
-   "key": "ncs:makememove",
+   "key": "ncs:ark",
    "source": "ncs",
-   "slug": "makememove",
-   "title": "Make Me Move (feat. KARRA)",
+   "slug": "ark",
+   "title": "Ark",
    "artists": [
-    "Culture Code",
-    "KARRA"
+    "Star Party",
+    "Zookeepers"
    ],
-   "ncs_downloads": 77466,
-   "spotify_plays": 70478545,
+   "ncs_downloads": 66628,
+   "spotify_plays": 85677987,
    "genre": "Future Bass",
-   "mood": "Elegant",
-   "duration": 197.0,
-   "page_url": "https://ncs.io/makememove",
-   "instrumental_url": "https://ncs.io/api/download/makememove?v=instrumental"
-  },
-  {
-   "key": "ncs:everything",
-   "source": "ncs",
-   "slug": "Everything",
-   "title": "Everything",
-   "artists": [
-    "Diamond Eyes"
-   ],
-   "ncs_downloads": 18737,
-   "spotify_plays": 64377646,
-   "genre": "Melodic Dubstep",
-   "mood": "Suspense",
-   "duration": 267.0,
-   "page_url": "https://ncs.io/Everything",
+   "mood": "Chasing",
+   "duration": 181.0,
+   "page_url": "https://ncs.io/ark",
    "instrumental_url": ""
   },
   {
-   "key": "ncs:2017linked",
+   "key": "ncs:inspiration",
    "source": "ncs",
-   "slug": "2017Linked",
-   "title": "Linked",
+   "slug": "Inspiration",
+   "title": "Inspiration (feat. Aviella)",
    "artists": [
-    "Anna Yvette",
-    "Jim Yosef"
+    "Unknown Brain",
+    "Aviella"
    ],
-   "ncs_downloads": 58644,
-   "spotify_plays": 41107225,
-   "genre": "Progressive House",
-   "mood": "Epic",
-   "duration": 223.0,
-   "page_url": "https://ncs.io/2017Linked",
-   "instrumental_url": ""
+   "ncs_downloads": 43117,
+   "spotify_plays": 27916505,
+   "genre": "Future Trap",
+   "mood": "Hopeful",
+   "duration": 182.0,
+   "page_url": "https://ncs.io/Inspiration",
+   "instrumental_url": "https://ncs.io/api/download/inspiration?v=instrumental"
   },
   {
-   "key": "ncs:onandonftdaniellevicartoonxhavsunxwayoutremix",
+   "key": "ncs:royaltyfunk",
    "source": "ncs",
-   "slug": "onandonftdaniellevicartoonxhavsunxwayoutremix",
-   "title": "On & On (ft. Daniel Levi) (Cartoon x HAVSUN x WAYOUT Remix)",
+   "slug": "royaltyfunk",
+   "title": "Royalty Funk",
    "artists": [
-    "Jéja",
-    "Daniel Levi",
-    "Cartoon",
-    "HAVSUN",
-    "WAYOUT"
+    "LXNGVX",
+    "Maestro Chives"
    ],
-   "ncs_downloads": 95618,
-   "spotify_plays": 5200359,
-   "genre": "Drumstep",
-   "mood": "Epic",
-   "duration": 239.0,
-   "page_url": "https://ncs.io/onandonftdaniellevicartoonxhavsunxwayoutremix",
+   "ncs_downloads": 49963,
+   "spotify_plays": 24154953,
+   "genre": "Brazilian Phonk",
+   "mood": "Mysterious",
+   "duration": 177.0,
+   "page_url": "https://ncs.io/royaltyfunk",
    "instrumental_url": ""
   },
   {
@@ -234,8 +250,8 @@
     "DR MØB",
     "Chris Linton"
    ],
-   "ncs_downloads": 71625,
-   "spotify_plays": 12407500,
+   "ncs_downloads": 73355,
+   "spotify_plays": 12928330,
    "genre": "Brazilian Phonk",
    "mood": "Dark",
    "duration": 139.0,
@@ -243,150 +259,55 @@
    "instrumental_url": ""
   },
   {
-   "key": "ncs:tspversace",
+   "key": "ncs:montagemtoma",
    "source": "ncs",
-   "slug": "TSPVersace",
-   "title": "Versace",
+   "slug": "MontagemToma",
+   "title": "Montagem Toma",
    "artists": [
-    "The Same Persons"
+    "MXZI",
+    "SK3TCH01",
+    "X972"
    ],
-   "ncs_downloads": 29244,
-   "spotify_plays": 9026926,
-   "genre": "House",
-   "mood": "Dark",
-   "duration": 152.0,
-   "page_url": "https://ncs.io/TSPVersace",
-   "instrumental_url": ""
-  },
-  {
-   "key": "ncs:badhabit",
-   "source": "ncs",
-   "slug": "badhabit",
-   "title": "Bad Habit (feat. Zaug)",
-   "artists": [
-    "Zaug",
-    "Jéja"
-   ],
-   "ncs_downloads": 19530,
-   "spotify_plays": 11250747,
-   "genre": "House",
-   "mood": "Happy",
-   "duration": 148.0,
-   "page_url": "https://ncs.io/badhabit",
-   "instrumental_url": "https://ncs.io/api/download/badhabit?v=instrumental"
-  },
-  {
-   "key": "ncs:magnetic",
-   "source": "ncs",
-   "slug": "Magnetic",
-   "title": "Magnetic",
-   "artists": [
-    "springs!"
-   ],
-   "ncs_downloads": 42599,
-   "spotify_plays": 610229,
-   "genre": "Pluggnb",
-   "mood": "Dreamy",
+   "ncs_downloads": 82208,
+   "spotify_plays": 7298606,
+   "genre": "Brazilian Phonk",
+   "mood": "Restless",
    "duration": 123.0,
-   "page_url": "https://ncs.io/Magnetic",
+   "page_url": "https://ncs.io/MontagemToma",
    "instrumental_url": ""
   },
   {
-   "key": "ncs:reloaded-f3xre",
+   "key": "ncs:tyo",
    "source": "ncs",
-   "slug": "Reloaded-f3xre",
-   "title": "Hold On",
+   "slug": "TYO",
+   "title": "Take You On (feat. PhiloSophie)",
    "artists": [
-    "Diamond Eyes",
-    "vinter"
+    "James Mercy",
+    "PhiloSofie"
    ],
-   "ncs_downloads": 10334,
-   "spotify_plays": 6364275,
-   "genre": "Future Bass",
-   "mood": "Dreamy",
-   "duration": 237.0,
-   "page_url": "https://ncs.io/Reloaded-f3xre",
-   "instrumental_url": "https://ncs.io/api/download/reloaded-f3xre?v=instrumental"
-  },
-  {
-   "key": "ncs:jandro",
-   "source": "ncs",
-   "slug": "jandro",
-   "title": "jandro",
-   "artists": [
-    "Sace",
-    "defyer"
-   ],
-   "ncs_downloads": 2417,
-   "spotify_plays": 178983,
-   "genre": "UK House",
-   "mood": "Dark",
-   "duration": 143.0,
-   "page_url": "https://ncs.io/jandro",
+   "ncs_downloads": 24859,
+   "spotify_plays": 20462337,
+   "genre": "Trap",
+   "mood": "Mysterious",
+   "duration": 180.0,
+   "page_url": "https://ncs.io/TYO",
    "instrumental_url": ""
   },
   {
-   "key": "ncs:underground",
+   "key": "ncs:montagemfavela",
    "source": "ncs",
-   "slug": "underground",
-   "title": "UNDERGROUND",
+   "slug": "MONTAGEMFAVELA",
+   "title": "MONTAGEM FAVELA",
    "artists": [
-    "Julian"
+    "CHASHKAKEFIRA",
+    "HRXSTAL (agent manager)"
    ],
-   "ncs_downloads": 1285,
-   "spotify_plays": 0,
-   "genre": "Melodic House",
-   "mood": "Dreamy",
-   "duration": 189.0,
-   "page_url": "https://ncs.io/underground",
-   "instrumental_url": ""
-  },
-  {
-   "key": "ncs:controlcxsmpx",
-   "source": "ncs",
-   "slug": "controlcxsmpx",
-   "title": "control",
-   "artists": [
-    "CXSMPX"
-   ],
-   "ncs_downloads": 1167,
-   "spotify_plays": 0,
-   "genre": "Lofi House",
-   "mood": "Dreamy",
-   "duration": 221.0,
-   "page_url": "https://ncs.io/controlcxsmpx",
-   "instrumental_url": ""
-  },
-  {
-   "key": "ncs:wastingdays",
-   "source": "ncs",
-   "slug": "wastingdays",
-   "title": "wasting days",
-   "artists": [
-    "c8o"
-   ],
-   "ncs_downloads": 480,
-   "spotify_plays": 0,
-   "genre": "Wave",
-   "mood": "Heavy",
-   "duration": 159.0,
-   "page_url": "https://ncs.io/wastingdays",
-   "instrumental_url": ""
-  },
-  {
-   "key": "ncs:burn",
-   "source": "ncs",
-   "slug": "burn",
-   "title": "Burn",
-   "artists": [
-    "Diamond Eyes"
-   ],
-   "ncs_downloads": 414,
-   "spotify_plays": 0,
-   "genre": "Drum & Bass",
-   "mood": "Heavy",
-   "duration": 151.0,
-   "page_url": "https://ncs.io/burn",
+   "ncs_downloads": 27903,
+   "spotify_plays": 5638597,
+   "genre": "Brazilian Phonk",
+   "mood": "Restless",
+   "duration": 94.0,
+   "page_url": "https://ncs.io/MONTAGEMFAVELA",
    "instrumental_url": ""
   },
   {
@@ -397,12 +318,94 @@
    "artists": [
     "vinter"
    ],
-   "ncs_downloads": 315,
+   "ncs_downloads": 1432,
    "spotify_plays": 0,
    "genre": "Electro House",
    "mood": "Dreamy",
    "duration": 174.0,
    "page_url": "https://ncs.io/whycouldntyoustay",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:skyhighelektronomianightcore",
+   "source": "ncs",
+   "slug": "skyhighelektronomianightcore",
+   "title": "Sky High",
+   "artists": [
+    "Elektronomia Nightcore"
+   ],
+   "ncs_downloads": 129,
+   "spotify_plays": 456922,
+   "genre": "House",
+   "mood": "Heavy",
+   "duration": 204.0,
+   "page_url": "https://ncs.io/skyhighelektronomianightcore",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:liar",
+   "source": "ncs",
+   "slug": "liar",
+   "title": "liar",
+   "artists": [
+    "SAY3AM",
+    "CXSMPX"
+   ],
+   "ncs_downloads": 1167,
+   "spotify_plays": 0,
+   "genre": "Electro House",
+   "mood": "Floating",
+   "duration": 162.0,
+   "page_url": "https://ncs.io/liar",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:thefall",
+   "source": "ncs",
+   "slug": "thefall",
+   "title": "The Fall",
+   "artists": [
+    "ROY KNOX",
+    "Ellen Louise"
+   ],
+   "ncs_downloads": 1071,
+   "spotify_plays": 0,
+   "genre": "Melodic Dubstep",
+   "mood": "Euphoric",
+   "duration": 163.0,
+   "page_url": "https://ncs.io/thefall",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:givemeasign",
+   "source": "ncs",
+   "slug": "givemeasign",
+   "title": "GIVE ME A SIGN",
+   "artists": [
+    "tonytonychopper999"
+   ],
+   "ncs_downloads": 597,
+   "spotify_plays": 0,
+   "genre": "Complextro",
+   "mood": "Epic",
+   "duration": 146.0,
+   "page_url": "https://ncs.io/givemeasign",
+   "instrumental_url": ""
+  },
+  {
+   "key": "ncs:asuare",
+   "source": "ncs",
+   "slug": "asuare",
+   "title": "As U are",
+   "artists": [
+    "Whos Fault"
+   ],
+   "ncs_downloads": 552,
+   "spotify_plays": 0,
+   "genre": "",
+   "mood": "",
+   "duration": 176.0,
+   "page_url": "https://ncs.io/asuare",
    "instrumental_url": ""
   }
  ]

@@ -1,34 +1,33 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/final_short.mp4",
-  "title": "Did Street Fighter 2026 ruin the martial arts?",
-  "description": "How realistic is the new Street Fighter movie action? See how the franchise changed. Comment your thoughts below! #shorts #StreetFighter #ActionMovies\n\nSource video: \"Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts\" (Ali Explica) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/final_short.mp4",
+  "title": "Will they survive walking in Backrooms Movie? 🚪",
+  "description": "Are they ready for endless walking?\n\nWatch as they realize what they got themselves into.\n\nDrop a comment below!\n#shorts #backrooms #movies\n\nSource video: \"Backrooms Movie | A Full Length Feature Film\" (Digital Film Boss) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Street Fighter",
-    "Street Fighter 2026",
-    "Action Thriller Martial Art Movie",
-    "Street Fighter Full Movie",
-    "martial arts action",
-    "movie explanation",
-    "movie facts",
-    "action thriller",
-    "Hollywood action",
-    "fighting movie"
+    "Backrooms Movie",
+    "Full Length Feature Film",
+    "Backrooms scene",
+    "horror movie clip",
+    "found footage horror",
+    "scary movie moments",
+    "Backrooms walking",
+    "survival horror",
+    "movie scenes",
+    "thriller movie"
   ],
-  "comment": "Team realistic approach or team classic video game moves? 🥊",
+  "comment": "Team keep walking or team turn back right now? 🏃",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=U3O73QXrx7c",
-  "source_title": "Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts",
-  "source_channel": "Ali Explica",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=1jEdI2Vfwn8",
+  "source_title": "Backrooms Movie | A Full Length Feature Film",
+  "source_channel": "Digital Film Boss",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts",
+  "movie": "Backrooms Movie | A Full Length Feature Film",
   "scene": {
     "engine": "montage",
-    "n_shots": 8,
+    "n_shots": 7,
     "roles": [
       "hook",
-      "scene",
       "scene",
       "drop",
       "drop",
@@ -36,35 +35,49 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.5,
-    "card": "STREET FIGHTER 2026",
+    "montage_total": 46.44,
+    "card": "BACKROOMS MOVIE  A FUL",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.5
+    "dur": 49.44
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/1jEdI2Vfwn8/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 200.0,
-      "lag_s": 0.3,
-      "offset_s": 1.5,
-      "boundaries_moved": 3,
-      "n_cuts": 8,
+      "bpm": 166.7,
+      "lag_s": 0.36,
+      "offset_s": 1.071,
+      "boundaries_moved": 7,
+      "n_cuts": 7,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 88.9,
+      "pct_cuts_le80ms_beat": 37.5,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "source": "built-in synth",
-    "title": "Deep Storyteller"
+    "key": "ncs:cradles",
+    "source": "ncs",
+    "slug": "Cradles",
+    "title": "Cradles",
+    "artists": [
+      "Sub Urban"
+    ],
+    "ncs_downloads": 285054,
+    "spotify_plays": 1002420630,
+    "genre": "",
+    "mood": "",
+    "duration": 210.0,
+    "page_url": "https://ncs.io/Cradles",
+    "instrumental_url": "https://ncs.io/api/download/cradles?v=instrumental",
+    "file": "ncs_Cradles.inst.mp3",
+    "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.5,
-  "created_at": "2026-12-27T14:53:20Z"
+  "final_duration": 49.44,
+  "created_at": "2026-12-28T07:17:31Z"
 }
