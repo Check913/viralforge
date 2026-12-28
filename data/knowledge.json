@@ -956,17 +956,42 @@
      "Dhruv Rathee"
     ]
    }
+  },
+  {
+   "ts": "2026-12-28T03:18:06Z",
+   "stats": {
+    "n": 79,
+    "title_len_median": 55,
+    "title_len_p10": 33,
+    "title_len_p90": 86,
+    "emoji_rate": 0.81,
+    "question_rate": 0.04,
+    "number_rate": 0.48,
+    "durations_median": 42,
+    "top_openers": [
+     "did",
+     "the",
+     "100",
+     "5",
+     "3",
+     "pixar",
+     "top",
+     "how"
+    ],
+    "top_channels": [
+     "Sleepy Science Channel",
+     "Sleepy Science ",
+     "List 25",
+     "Jude Boi",
+     "Does It Hold Up?",
+     "SciShow Kids",
+     "Pixar",
+     "LaxChris"
+    ]
+   }
   }
  ],
  "titles": [
-  "(Vertical)Did you miss me? | Intense fun games | CODM #shorts #shortslive #viral #verticallive",
-  "**Did You Know This? 🤯 | WillTech Facts #6 #Shorts",
-  "10 Amazing Facts You Never Noticed in Daily Life!",
-  "10 Microscopic Facts That Sound Fake (But Are True) 🔬 | Did You Know Science",
-  "100 History Facts | These Historical Facts Will Leave You Speechless !!",
-  "100 Incredibly Interesting Geography Facts",
-  "100 Mind-Blowing Science Facts You Won’t Believe!",
-  "100 More Science Facts that Will Shock You",
   "100 Neuroscience Facts to Fall Asleep To — Dreamy Science",
   "100 Oddly Satisfying Science Facts to Fall Asleep To",
   "100 Quiet Science Facts That Sound Fake But Are True to Fall Asleep To",
@@ -1003,6 +1028,7 @@
   "5 Amazing Science Facts",
   "5 Fantastic Solar Eclipse Facts | Earth Science",
   "5 Incredible Science Facts About Babies",
+  "5 Unsolved Mysteries Even Science Can't Explain | 5 FACTS",
   "50 AMAZING Physics Facts to Blow Your Mind!",
   "50 Geography Facts So Crazy They’ll Change How You See the World",
   "50 Science Facts that Will Shock You",
@@ -1039,8 +1065,11 @@
   "DID YOU KNOW 2026",
   "DID YOU KNOW ? #SS #SOCIALSCIENCE #SHORTS #YOUTUBE #SDSIR #GPSC #UPSC #ARVALLI #BESTWAY #STD #GK",
   "DID YOU KNOW THIS? 💀 #stealanegg #roblox #shorts",
+  "DID YOU KNOW? | DESTINY 2 #Shorts",
   "DIGITAL CIRCUS: SIDESHOW - Ep 1 -  The Train One",
+  "DId you know I was hungry? #youtubeshorts #shorts",
   "Did Aliens Cut This Rock In Half? #DidYouKnow #Shorts #Facts",
+  "Did You Know  Latest (Officially updated for 2024) #2024",
   "Did You Know (feat. Debbie Winans)",
   "Did You Know 2019",
   "Did You Know 3.0 (Official Video Edition)",
@@ -1175,6 +1204,7 @@
   "Mary, Did You Know with Lyrics",
   "Mary, Did You Know? (Tenor Cover) - Clarke Chapman #Shorts",
   "Mary, Did You Know? ✨ | A Beautiful Christmas Worship Song | Jesus Christ",
+  "Mimi and Poopy Head!  funny videos #cats #poopyhead #mimi #funny",
   "Most Amazing Facts 🌍DiD You Know these thing||Random Facts||#shorts #youtubeshorts #viral",
   "Nature is full of unbelievable secrets🤯 #didyouknow #amazingfacts #jellyfish #shorts #youtubeshorts ",
   "NickEh30 plays GTA 6! (Final Day)",
@@ -1208,9 +1238,11 @@
   "The CEO Asked Her to Stay After the Meeting—She Thought She Was in Trouble, but He Proposed! 😱❤️",
   "The CEO Who Appeared at Her Hospital Was the Man She Left Behind—Now He's Chasing Her! 😱❤️",
   "The DARK Reality of Neem Karoli Baba | Dhruv Rathee",
+  "The Deadly Rooms Under the World's Great Bridges",
   "The Gentlest Fruit Facts for Falling Asleep",
   "The Largest Animal on Earth! 🐋😱 #Shorts",
   "The Most Relaxing Facts About Astrobiology to Fall Asleep To",
+  "The Most Relaxing Facts About Comets to Fall asleep To",
   "The Most Relaxing Facts About Cyclones to Fall Asleep To — No Adverts",
   "The Most Relaxing Facts About Extreme Astronomy to Fall Asleep To",
   "The Most Relaxing Facts About Ginger to Fall Asleep To",
@@ -1239,6 +1271,7 @@
   "Welcome to Bro, Did You Know? 🤯 One Crazy Fact Every Day! #shorts",
   "What Is Genetics? | Science Facts For Kids | Learn About Genetics | Biology Facts For Kids",
   "What Is Ice? | Ice Facts | Science Facts | Science Facts For Kids | States of Matter Facts",
+  "Why Did Some Golf Balls Have Honey Inside? 101 Facts Explained",
   "Why Octopuses Are Basically Aliens 🐙 #shorts #octopus #oceanfacts #wildlife",
   "YOUTUBE SHORTS DID YOU KNOW?",
   "You Eat This... But Did You Know It Has 3 Hearts?",
@@ -1261,34 +1294,34 @@
   "🧠 How Well Do You Know Animals? 🦁🦓✅ General Knowledge Trivia Quiz"
  ],
  "stats": {
-  "n": 78,
-  "title_len_median": 52,
-  "title_len_p10": 30,
+  "n": 79,
+  "title_len_median": 55,
+  "title_len_p10": 33,
   "title_len_p90": 86,
-  "emoji_rate": 0.78,
-  "question_rate": 0.1,
-  "number_rate": 0.44,
-  "durations_median": 31,
+  "emoji_rate": 0.81,
+  "question_rate": 0.04,
+  "number_rate": 0.48,
+  "durations_median": 42,
   "top_openers": [
    "did",
    "the",
    "100",
-   "how",
+   "5",
    "3",
-   "101",
-   "crazy",
-   "facts"
+   "pixar",
+   "top",
+   "how"
   ],
   "top_channels": [
    "Sleepy Science Channel",
    "Sleepy Science ",
    "List 25",
-   "WILLTECHEDUCATIONALCONSULTING",
-   "101 Amazing Facts and 9 more",
-   "LaxChris",
-   "Dr Andrawis",
-   "Dhruv Rathee"
+   "Jude Boi",
+   "Does It Hold Up?",
+   "SciShow Kids",
+   "Pixar",
+   "LaxChris"
   ]
  },
- "ts": "2026-12-27T06:32:43Z"
+ "ts": "2026-12-28T03:18:06Z"
 }
