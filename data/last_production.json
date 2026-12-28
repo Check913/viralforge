@@ -1,33 +1,31 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/final_short.mp4",
-  "title": "Did Street Fighter 2026 really explain this hidden conflict?",
-  "description": "The real emotional reason behind the brutal fights in Street Fighter (2026). Watch till the end to see the connection! Comment your thoughts below. #shorts #streetfighter #actionmovie\n\nSource video: \"Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts\" (Ali Explica) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/wx9Q4KARHDw/final_short.mp4",
+  "title": "Did Disclosure Day 2026 hide the truth? 👽",
+  "description": "What are you a child? The truth about that evening finally comes to light in Disclosure Day 2026. Watch till the end to see what really happened. Share your thoughts in the comments below!\n#shorts #scifi #stevenspielberg\n\nSource video: \"Disclosure Day 2026 Full Movie | Sci-Fi Movie ||4K ULTRA HD|| ENGLISH 2026 | Steven Spielberg |\" (TheBossM7) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Street Fighter 2026 Full Movie",
-    "Street Fighter movie explain",
-    "Street Fighter facts",
-    "action thriller martial art movie",
-    "Street Fighter 2026",
-    "martial arts action movie",
-    "movie explained",
-    "movie facts",
-    "Street Fighter scene"
+    "Disclosure Day 2026",
+    "Disclosure Day Full Movie",
+    "Sci Fi Movie 2026",
+    "Steven Spielberg Movie",
+    "4K Sci Fi Movie",
+    "English Sci Fi",
+    "Disclosure Day Scene",
+    "Sci Fi Thriller"
   ],
-  "comment": "Team story depth or Team pure action?",
+  "comment": "Were they hiding something that evening, or was it just a child's game? Team Hiding vs Team Game?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=U3O73QXrx7c",
-  "source_title": "Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts",
-  "source_channel": "Ali Explica",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/wx9Q4KARHDw/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=wx9Q4KARHDw",
+  "source_title": "Disclosure Day 2026 Full Movie | Sci-Fi Movie ||4K ULTRA HD|| ENGLISH 2026 | Steven Spielberg |",
+  "source_channel": "TheBossM7",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts",
+  "movie": "Disclosure Day 2026 Full Movie | Sci-Fi Movie ||4K ULTRA HD|| ENGLISH 2026 | Steven Spielberg |",
   "scene": {
     "engine": "montage",
-    "n_shots": 8,
+    "n_shots": 7,
     "roles": [
       "hook",
-      "scene",
       "scene",
       "drop",
       "drop",
@@ -36,49 +34,50 @@
       "drop"
     ],
     "montage_total": 46.5,
-    "card": "STREET FIGHTER 2026",
+    "card": "DISCLOSURE DAY",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
     "dur": 49.5
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/wx9Q4KARHDw/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 73.2,
-      "lag_s": 0.82,
-      "offset_s": 1.675,
+      "bpm": 120.0,
+      "lag_s": 0.5,
+      "offset_s": 1.673,
       "boundaries_moved": 5,
-      "n_cuts": 8,
-      "mean_err_halfbeat_ms": 126.3,
-      "pct_cuts_le80ms_halfbeat": 33.3,
-      "pct_cuts_le80ms_beat": 22.2,
+      "n_cuts": 7,
+      "mean_err_halfbeat_ms": 0.0,
+      "pct_cuts_le80ms_halfbeat": 100.0,
+      "pct_cuts_le80ms_beat": 50.0,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:fearless2",
+    "key": "ncs:mortals",
     "source": "ncs",
-    "slug": "Fearless2",
-    "title": "Fearless Pt. II (feat. Chris Linton)",
+    "slug": "mortals",
+    "title": "Mortals (feat. Laura Brehm)",
     "artists": [
-      "Lost Sky",
-      "Chris Linton"
+      "Warriyo",
+      "Laura Brehm",
+      "Whos Fault"
     ],
-    "ncs_downloads": 334506,
-    "spotify_plays": 353830317,
+    "ncs_downloads": 679342,
+    "spotify_plays": 211351367,
     "genre": "Trap",
-    "mood": "Mysterious",
-    "duration": 194.0,
-    "page_url": "https://ncs.io/Fearless2",
+    "mood": "Sneaking",
+    "duration": 228.0,
+    "page_url": "https://ncs.io/mortals",
     "instrumental_url": "",
-    "file": "ncs_Fearless2.orig.mp3",
+    "file": "ncs_mortals.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
   "final_duration": 49.5,
-  "created_at": "2026-12-28T16:45:19Z"
+  "created_at": "2026-12-28T23:33:38Z"
 }
