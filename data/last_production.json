@@ -1,31 +1,33 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/8eLe5KDNtkQ/final_short.mp4",
-  "title": "Spider-Man: Brand New Day reveals Peter's biggest mistake?",
-  "description": "Peter Parker gets caught off guard by the crowd! Can he fix this relationship?\n\nWatch till the end to see Peter's reaction.\n\nSubscribe for more Marvel clips.\n#shorts #spiderman #marvel\n\nSource video: \"🕷️ Spider-Man: Brand New Day (2026) Full Movie English | New Hollywood Movies | Marvel Movies 🔥\" (My Life 1M) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/final_short.mp4",
+  "title": "Did Street Fighter 2026 really explain this hidden conflict?",
+  "description": "The real emotional reason behind the brutal fights in Street Fighter (2026). Watch till the end to see the connection! Comment your thoughts below. #shorts #streetfighter #actionmovie\n\nSource video: \"Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts\" (Ali Explica) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Spider-Man Brand New Day",
-    "Spider-Man 2026",
-    "Marvel Movies",
-    "Peter Parker",
-    "Hollywood Movies",
-    "superhero scenes",
-    "Marvel Studios",
-    "Spider-Man Brand New Day movie"
+    "Street Fighter 2026 Full Movie",
+    "Street Fighter movie explain",
+    "Street Fighter facts",
+    "action thriller martial art movie",
+    "Street Fighter 2026",
+    "martial arts action movie",
+    "movie explained",
+    "movie facts",
+    "Street Fighter scene"
   ],
-  "comment": "Team Peter on his phone or Team crowd yelling at him?",
+  "comment": "Team story depth or Team pure action?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/8eLe5KDNtkQ/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=8eLe5KDNtkQ",
-  "source_title": "🕷️ Spider-Man: Brand New Day (2026) Full Movie English | New Hollywood Movies | Marvel Movies 🔥",
-  "source_channel": "My Life 1M",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=U3O73QXrx7c",
+  "source_title": "Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts",
+  "source_channel": "Ali Explica",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "🕷️ Spider-Man: Brand New Day (2026) Full Movie English | New Hollywood Movies | Marvel Movies 🔥",
+  "movie": "Street Fighter (2026) Full Movie in English | Action Thriller Martial Art Movie | Explain & Facts",
   "scene": {
     "engine": "montage",
-    "n_shots": 7,
+    "n_shots": 8,
     "roles": [
       "hook",
+      "scene",
       "scene",
       "drop",
       "drop",
@@ -33,51 +35,50 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.48,
-    "card": " SPIDER-MAN: BRAND NEW",
+    "montage_total": 46.5,
+    "card": "STREET FIGHTER 2026",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.48
+    "dur": 49.5
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/8eLe5KDNtkQ/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/U3O73QXrx7c/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 107.1,
-      "lag_s": 0.56,
-      "offset_s": 1.796,
-      "boundaries_moved": 4,
-      "n_cuts": 7,
-      "mean_err_halfbeat_ms": 16.6,
-      "pct_cuts_le80ms_halfbeat": 87.5,
-      "pct_cuts_le80ms_beat": 62.5,
+      "bpm": 73.2,
+      "lag_s": 0.82,
+      "offset_s": 1.675,
+      "boundaries_moved": 5,
+      "n_cuts": 8,
+      "mean_err_halfbeat_ms": 126.3,
+      "pct_cuts_le80ms_halfbeat": 33.3,
+      "pct_cuts_le80ms_beat": 22.2,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:royalty",
+    "key": "ncs:fearless2",
     "source": "ncs",
-    "slug": "Royalty",
-    "title": "Royalty",
+    "slug": "Fearless2",
+    "title": "Fearless Pt. II (feat. Chris Linton)",
     "artists": [
-      "Egzod",
-      "Maestro Chives",
-      "Neoni"
+      "Lost Sky",
+      "Chris Linton"
     ],
-    "ncs_downloads": 810517,
-    "spotify_plays": 733690715,
+    "ncs_downloads": 334506,
+    "spotify_plays": 353830317,
     "genre": "Trap",
     "mood": "Mysterious",
-    "duration": 224.0,
-    "page_url": "https://ncs.io/Royalty",
-    "instrumental_url": "https://ncs.io/api/download/royalty?v=instrumental",
-    "file": "ncs_Royalty.inst.mp3",
+    "duration": 194.0,
+    "page_url": "https://ncs.io/Fearless2",
+    "instrumental_url": "",
+    "file": "ncs_Fearless2.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.48,
-  "created_at": "2026-12-28T12:56:39Z"
+  "final_duration": 49.5,
+  "created_at": "2026-12-28T16:45:19Z"
 }
