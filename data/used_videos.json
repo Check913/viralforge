@@ -683,7 +683,7 @@
       "channel": ""
     },
     "h_UtPitFnXc": {
-      "ts": 1798461328.217652,
+      "ts": 1798506787.094615,
       "note": "overlay check: ['cell-00'] | Resident Evil (2026): Mutated Virus Spreads in Silence—She Finds Out Her Wound Is No Ordinary Injury",
       "channel": ""
     },
@@ -908,8 +908,8 @@
       "channel": "My Life 1M"
     },
     "_vUUyyuUkfU": {
-      "ts": 1798439789.94836,
-      "note": "dialogue gate: audio sans dialogue: 680 mot(s) / 1950s = 0.35 mot/s (seuil 0.35) - upload fabrique/boucle | Avengers Doomsday Full Movie HD 2026",
+      "ts": 1798507087.674869,
+      "note": "dialogue gate: audio sans dialogue: 682 mot(s) / 1950s = 0.35 mot/s (seuil 0.35) - upload fabrique/boucle | Avengers Doomsday Full Movie HD 2026",
       "channel": ""
     },
     "kbuVyYGxgAw": {
@@ -951,6 +951,16 @@
       "ts": 1798439551.418837,
       "note": "overlay check: ['bottom-strip'] | Avengers: Doomsday Full Movie | Their Greatest Hero Returns as Their Worst Nightmare",
       "channel": ""
+    },
+    "oDG2xwhkTg8": {
+      "ts": 1798507399.507555,
+      "note": "dialogue gate: audio sans dialogue: 563 mot(s) / 1950s = 0.29 mot/s (seuil 0.35) - upload fabrique/boucle | Avengers Doomsday (2026) Full Movie English Original | New Hollywood Movies | Best Movie Of The Year",
+      "channel": ""
+    },
+    "jxU8FU3o75A": {
+      "ts": 1798507806.990927,
+      "note": "Did you know INSIDIOUS has this gift? 😱",
+      "channel": "Sony Pictures Entertainment"
     }
   }
 }

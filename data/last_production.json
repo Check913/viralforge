@@ -1,26 +1,27 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/wx9Q4KARHDw/final_short.mp4",
-  "title": "Did Disclosure Day 2026 hide the truth? 👽",
-  "description": "What are you a child? The truth about that evening finally comes to light in Disclosure Day 2026. Watch till the end to see what really happened. Share your thoughts in the comments below!\n#shorts #scifi #stevenspielberg\n\nSource video: \"Disclosure Day 2026 Full Movie | Sci-Fi Movie ||4K ULTRA HD|| ENGLISH 2026 | Steven Spielberg |\" (TheBossM7) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/jxU8FU3o75A/final_short.mp4",
+  "title": "Did you know INSIDIOUS has this gift? 😱",
+  "description": "Discover the rare gift hidden in the shadows.\n\nWatch how the journey unfolds into the unknown.\n\nDrop a comment below.\n#shorts #insidious #trailer\n\nSource video: \"INSIDIOUS: OUT OF THE FURTHER - Official Trailer (4K)\" (Sony Pictures Entertainment) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Disclosure Day 2026",
-    "Disclosure Day Full Movie",
-    "Sci Fi Movie 2026",
-    "Steven Spielberg Movie",
-    "4K Sci Fi Movie",
-    "English Sci Fi",
-    "Disclosure Day Scene",
-    "Sci Fi Thriller"
+    "insidious out of the further",
+    "insidious trailer",
+    "horror movie trailers",
+    "scary movies 2026",
+    "official movie trailer",
+    "supernatural thriller",
+    "terrifying scenes",
+    "dark mystery films",
+    "new horror trailers"
   ],
-  "comment": "Were they hiding something that evening, or was it just a child's game? Team Hiding vs Team Game?",
+  "comment": "Would you survive inside the Further, yes or no? 👻",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/wx9Q4KARHDw/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=wx9Q4KARHDw",
-  "source_title": "Disclosure Day 2026 Full Movie | Sci-Fi Movie ||4K ULTRA HD|| ENGLISH 2026 | Steven Spielberg |",
-  "source_channel": "TheBossM7",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/jxU8FU3o75A/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=jxU8FU3o75A",
+  "source_title": "INSIDIOUS: OUT OF THE FURTHER - Official Trailer (4K)",
+  "source_channel": "Sony Pictures Entertainment",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Disclosure Day 2026 Full Movie | Sci-Fi Movie ||4K ULTRA HD|| ENGLISH 2026 | Steven Spielberg |",
+  "movie": "INSIDIOUS: OUT OF THE FURTHER - Official Trailer (4K)",
   "scene": {
     "engine": "montage",
     "n_shots": 7,
@@ -33,51 +34,50 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.5,
-    "card": "DISCLOSURE DAY",
+    "montage_total": 46.46,
+    "card": "INSIDIOUS",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.5
+    "dur": 49.46
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/wx9Q4KARHDw/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/jxU8FU3o75A/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 120.0,
-      "lag_s": 0.5,
-      "offset_s": 1.673,
-      "boundaries_moved": 5,
+      "bpm": 130.4,
+      "lag_s": 0.46,
+      "offset_s": 0.422,
+      "boundaries_moved": 7,
       "n_cuts": 7,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 50.0,
+      "pct_cuts_le80ms_beat": 12.5,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:mortals",
+    "key": "ncs:ht",
     "source": "ncs",
-    "slug": "mortals",
-    "title": "Mortals (feat. Laura Brehm)",
+    "slug": "ht",
+    "title": "Heroes Tonight (feat. Johnning)",
     "artists": [
-      "Warriyo",
-      "Laura Brehm",
-      "Whos Fault"
+      "Janji",
+      "Johnning"
     ],
-    "ncs_downloads": 679342,
-    "spotify_plays": 211351367,
-    "genre": "Trap",
-    "mood": "Sneaking",
-    "duration": 228.0,
-    "page_url": "https://ncs.io/mortals",
+    "ncs_downloads": 315234,
+    "spotify_plays": 290300572,
+    "genre": "Melodic House",
+    "mood": "Epic",
+    "duration": 208.0,
+    "page_url": "https://ncs.io/ht",
     "instrumental_url": "",
-    "file": "ncs_mortals.orig.mp3",
+    "file": "ncs_ht.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.5,
-  "created_at": "2026-12-28T23:33:38Z"
+  "final_duration": 49.46,
+  "created_at": "2026-12-29T01:30:07Z"
 }
