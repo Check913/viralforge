@@ -1,27 +1,27 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/jxU8FU3o75A/final_short.mp4",
-  "title": "Did you know INSIDIOUS has this gift? 😱",
-  "description": "Discover the rare gift hidden in the shadows.\n\nWatch how the journey unfolds into the unknown.\n\nDrop a comment below.\n#shorts #insidious #trailer\n\nSource video: \"INSIDIOUS: OUT OF THE FURTHER - Official Trailer (4K)\" (Sony Pictures Entertainment) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/kbuVyYGxgAw/final_short.mp4",
+  "title": "Moana 3: Did Maui return to help her? 🌊",
+  "description": "Maui is back in the new adventure! Watch to see what happens next. Like and share your thoughts. #shorts #moana #disney\n\nSource video: \"Moana 3 (2026) Full Movie | New Animation Full Movie |Auliʻi Cravalho, Dwayne Johnson | Disney Movie\" (honest reviewer Movie) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "insidious out of the further",
-    "insidious trailer",
-    "horror movie trailers",
-    "scary movies 2026",
-    "official movie trailer",
-    "supernatural thriller",
-    "terrifying scenes",
-    "dark mystery films",
-    "new horror trailers"
+    "Moana 3",
+    "Moana 3 2026",
+    "Maui",
+    "Auliʻi Cravalho",
+    "Dwayne Johnson",
+    "Disney Movie",
+    "new animation full movie",
+    "animated film",
+    "Disney animation"
   ],
-  "comment": "Would you survive inside the Further, yes or no? 👻",
+  "comment": "Team Maui or Team Moana?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/jxU8FU3o75A/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=jxU8FU3o75A",
-  "source_title": "INSIDIOUS: OUT OF THE FURTHER - Official Trailer (4K)",
-  "source_channel": "Sony Pictures Entertainment",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/kbuVyYGxgAw/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=kbuVyYGxgAw",
+  "source_title": "Moana 3 (2026) Full Movie | New Animation Full Movie |Auliʻi Cravalho, Dwayne Johnson | Disney Movie",
+  "source_channel": "honest reviewer Movie",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "INSIDIOUS: OUT OF THE FURTHER - Official Trailer (4K)",
+  "movie": "Moana 3 (2026) Full Movie | New Animation Full Movie |Auliʻi Cravalho, Dwayne Johnson | Disney Movie",
   "scene": {
     "engine": "montage",
     "n_shots": 7,
@@ -34,50 +34,50 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.46,
-    "card": "INSIDIOUS",
+    "montage_total": 46.44,
+    "card": "MOANA 3",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.46
+    "dur": 49.44
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/jxU8FU3o75A/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/kbuVyYGxgAw/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 130.4,
-      "lag_s": 0.46,
-      "offset_s": 0.422,
+      "bpm": 83.3,
+      "lag_s": 0.72,
+      "offset_s": -0.224,
       "boundaries_moved": 7,
       "n_cuts": 7,
-      "mean_err_halfbeat_ms": 0.0,
-      "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 12.5,
+      "mean_err_halfbeat_ms": 45.0,
+      "pct_cuts_le80ms_halfbeat": 87.5,
+      "pct_cuts_le80ms_beat": 50.0,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:ht",
+    "key": "ncs:invisible",
     "source": "ncs",
-    "slug": "ht",
-    "title": "Heroes Tonight (feat. Johnning)",
+    "slug": "Invisible",
+    "title": "Invisible",
     "artists": [
-      "Janji",
-      "Johnning"
+      "Zeus X Crona",
+      "Julius Dreisig"
     ],
-    "ncs_downloads": 315234,
-    "spotify_plays": 290300572,
-    "genre": "Melodic House",
-    "mood": "Epic",
-    "duration": 208.0,
-    "page_url": "https://ncs.io/ht",
+    "ncs_downloads": 282763,
+    "spotify_plays": 127032329,
+    "genre": "Trap",
+    "mood": "Happy",
+    "duration": 201.0,
+    "page_url": "https://ncs.io/Invisible",
     "instrumental_url": "",
-    "file": "ncs_ht.orig.mp3",
+    "file": "ncs_Invisible.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.46,
-  "created_at": "2026-12-29T01:30:07Z"
+  "final_duration": 49.44,
+  "created_at": "2026-12-29T05:17:10Z"
 }
