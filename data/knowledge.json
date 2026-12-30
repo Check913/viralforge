@@ -1,39 +1,6 @@
 {
  "history": [
   {
-   "ts": "2026-11-30T14:22:00Z",
-   "stats": {
-    "n": 79,
-    "title_len_median": 49,
-    "title_len_p10": 30,
-    "title_len_p90": 75,
-    "emoji_rate": 0.75,
-    "question_rate": 0.04,
-    "number_rate": 0.35,
-    "durations_median": 61,
-    "top_openers": [
-     "did",
-     "100",
-     "the",
-     "pentatonix",
-     "how",
-     "3",
-     "lana",
-     "alex"
-    ],
-    "top_channels": [
-     "Sleepy Science ",
-     "Sleepy Science Channel",
-     "List 25",
-     "SciShow Kids",
-     "Happy Learning English",
-     "Jose Esteves",
-     "BBC Earth Science",
-     "EcoTraining TV"
-    ]
-   }
-  },
-  {
    "ts": "2026-12-01T23:44:42Z",
    "stats": {
     "n": 80,
@@ -989,14 +956,42 @@
      "Does It Hold Up?"
     ]
    }
+  },
+  {
+   "ts": "2026-12-30T02:13:46Z",
+   "stats": {
+    "n": 78,
+    "title_len_median": 55,
+    "title_len_p10": 36,
+    "title_len_p90": 77,
+    "emoji_rate": 0.79,
+    "question_rate": 0.04,
+    "number_rate": 0.5,
+    "durations_median": 31,
+    "top_openers": [
+     "did",
+     "the",
+     "100",
+     "3",
+     "5",
+     "facts",
+     "crazy",
+     "pixar"
+    ],
+    "top_channels": [
+     "Sleepy Science Channel",
+     "Sleepy Science ",
+     "List 25",
+     "WILLTECHEDUCATIONALCONSULTING",
+     "BE AMAZED",
+     "SciShow Kids",
+     "Pixar",
+     "Jude Boi"
+    ]
+   }
   }
  ],
  "titles": [
-  "100 Science Facts that Will Shock You",
-  "100 Sleepy Facts About Fungi — Fall Asleep to Science",
-  "1000 Amazing Facts You Didn't Know",
-  "101 Amazing Mind Blowing Facts You didn't know! | Part 1 |",
-  "101 Interesting Facts # 22 | The Truth They Didn't Want You To Know !!",
   "14 Minutes of Mind-Blowing Space Facts! | With Astrophysicist Brian Cox",
   "147 Science Facts I Bet You Don't Know!",
   "15 Minutes of ACTUALLY Unbelievable Space Facts",
@@ -1015,6 +1010,7 @@
   "3 Hours Of Facts About Space And Our Solar System",
   "3 Hours Universe Facts to Help You Sleep | Late Night Science",
   "3 Hours of Prehistoric Ocean Facts to Fall Asleep To",
+  "3 unbelievable facts! 🤯 #DarkScope #AmazingFacts #DidYouKnow #Shorts",
   "3)Crazy Facts About America 🇺🇸#USAFacts #America #DidYouKnow #Shorts",
   "4 Facts to Know About Reindeer | Winter Science | Holiday Science | SciShow Kids",
   "4 Hours Of Science Facts About Our Planet To Fall Asleep To",
@@ -1183,6 +1179,7 @@
   "I Built a Dream Nursery for My Baby!",
   "I Chased My Childhood Love for Years in Vain, Then Married His Rival! Now He Regrets It!",
   "I Know English, But I Can't Speak! | English Conversation Practice",
+  "I Lived the Same Day for a Week",
   "Imam Bukhari was Blind as a Child! #DidYouKnow #shorts",
   "Insane Facts About Sleep You've Never Heard",
   "Interesting Animal Facts: We Bet You Didn’t Know! | Animal Facts for Kids",
@@ -1204,6 +1201,7 @@
   "Mary, Did You Know? ✨ | A Beautiful Christmas Worship Song | Jesus Christ",
   "Mimi and Poopy Head!  funny videos #cats #poopyhead #mimi #funny",
   "Most Amazing Facts 🌍DiD You Know these thing||Random Facts||#shorts #youtubeshorts #viral",
+  "My Own Song Blocked My Shorts Worldwide | Did You Know? Ep.2 (알고 계셨나요? 2편)",
   "Nature is full of unbelievable secrets🤯 #didyouknow #amazingfacts #jellyfish #shorts #youtubeshorts ",
   "NickEh30 plays GTA 6! (Final Day)",
   "No Views? No Subscribers? TURN THIS OFF NOW!",
@@ -1213,6 +1211,7 @@
   "Outer space | 100 Facts for Deep Sleep & Relaxation",
   "Over 3 Hours Of Incredible Space Physics Facts To Fall Asleep To",
   "Over 3 Hours Of Space Facts That Should TERRIFY You",
+  "Peaceful Wind Facts for Falling Asleep | Calming Nature & Earth Science",
   "Pentatonix - Mary, Did You Know? (Lyrics)",
   "Pentatonix - Mary, Did You Know? (Official Video)",
   "Pixar Short Films Collection Vol. 3 | Pixar Did You Know by Disney•Pixar",
@@ -1259,6 +1258,7 @@
   "The Strangest Science Facts You Didn't Know | BBC Earth Science",
   "The last fact about cranberries is wild! Did you know? #shorts",
   "Things You Are Doing Wrong | It's Fact",
+  "Things You Don't Know The Purpose Of",
   "This Is How Coconuts Clean Their Water # biology #science fact",
   "TikTok shorts #didyouknow #jessieletv",
   "Top 10 Amazing And Interesting Facts | did you know |🧠🤯 #Shorts #ytshorts #youtube",
@@ -1296,32 +1296,32 @@
  "stats": {
   "n": 78,
   "title_len_median": 55,
-  "title_len_p10": 39,
-  "title_len_p90": 80,
+  "title_len_p10": 36,
+  "title_len_p90": 77,
   "emoji_rate": 0.79,
   "question_rate": 0.04,
-  "number_rate": 0.47,
-  "durations_median": 37,
+  "number_rate": 0.5,
+  "durations_median": 31,
   "top_openers": [
    "did",
    "the",
    "100",
-   "5",
    "3",
-   "pixar",
-   "how",
-   "mary,"
+   "5",
+   "facts",
+   "crazy",
+   "pixar"
   ],
   "top_channels": [
    "Sleepy Science Channel",
    "Sleepy Science ",
    "List 25",
-   "Jude Boi",
    "WILLTECHEDUCATIONALCONSULTING",
+   "BE AMAZED",
    "SciShow Kids",
    "Pixar",
-   "Does It Hold Up?"
+   "Jude Boi"
   ]
  },
- "ts": "2026-12-29T01:01:25Z"
+ "ts": "2026-12-30T02:13:46Z"
 }
