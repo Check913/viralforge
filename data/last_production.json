@@ -1,28 +1,27 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/8eLe5KDNtkQ/final_short.mp4",
-  "title": "Spider-Man: Brand New Day secret conversation caught 🕷️",
-  "description": "Did Happy just get caught listening the whole time?\n\nSpider-Man gets interrupted at the worst possible moment.\n\nDrop your thoughts below.\n#shorts #spiderman #marvel\n\nSource video: \"🕷️ Spider-Man: Brand New Day (2026) Full Movie English | New Hollywood Movies | Marvel Movies 🔥\" (My Life 1M) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/004-CG0s9To/final_short.mp4",
+  "title": "Did Minions & Monsters just reveal his name? 🤔",
+  "description": "Wait until you hear what his friends actually call him!\nOliver Magma Ichabod the Deceiver introduces his surprising nickname.\nFollow for more daily movie scenes.\n#shorts #minionsandmonsters #movieclips\n\nSource video: \"Irene Battle Scene | MINIONS & MONSTERS (2026) Movie CLIP 4K\" (JoBlo Animation 4K) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Spider-Man: Brand New Day",
-    "Spider-Man Brand New Day 2026",
-    "Marvel Movies",
-    "Hollywood Movies",
-    "Peter Parker",
-    "Happy",
-    "superhero scene",
-    "Marvel cinematic universe",
-    "action movie clips",
-    "new movies 2026"
+    "Minions & Monsters",
+    "Minions and Monsters 2026",
+    "Irene Battle Scene",
+    "Minions and Monsters clip",
+    "Oliver Magma Ichabod the Deceiver",
+    "Oliver Magma Ichabod",
+    "Goombie Minions and Monsters",
+    "animated movie clip",
+    "new movie clip 2026"
   ],
-  "comment": "Team Peter or Team Happy?",
+  "comment": "Are you calling him Goombie or James? 🤔",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/8eLe5KDNtkQ/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=8eLe5KDNtkQ",
-  "source_title": "🕷️ Spider-Man: Brand New Day (2026) Full Movie English | New Hollywood Movies | Marvel Movies 🔥",
-  "source_channel": "My Life 1M",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/004-CG0s9To/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=004-CG0s9To",
+  "source_title": "Irene Battle Scene | MINIONS & MONSTERS (2026) Movie CLIP 4K",
+  "source_channel": "JoBlo Animation 4K",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "🕷️ Spider-Man: Brand New Day (2026) Full Movie English | New Hollywood Movies | Marvel Movies 🔥",
+  "movie": "Irene Battle Scene | MINIONS & MONSTERS (2026) Movie CLIP 4K",
   "scene": {
     "engine": "montage",
     "n_shots": 7,
@@ -35,49 +34,51 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.56,
-    "card": "SPIDER-MAN",
+    "montage_total": 46.54,
+    "card": "MINIONS & MONSTERS",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.56
+    "dur": 49.54
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/8eLe5KDNtkQ/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/004-CG0s9To/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 125.0,
-      "lag_s": 0.48,
-      "offset_s": 0.336,
-      "boundaries_moved": 5,
+      "bpm": 115.4,
+      "lag_s": 0.52,
+      "offset_s": 0.424,
+      "boundaries_moved": 7,
       "n_cuts": 7,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 37.5,
+      "pct_cuts_le80ms_beat": 50.0,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:feelgood",
+    "key": "ncs:mortalsfunk",
     "source": "ncs",
-    "slug": "feelgood",
-    "title": "Feel Good",
+    "slug": "MortalsFunk",
+    "title": "Mortals (Funk Remix)",
     "artists": [
-      "Syn Cole"
+      "LXNGVX",
+      "Warriyo",
+      "Laura Brehm"
     ],
-    "ncs_downloads": 174250,
-    "spotify_plays": 112433116,
-    "genre": "Future House",
-    "mood": "Happy",
-    "duration": 182.0,
-    "page_url": "https://ncs.io/feelgood",
+    "ncs_downloads": 211195,
+    "spotify_plays": 66011021,
+    "genre": "Brazilian Phonk",
+    "mood": "Dreamy",
+    "duration": 146.0,
+    "page_url": "https://ncs.io/MortalsFunk",
     "instrumental_url": "",
-    "file": "ncs_feelgood.orig.mp3",
+    "file": "ncs_MortalsFunk.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.56,
-  "created_at": "2026-12-30T02:31:22Z"
+  "final_duration": 49.54,
+  "created_at": "2026-12-30T04:02:50Z"
 }
