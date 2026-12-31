@@ -1,7 +1,7 @@
 {
-  "ts": 1798732127.6406531,
+  "ts": 1798735336.846275,
   "region": "US",
-  "generated_at": "2026-12-31T15:48:47Z",
+  "generated_at": "2026-12-31T16:42:16Z",
   "movies": [
     {
       "title": "Avengers: Doomsday",
@@ -10,9 +10,9 @@
         "news",
         "tmdb"
       ],
-      "score": 248.0,
+      "score": 252.0,
       "bom_rank": 1,
-      "news_hits": 2,
+      "news_hits": 3,
       "year": "2026",
       "overview": "Beloved heroes from three distinct universes are set on a deadly collision course and face an existential threat unlike anything they've ever encountered.",
       "popularity": 919.2383,
@@ -105,30 +105,13 @@
         "tmdb",
         "justwatch"
       ],
-      "score": 109.0,
+      "score": 111.0,
       "bom_rank": 26,
       "year": "2026",
       "overview": "Science teacher Ryland Grace wakes up on a spaceship light years from home with no recollection of who he is or how he got there. As his memory returns, he begins to uncover his mission: solve the riddle of the mysterious substance causing the sun to die out. He must call on his scientific knowledge",
       "popularity": 111.828,
       "tmdb_rank_day": 16,
-      "tmdb_rank_week": 20,
-      "recency": "hot"
-    },
-    {
-      "title": "You Can See Everything",
-      "sources": [
-        "bom",
-        "news",
-        "tmdb",
-        "justwatch"
-      ],
-      "score": 104.0,
-      "bom_rank": 6,
-      "news_hits": 1,
-      "year": "2026",
-      "overview": "Thirty-four days before she's sent to prison, notorious Silicon Valley founder Elizabeth Holmes invites a skeptical film crew to document her every move. What begins as an intimate portrait of an enigmatic felon becomes a mind-bending three-year journey into the abyss.",
-      "popularity": 77.5983,
-      "tmdb_rank_day": 18,
+      "tmdb_rank_week": 19,
       "recency": "hot"
     },
     {
@@ -143,6 +126,21 @@
       "overview": "War reduced Japan to zero, and Godzilla plunged it into minus. Two years have passed since then, and the country has faced agonizing struggles to achieve recovery and finally reclaim its daily life. Just as humanity managed to cling to a hard-won peace, a new threat strikes, crushing hope in an inst",
       "popularity": 41.237,
       "tmdb_rank_day": 20,
+      "recency": "hot"
+    },
+    {
+      "title": "You Can See Everything",
+      "sources": [
+        "bom",
+        "tmdb",
+        "justwatch"
+      ],
+      "score": 100.0,
+      "bom_rank": 6,
+      "year": "2026",
+      "overview": "Thirty-four days before she's sent to prison, notorious Silicon Valley founder Elizabeth Holmes invites a skeptical film crew to document her every move. What begins as an intimate portrait of an enigmatic felon becomes a mind-bending three-year journey into the abyss.",
+      "popularity": 77.5983,
+      "tmdb_rank_day": 18,
       "recency": "hot"
     },
     {
@@ -186,6 +184,24 @@
       ],
       "score": 36.0,
       "bom_rank": 7
+    },
+    {
+      "title": "Street Fighter",
+      "sources": [
+        "bom"
+      ],
+      "score": 36.0,
+      "bom_rank": 7
+    },
+    {
+      "title": "Verity",
+      "sources": [
+        "bom",
+        "news"
+      ],
+      "score": 34.0,
+      "bom_rank": 10,
+      "news_hits": 1
     },
     {
       "title": "Verity",
@@ -285,6 +301,14 @@
         "omni_justwatch"
       ],
       "score": 10.0
+    },
+    {
+      "title": "Backrooms",
+      "sources": [
+        "bom"
+      ],
+      "score": 8.0,
+      "bom_rank": 21
     }
   ]
 }
