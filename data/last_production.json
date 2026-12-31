@@ -1,27 +1,28 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/_vUUyyuUkfU/final_short.mp4",
-  "title": "Avengers Doomsday 2026 reveals the warning they missed! 🤯",
-  "description": "Why didn't they get a heads up on this disaster? Watch to see the shocking moment unfold. Drop your thoughts below.\n\n#shorts #avengers #doomsday\n\nSource video: \"Avengers Doomsday Full Movie HD 2026\" (Clipnix) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/8eLe5KDNtkQ/final_short.mp4",
+  "title": "Did Ned Leeds just reveal this secret?",
+  "description": "Ned Leeds stands up to protect his friends in Spider-Man: Brand New Day. Watch what happens next. Drop a comment below!\n#shorts #SpiderMan #Marvel\n\nSource video: \"🕷️ Spider-Man: Brand New Day (2026) Full Movie English | New Hollywood Movies | Marvel Movies 🔥\" (My Life 1M) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Avengers Doomsday Full Movie HD 2026",
-    "Avengers Doomsday",
-    "Marvel movies",
+    "Spider-Man Brand New Day",
+    "Ned Leeds",
+    "Marvel Movies",
+    "New Hollywood Movies",
+    "Spider-Man best friend",
+    "Flash Thompson",
+    "Marvel Cinematic Universe",
     "superhero scenes",
     "movie clips",
-    "action movies",
-    "Marvel cinematic universe",
-    "blockbusters",
-    "sci fi"
+    "action movies"
   ],
-  "comment": "Team forecasting or team waiting for this? 🎬",
+  "comment": "Team Ned or Team Flash? Who handled that better?",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/_vUUyyuUkfU/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=_vUUyyuUkfU",
-  "source_title": "Avengers Doomsday Full Movie HD 2026",
-  "source_channel": "Clipnix",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/8eLe5KDNtkQ/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=8eLe5KDNtkQ",
+  "source_title": "🕷️ Spider-Man: Brand New Day (2026) Full Movie English | New Hollywood Movies | Marvel Movies 🔥",
+  "source_channel": "My Life 1M",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Avengers Doomsday Full Movie HD 2026",
+  "movie": "🕷️ Spider-Man: Brand New Day (2026) Full Movie English | New Hollywood Movies | Marvel Movies 🔥",
   "scene": {
     "engine": "montage",
     "n_shots": 7,
@@ -34,50 +35,51 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.62,
-    "card": "AVENGERS DOOMSDAY",
+    "montage_total": 46.46,
+    "card": "SPIDER-MAN",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.62
+    "dur": 49.46
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/_vUUyyuUkfU/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/8eLe5KDNtkQ/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 81.1,
-      "lag_s": 0.74,
-      "offset_s": 1.193,
-      "boundaries_moved": 4,
+      "bpm": 130.4,
+      "lag_s": 0.46,
+      "offset_s": 1.227,
+      "boundaries_moved": 7,
       "n_cuts": 7,
-      "mean_err_halfbeat_ms": 121.3,
-      "pct_cuts_le80ms_halfbeat": 37.5,
-      "pct_cuts_le80ms_beat": 25.0,
+      "mean_err_halfbeat_ms": 0.0,
+      "pct_cuts_le80ms_halfbeat": 100.0,
+      "pct_cuts_le80ms_beat": 12.5,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:royaltyfunk",
+    "key": "ncs:montagemtoma",
     "source": "ncs",
-    "slug": "royaltyfunk",
-    "title": "Royalty Funk",
+    "slug": "MontagemToma",
+    "title": "Montagem Toma",
     "artists": [
-      "LXNGVX",
-      "Maestro Chives"
+      "MXZI",
+      "SK3TCH01",
+      "X972"
     ],
-    "ncs_downloads": 49963,
-    "spotify_plays": 24154953,
+    "ncs_downloads": 82208,
+    "spotify_plays": 7298606,
     "genre": "Brazilian Phonk",
-    "mood": "Mysterious",
-    "duration": 177.0,
-    "page_url": "https://ncs.io/royaltyfunk",
+    "mood": "Restless",
+    "duration": 123.0,
+    "page_url": "https://ncs.io/MontagemToma",
     "instrumental_url": "",
-    "file": "ncs_royaltyfunk.orig.mp3",
+    "file": "ncs_MontagemToma.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.62,
-  "created_at": "2026-12-31T07:40:31Z"
+  "final_duration": 49.46,
+  "created_at": "2026-12-31T08:25:53Z"
 }
