@@ -1,27 +1,27 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/qnnk2SAtTTE/final_short.mp4",
-  "title": "Did Franny actually just pay the ultimate price? 🔮",
-  "description": "Did Franny just break the curse forever? Watch what happens when a witch's life must be yielded. Drop a comment below and let us know your thoughts. #shorts #practicalmagic #witchcraft\n\nSource video: \"Practical Magic 2 - Franny Breaks the Curse\" (Starboy, the Cosmic Witch) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/_vUUyyuUkfU/final_short.mp4",
+  "title": "Avengers Doomsday 2026 reveals the warning they missed! 🤯",
+  "description": "Why didn't they get a heads up on this disaster? Watch to see the shocking moment unfold. Drop your thoughts below.\n\n#shorts #avengers #doomsday\n\nSource video: \"Avengers Doomsday Full Movie HD 2026\" (Clipnix) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Practical Magic 2 - Franny Breaks the Curse",
-    "Practical Magic 2",
-    "Franny Breaks the Curse",
-    "witch life",
-    "breaking the curse",
-    "movie scenes",
-    "fantasy movies",
-    "magic curse",
-    "cult movies"
+    "Avengers Doomsday Full Movie HD 2026",
+    "Avengers Doomsday",
+    "Marvel movies",
+    "superhero scenes",
+    "movie clips",
+    "action movies",
+    "Marvel cinematic universe",
+    "blockbusters",
+    "sci fi"
   ],
-  "comment": "Team Franny or Team Curse? 🔮",
+  "comment": "Team forecasting or team waiting for this? 🎬",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/qnnk2SAtTTE/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=qnnk2SAtTTE",
-  "source_title": "Practical Magic 2 - Franny Breaks the Curse",
-  "source_channel": "Starboy, the Cosmic Witch",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/_vUUyyuUkfU/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=_vUUyyuUkfU",
+  "source_title": "Avengers Doomsday Full Movie HD 2026",
+  "source_channel": "Clipnix",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Practical Magic 2 - Franny Breaks the Curse",
+  "movie": "Avengers Doomsday Full Movie HD 2026",
   "scene": {
     "engine": "montage",
     "n_shots": 7,
@@ -34,50 +34,50 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.5,
-    "card": "PRACTICAL MAGIC 2",
+    "montage_total": 46.62,
+    "card": "AVENGERS DOOMSDAY",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.5
+    "dur": 49.62
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/qnnk2SAtTTE/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/_vUUyyuUkfU/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 100.0,
-      "lag_s": 0.6,
-      "offset_s": 1.49,
-      "boundaries_moved": 3,
+      "bpm": 81.1,
+      "lag_s": 0.74,
+      "offset_s": 1.193,
+      "boundaries_moved": 4,
       "n_cuts": 7,
-      "mean_err_halfbeat_ms": 0.0,
-      "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 50.0,
+      "mean_err_halfbeat_ms": 121.3,
+      "pct_cuts_le80ms_halfbeat": 37.5,
+      "pct_cuts_le80ms_beat": 25.0,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:inspiration",
+    "key": "ncs:royaltyfunk",
     "source": "ncs",
-    "slug": "Inspiration",
-    "title": "Inspiration (feat. Aviella)",
+    "slug": "royaltyfunk",
+    "title": "Royalty Funk",
     "artists": [
-      "Unknown Brain",
-      "Aviella"
+      "LXNGVX",
+      "Maestro Chives"
     ],
-    "ncs_downloads": 43117,
-    "spotify_plays": 27916505,
-    "genre": "Future Trap",
-    "mood": "Hopeful",
-    "duration": 182.0,
-    "page_url": "https://ncs.io/Inspiration",
-    "instrumental_url": "https://ncs.io/api/download/inspiration?v=instrumental",
-    "file": "ncs_Inspiration.inst.mp3",
+    "ncs_downloads": 49963,
+    "spotify_plays": 24154953,
+    "genre": "Brazilian Phonk",
+    "mood": "Mysterious",
+    "duration": 177.0,
+    "page_url": "https://ncs.io/royaltyfunk",
+    "instrumental_url": "",
+    "file": "ncs_royaltyfunk.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.5,
-  "created_at": "2026-12-31T01:29:21Z"
+  "final_duration": 49.62,
+  "created_at": "2026-12-31T07:40:31Z"
 }
