@@ -1,33 +1,32 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/b5rPR4MvB7U/final_short.mp4",
-  "title": "Did Ebenezer really evict them on Christmas Day? 🤠",
-  "description": "Was evicting them on Christmas morning the cruelest move yet? Watch until he demands the horse tomorrow. Drop a comment below!\n#shorts #ebenezer #western\n\nSource video: \"Ebenezer | A Christmas Carol in the Wild West | Jack Palance | Full Western Movie\" (Grjngo - Western Movies) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/qnnk2SAtTTE/final_short.mp4",
+  "title": "Did Franny actually just pay the ultimate price? 🔮",
+  "description": "Did Franny just break the curse forever? Watch what happens when a witch's life must be yielded. Drop a comment below and let us know your thoughts. #shorts #practicalmagic #witchcraft\n\nSource video: \"Practical Magic 2 - Franny Breaks the Curse\" (Starboy, the Cosmic Witch) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Ebenezer A Christmas Carol in the Wild West",
-    "Jack Palance",
-    "full western movie",
-    "christmas western",
-    "wild west christmas",
-    "ebenezer scrooge western",
-    "classic western movies",
-    "vintage western",
-    "western film"
+    "Practical Magic 2 - Franny Breaks the Curse",
+    "Practical Magic 2",
+    "Franny Breaks the Curse",
+    "witch life",
+    "breaking the curse",
+    "movie scenes",
+    "fantasy movies",
+    "magic curse",
+    "cult movies"
   ],
-  "comment": "Team Ebenezer or Team Christmas morning? Who is in the wrong here?",
+  "comment": "Team Franny or Team Curse? 🔮",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/b5rPR4MvB7U/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=b5rPR4MvB7U",
-  "source_title": "Ebenezer | A Christmas Carol in the Wild West | Jack Palance | Full Western Movie",
-  "source_channel": "Grjngo - Western Movies",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/qnnk2SAtTTE/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=qnnk2SAtTTE",
+  "source_title": "Practical Magic 2 - Franny Breaks the Curse",
+  "source_channel": "Starboy, the Cosmic Witch",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "Ebenezer | A Christmas Carol in the Wild West | Jack Palance | Full Western Movie",
+  "movie": "Practical Magic 2 - Franny Breaks the Curse",
   "scene": {
     "engine": "montage",
-    "n_shots": 8,
+    "n_shots": 7,
     "roles": [
       "hook",
-      "scene",
       "scene",
       "drop",
       "drop",
@@ -35,50 +34,50 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.6,
-    "card": "EBENEZER",
+    "montage_total": 46.5,
+    "card": "PRACTICAL MAGIC 2",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.6
+    "dur": 49.5
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/b5rPR4MvB7U/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/qnnk2SAtTTE/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 150.0,
-      "lag_s": 0.4,
-      "offset_s": 1.048,
-      "boundaries_moved": 4,
-      "n_cuts": 8,
+      "bpm": 100.0,
+      "lag_s": 0.6,
+      "offset_s": 1.49,
+      "boundaries_moved": 3,
+      "n_cuts": 7,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 66.7,
+      "pct_cuts_le80ms_beat": 50.0,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:ark",
+    "key": "ncs:inspiration",
     "source": "ncs",
-    "slug": "ark",
-    "title": "Ark",
+    "slug": "Inspiration",
+    "title": "Inspiration (feat. Aviella)",
     "artists": [
-      "Star Party",
-      "Zookeepers"
+      "Unknown Brain",
+      "Aviella"
     ],
-    "ncs_downloads": 66628,
-    "spotify_plays": 85677987,
-    "genre": "Future Bass",
-    "mood": "Chasing",
-    "duration": 181.0,
-    "page_url": "https://ncs.io/ark",
-    "instrumental_url": "",
-    "file": "ncs_ark.orig.mp3",
+    "ncs_downloads": 43117,
+    "spotify_plays": 27916505,
+    "genre": "Future Trap",
+    "mood": "Hopeful",
+    "duration": 182.0,
+    "page_url": "https://ncs.io/Inspiration",
+    "instrumental_url": "https://ncs.io/api/download/inspiration?v=instrumental",
+    "file": "ncs_Inspiration.inst.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.6,
-  "created_at": "2026-12-30T12:09:36Z"
+  "final_duration": 49.5,
+  "created_at": "2026-12-31T01:29:21Z"
 }

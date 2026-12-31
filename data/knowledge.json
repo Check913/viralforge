@@ -1,39 +1,6 @@
 {
  "history": [
   {
-   "ts": "2026-12-01T23:44:42Z",
-   "stats": {
-    "n": 80,
-    "title_len_median": 49,
-    "title_len_p10": 30,
-    "title_len_p90": 72,
-    "emoji_rate": 0.72,
-    "question_rate": 0.04,
-    "number_rate": 0.34,
-    "durations_median": 45,
-    "top_openers": [
-     "did",
-     "the",
-     "100",
-     "3",
-     "pentatonix",
-     "lana",
-     "how",
-     "alex"
-    ],
-    "top_channels": [
-     "Sleepy Science Channel",
-     "Sleepy Science ",
-     "SciShow Kids",
-     "List 25",
-     "Sci Facts Info",
-     "Jose Esteves",
-     "Pentatonix",
-     "Diljit Dosanjh"
-    ]
-   }
-  },
-  {
    "ts": "2026-12-02T20:15:42Z",
    "stats": {
     "n": 79,
@@ -989,13 +956,42 @@
      "Jude Boi"
     ]
    }
+  },
+  {
+   "ts": "2026-12-31T01:00:18Z",
+   "stats": {
+    "n": 80,
+    "title_len_median": 55,
+    "title_len_p10": 37,
+    "title_len_p90": 89,
+    "emoji_rate": 0.85,
+    "question_rate": 0.05,
+    "number_rate": 0.41,
+    "durations_median": 31,
+    "top_openers": [
+     "did",
+     "100",
+     "the",
+     "3",
+     "5",
+     "how",
+     "pixar",
+     "mary,"
+    ],
+    "top_channels": [
+     "Sleepy Science Channel",
+     "Sleepy Science ",
+     "SciShow Kids",
+     "Pixar",
+     "List 25",
+     "LaxChris",
+     "Saadi On Board",
+     "Does It Hold Up?"
+    ]
+   }
   }
  ],
  "titles": [
-  "14 Minutes of Mind-Blowing Space Facts! | With Astrophysicist Brian Cox",
-  "147 Science Facts I Bet You Don't Know!",
-  "15 Minutes of ACTUALLY Unbelievable Space Facts",
-  "20 Extraordinary Facts About the Human Body",
   "25 Amazing Science Facts That Are Weird, Wild, and True",
   "25 Crazy Science Facts You May Not Know",
   "25 Science “Facts” You Learned in School That Are Wrong",
@@ -1062,6 +1058,7 @@
   "DIGITAL CIRCUS: SIDESHOW - Ep 1 -  The Train One",
   "DId you know I was hungry? #youtubeshorts #shorts",
   "Did Aliens Cut This Rock In Half? #DidYouKnow #Shorts #Facts",
+  "Did You Guys Know In Final Destination.....😱 #shorts #facts",
   "Did You Know  Latest (Officially updated for 2024) #2024",
   "Did You Know (feat. Debbie Winans)",
   "Did You Know 2019",
@@ -1082,8 +1079,10 @@
   "Did You Know Unknown Facts about Programming Languages #Shorts",
   "Did You Know World's Thickest Book? | Shree Haricharitramrut Sagar | Fact Knowledge #shorts",
   "Did You Know Youtube Founder #Shorts",
+  "Did You Know that in Avengers infinity War #shorts #marvel",
   "Did You Know: Uncle Ben",
   "Did You Know? #shorts #facts #youtube #interestingfacts #youtubeshorts",
+  "Did You Know? #shorts #scifact #reels #gk #neet #biology #humanbody #howmany #answer #question #std",
   "Did You Know? / Shift Happens 2026",
   "Did You Know? A Day on Venus Is Longer Than a Year! 🤯 #shorts #facts #space",
   "Did You Know? An Octopus Has 3 Hearts!#shorts #viral #trending #trivia #facts ",
@@ -1113,6 +1112,7 @@
   "Did you know in JOKER? #shorts",
   "Did you know in THAT THING YOU DO!? #shorts",
   "Did you know in THE ROOKIE? #shorts",
+  "Did you know it? (part 3) | Daredevil Gamers original | Shorts",
   "Did you know that Iron man...     #shorts",
   "Did you know that captain America...    #shorts",
   "Did you know that the Chicken a Living Dinosaur? #Shorts #dinosaurs #evolution #trex",
@@ -1294,34 +1294,34 @@
   "🧠 How Well Do You Know Animals? 🦁🦓✅ General Knowledge Trivia Quiz"
  ],
  "stats": {
-  "n": 78,
+  "n": 80,
   "title_len_median": 55,
-  "title_len_p10": 36,
-  "title_len_p90": 77,
-  "emoji_rate": 0.79,
-  "question_rate": 0.04,
-  "number_rate": 0.5,
+  "title_len_p10": 37,
+  "title_len_p90": 89,
+  "emoji_rate": 0.85,
+  "question_rate": 0.05,
+  "number_rate": 0.41,
   "durations_median": 31,
   "top_openers": [
    "did",
-   "the",
    "100",
+   "the",
    "3",
    "5",
-   "facts",
-   "crazy",
-   "pixar"
+   "how",
+   "pixar",
+   "mary,"
   ],
   "top_channels": [
    "Sleepy Science Channel",
    "Sleepy Science ",
-   "List 25",
-   "WILLTECHEDUCATIONALCONSULTING",
-   "BE AMAZED",
    "SciShow Kids",
    "Pixar",
-   "Jude Boi"
+   "List 25",
+   "LaxChris",
+   "Saadi On Board",
+   "Does It Hold Up?"
   ]
  },
- "ts": "2026-12-30T02:13:46Z"
+ "ts": "2026-12-31T01:00:18Z"
 }
