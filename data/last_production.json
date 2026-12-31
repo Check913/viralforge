@@ -1,28 +1,26 @@
 {
-  "video_path": "/home/runner/work/viralforge/viralforge/output/8eLe5KDNtkQ/final_short.mp4",
-  "title": "Did Ned Leeds just reveal this secret?",
-  "description": "Ned Leeds stands up to protect his friends in Spider-Man: Brand New Day. Watch what happens next. Drop a comment below!\n#shorts #SpiderMan #Marvel\n\nSource video: \"🕷️ Spider-Man: Brand New Day (2026) Full Movie English | New Hollywood Movies | Marvel Movies 🔥\" (My Life 1M) - watch the full video on YouTube.\n— QuickCut Cinéma",
+  "video_path": "/home/runner/work/viralforge/viralforge/output/8CfmDuSA_X0/final_short.mp4",
+  "title": "Who are we meeting with today? Lizzie Borden 🪓",
+  "description": "Who are we meeting with today? Discover the terror in Lizzie Borden: The Hatchet House. Watch until the terrifying end to see what happens.\n\n#shorts #LizzieBorden #HorrorMovie\n\nSource video: \"A Truly SCARY Horror Movie! | Lizzie Borden: The Hatchet House (2026) | Full Movies\" (Pink Rhino) - watch the full video on YouTube.\n— QuickCut Cinéma",
   "tags": [
-    "Spider-Man Brand New Day",
-    "Ned Leeds",
-    "Marvel Movies",
-    "New Hollywood Movies",
-    "Spider-Man best friend",
-    "Flash Thompson",
-    "Marvel Cinematic Universe",
-    "superhero scenes",
-    "movie clips",
-    "action movies"
+    "Lizzie Borden",
+    "Lizzie Borden The Hatchet House",
+    "horror movie",
+    "scary movies",
+    "full movies",
+    "thriller",
+    "2026 horror",
+    "movie clips"
   ],
-  "comment": "Team Ned or Team Flash? Who handled that better?",
+  "comment": "Would you dare to enter the hatchet house? Yes or no? 🪓",
   "packaging_engine": "llm",
-  "caption_srt": "/home/runner/work/viralforge/viralforge/output/8eLe5KDNtkQ/moment.srt",
-  "source_url": "https://www.youtube.com/watch?v=8eLe5KDNtkQ",
-  "source_title": "🕷️ Spider-Man: Brand New Day (2026) Full Movie English | New Hollywood Movies | Marvel Movies 🔥",
-  "source_channel": "My Life 1M",
+  "caption_srt": "/home/runner/work/viralforge/viralforge/output/8CfmDuSA_X0/moment.srt",
+  "source_url": "https://www.youtube.com/watch?v=8CfmDuSA_X0",
+  "source_title": "A Truly SCARY Horror Movie! | Lizzie Borden: The Hatchet House (2026) | Full Movies",
+  "source_channel": "Pink Rhino",
   "channel": "QuickCut Cinéma",
   "channel_handle": "@unspoken1cases",
-  "movie": "🕷️ Spider-Man: Brand New Day (2026) Full Movie English | New Hollywood Movies | Marvel Movies 🔥",
+  "movie": "A Truly SCARY Horror Movie! | Lizzie Borden: The Hatchet House (2026) | Full Movies",
   "scene": {
     "engine": "montage",
     "n_shots": 7,
@@ -35,51 +33,50 @@
       "drop",
       "drop"
     ],
-    "montage_total": 46.46,
-    "card": "SPIDER-MAN",
+    "montage_total": 46.6,
+    "card": "LIZZIE BORDEN",
     "card_seconds": 3.0
   },
   "moment": {
     "start": 0.0,
-    "dur": 49.46
+    "dur": 49.6
   },
-  "thumbnail": "/home/runner/work/viralforge/viralforge/output/8eLe5KDNtkQ/thumb.png",
+  "thumbnail": "/home/runner/work/viralforge/viralforge/output/8CfmDuSA_X0/thumb.png",
   "sync_report": {
     "engine": "montage-beat-locked",
     "qa": {
-      "bpm": 130.4,
-      "lag_s": 0.46,
-      "offset_s": 1.227,
-      "boundaries_moved": 7,
+      "bpm": 150.0,
+      "lag_s": 0.4,
+      "offset_s": 1.105,
+      "boundaries_moved": 3,
       "n_cuts": 7,
       "mean_err_halfbeat_ms": 0.0,
       "pct_cuts_le80ms_halfbeat": 100.0,
-      "pct_cuts_le80ms_beat": 12.5,
+      "pct_cuts_le80ms_beat": 62.5,
       "free_running": false
     },
     "words": 0
   },
   "music": {
-    "key": "ncs:montagemtoma",
+    "key": "ncs:tyo",
     "source": "ncs",
-    "slug": "MontagemToma",
-    "title": "Montagem Toma",
+    "slug": "TYO",
+    "title": "Take You On (feat. PhiloSophie)",
     "artists": [
-      "MXZI",
-      "SK3TCH01",
-      "X972"
+      "James Mercy",
+      "PhiloSofie"
     ],
-    "ncs_downloads": 82208,
-    "spotify_plays": 7298606,
-    "genre": "Brazilian Phonk",
-    "mood": "Restless",
-    "duration": 123.0,
-    "page_url": "https://ncs.io/MontagemToma",
+    "ncs_downloads": 24859,
+    "spotify_plays": 20462337,
+    "genre": "Trap",
+    "mood": "Mysterious",
+    "duration": 180.0,
+    "page_url": "https://ncs.io/TYO",
     "instrumental_url": "",
-    "file": "ncs_MontagemToma.orig.mp3",
+    "file": "ncs_TYO.orig.mp3",
     "license": "NCS Release - free to use in YouTube videos (https://ncs.io)"
   },
   "voice_duration": 0.0,
-  "final_duration": 49.46,
-  "created_at": "2026-12-31T08:25:53Z"
+  "final_duration": 49.6,
+  "created_at": "2026-12-31T16:35:29Z"
 }
